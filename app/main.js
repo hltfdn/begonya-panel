@@ -2,7 +2,7 @@ const { app, BrowserWindow, ipcMain, dialog, shell, Menu, net } = require('elect
 const fs = require('fs'), path = require('path'), os = require('os');
 const store = require('./store'), { pathToFileURL } = require('url');
 const up = require('./updater');
-const auth = require('./auth'), nobet = require('./nobet');
+const auth = require('./auth'), nobet = require('./nobet'), chrome = require('./chrome');
 let win, state, au, duty;
 const file = () => path.join(app.getPath('userData'), 'ayarlar.json');
 const pc = os.hostname();
@@ -39,8 +39,9 @@ handle('guest', () => ({ state: store.guest(state), photo: photo(), colors: stor
 handle('login', async (n, p) => ({ user: await au.login(n, p) }), true);
 handle('logout', () => { au.logout(); return {}; }, true);
 handle('passwd', async (o, n) => ({ user: await au.change(o, n) }));
+handle('setFull', v => ({ user: au.setFull(v) }));
 handle('users', () => ({ users: au.users() }));
-handle('userAdd', async (n, p) => { await au.add(n, p); return {}; });
+handle('userAdd', async (n, p, f) => { await au.add(n, p, f); return {}; });
 handle('userReset', async (i, p) => { await au.reset(i, p); return {}; });
 handle('userDel', i => { au.remove(i); return {}; });
 handle('load', () => ({ state, photo: photo(), pc, version: up.version, autostart: auto(), colors: store.COLORS, user: au.view() }));
@@ -48,7 +49,7 @@ handle('save', d => { const c = store.clean(d, pc); if (!c) return { error: 'Aya
 handle('normUrl', v => store.safeUrl(v));
 handle('open', async id => {
   const x = (au.active() ? state : store.guest(state)).items.find(i => i.id === id); if (!x) return { error: 'Kayıt bulunamadı.' };
-  if (x.type === 'site') { await shell.openExternal(x.target); return {}; }
+  if (x.type === 'site') return chrome.open(x.target);
   if (!fs.existsSync(x.target)) return { error: 'Dosya bulunamadı. Taşınmış, silinmiş ya da ağ bağlantısı kapalı olabilir.' };
   const e = await shell.openPath(x.target); return e ? { error: 'Dosya açılamadı: ' + e } : {};
 }, true);
@@ -56,7 +57,7 @@ handle('upCheck', async () => ({ update: await up.check() }), true);
 handle('upInstall', async () => { await up.install(); return {}; }, true);
 handle('upRestart', () => { setTimeout(() => { app.relaunch(); app.quit(); }, 600); return {}; }, true);
 handle('duty', () => { if (!au.active() && !state.settings.pubDuty) throw new Error('Önce giriş yapın.'); return duty(); }, true);
-handle('map', async u => { if (!/^https:\/\/www\.google\.com\/maps\?q=[\d.]+,[\d.]+$/.test(u) && u !== 'https://www.beo.org.tr/nobetci-eczaneler') throw new Error('Geçersiz adres.'); await shell.openExternal(u); return {}; }, true);
+handle('map', async u => { if (!/^https:\/\/www\.google\.com\/maps\?q=[\d.]+,[\d.]+$/.test(u) && u !== 'https://www.beo.org.tr/nobetci-eczaneler') throw new Error('Geçersiz adres.'); return chrome.open(u); }, true);
 handle('reveal', id => { const x = state.items.find(i => i.id === id && i.type === 'file'); if (x) shell.showItemInFolder(x.target); return {}; });
 handle('missing', async () => {
   const r = await Promise.all(state.items.filter(i => i.type === 'file').map(i => fs.promises.access(i.target).then(() => null, () => i.id)));

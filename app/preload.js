@@ -1,5 +1,5 @@
 const { contextBridge, ipcRenderer, webUtils } = require('electron');
 const api = {};
-for (const n of ['status', 'guest', 'login', 'logout', 'passwd', 'users', 'userAdd', 'userReset', 'userDel', 'load', 'save', 'normUrl', 'open', 'reveal', 'missing', 'pick', 'photo', 'upCheck', 'upInstall', 'upRestart', 'duty', 'map', 'export', 'import', 'autostart']) api[n] = (...a) => ipcRenderer.invoke(n, ...a);
+for (const n of ['status', 'guest', 'login', 'logout', 'passwd', 'setFull', 'users', 'userAdd', 'userReset', 'userDel', 'load', 'save', 'normUrl', 'open', 'reveal', 'missing', 'pick', 'photo', 'upCheck', 'upInstall', 'upRestart', 'duty', 'map', 'export', 'import', 'autostart']) api[n] = (...a) => ipcRenderer.invoke(n, ...a);
 api.pathOf = f => webUtils.getPathForFile(f);
 contextBridge.exposeInMainWorld('api', api);

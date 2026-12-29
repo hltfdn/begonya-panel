@@ -1,9 +1,9 @@
 {
-  "version": "1.4.1",
-  "sha256": "f284dbfae649bbd692fe200321127fd38ca5b3c35a8b5fdc96709ced413e9cfb",
+  "version": "1.5.0",
+  "sha256": "69f13abee4481c1f5f2fdb353149a7ff326f2a9a8bdf2eae7abfcca6057cf6a2",
   "motor": 45,
   "notlar": [
-    "Nöbetçi eczaneler için ayrı sekme",
-    "Güncellemeler program açılınca hemen kuruluyor"
+    "Siteler her zaman Google Chrome'da açılır",
+    "Karşılamada giriş yapan kişinin adı soyadı"
   ]
 }

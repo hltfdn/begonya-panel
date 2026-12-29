@@ -12,7 +12,8 @@ const BG = [['botanik', 'Botanik'], ['begonya', 'Begonya'], ['adacayi', 'Adaçay
 const bgUrl = (k, url = D?.photo) => k === 'foto' ? (url ? 'url("' + url + '")' : '') : 'url("bg/' + k + '.svg")';
 function clock() {
   const d = new Date(), h = d.getHours(); $('#clock').textContent = d.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
-  $('#date').textContent = d.toLocaleDateString('tr-TR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }); $('#hello').textContent = h < 5 || h >= 22 ? 'İyi geceler' : h < 12 ? 'Günaydın' : h < 18 ? 'İyi günler' : 'İyi akşamlar';
+  $('#date').textContent = d.toLocaleDateString('tr-TR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }); const u = D?.user, ad = u ? u.full || (u.admin ? '' : u.name) : '';
+  $('#hello').textContent = (h < 5 || h >= 22 ? 'İyi geceler' : h < 12 ? 'Günaydın' : h < 18 ? 'İyi günler' : 'İyi akşamlar') + (ad ? ', ' + ad : '');
 }
 const low = s => s.toLocaleLowerCase('tr'), base = p => p.split(/[\\/]/).pop(), ext = p => (base(p).match(/\.([^.]+)$/) || ['', ''])[1].toLowerCase();
 const uid = () => crypto.randomUUID();
@@ -28,7 +29,7 @@ function look(x) {
   if (/^(xls.?|csv)$/.test(e)) return ['XLS', '#1d6f42']; if (/^docx?$/.test(e)) return ['DOC', '#2b579a']; if (e === 'pdf') return ['PDF', '#b3261e'];
   if (/^(exe|lnk|bat|cmd)$/.test(e)) return ['PRG', '#4b5563']; return [(e || '?').slice(0, 3).toUpperCase(), '#6b6259'];
 }
-async function openItem(x) { const r = await api.open(x.id); if (r.error) { toast(r.error); check(); } else toast(x.name + ' açılıyor'); }
+async function openItem(x) { const r = await api.open(x.id); if (r.error) { toast(r.error); check(); } else toast(r.note || x.name + ' açılıyor'); }
 function card(x) {
   const [t, c] = look(x), m = miss.has(x.id), sub = m ? 'Dosya bulunamadı' : x.note || (x.type === 'site' ? new URL(x.target).hostname : base(x.target));
   const e = el('div', { className: 'card', draggable: !D.mobile && !D.guest },
@@ -48,7 +49,7 @@ function over(e, fn) {
 const VIEWS = { all: 'Tümü', duty: 'Nöbetçi eczaneler', fav: 'Favoriler', site: 'Web siteleri', file: 'Dosyalar' };
 const inView = (x, v) => v !== 'duty' && (v === 'all' || (v === 'fav' ? x.fav : v === 'site' || v === 'file' ? x.type === v : x.group === v));
 function render() {
-  const s = S(), root = document.documentElement; root.dataset.theme = s.settings.theme; root.dataset.size = s.settings.size; $('#pc').textContent = s.settings.pcName; $('#who').textContent = D.user?.name || ''; $('#warn').hidden = !D.user?.initial; document.body.classList.toggle('guest', !!D.guest);
+  const s = S(), root = document.documentElement; root.dataset.theme = s.settings.theme; root.dataset.size = s.settings.size; $('#pc').textContent = s.settings.pcName; $('#who').textContent = D.user?.name || ''; $('#warn').hidden = !D.user?.initial; document.body.classList.toggle('guest', !!D.guest); clock();
   $('#bg').style.backgroundImage = bgUrl(s.settings.bg) || bgUrl('botanik');
   const fav = s.items.filter(x => x.fav); $('#quick').replaceChildren(...fav.map(x => { const [t, c] = look(x); return el('button', { className: 'chip', title: x.name, onclick: () => openItem(x) }, el('span', { className: 'ic', style: 'background-color:' + c }, t), el('span', {}, x.name)); }));
   if (!fav.length && !D.guest) $('#quick').append(el('span', { className: 'qh' }, 'Sık kullandıklarınızı yıldızlayın, burada tek tıkla açılsın.'));
@@ -99,7 +100,7 @@ function drawDuty() {
     el('div', { className: 'sh wh' }, el('i', { className: 'dot', style: 'background:var(--acc)' }), el('h3', {}, 'Bu hafta')), el('table', { className: 'wk' }, el('thead', {}, el('tr', {}, el('th', {}, 'Gün'), el('th', {}, 'Güzelyalı'), el('th', {}, 'Mudanya'))), el('tbody', {}, ...[0, 1, 2, 3, 4, 5, 6].map(k => { const d = dayKey(k); return el('tr', { className: k ? '' : 'td0' }, el('th', { scope: 'row' }, k ? dayName(d, D.mobile ? { day: 'numeric', month: 'short', weekday: 'short' } : undefined) : 'Bugün'), names(d, 'Güzelyalı'), names(d, 'Mudanya')); }))),
     el('p', { className: old ? 'dn miss' : 'dn' }, (old ? 'Liste yenilenemedi. ' : '') + 'Son güncelleme: ' + new Date(duty.alindi).toLocaleString('tr-TR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })));
 }
-async function openAll(g, sites) { if (sites.length > 8 && !await ask(sites.length + ' site birden açılsın mı?', 'Aç')) return; for (const x of sites) await api.open(x.id); toast(g.name + ': ' + sites.length + ' site açılıyor'); }
+async function openAll(g, sites) { if (sites.length > 8 && !await ask(sites.length + ' site birden açılsın mı?', 'Aç')) return; let note; for (const x of sites) note = (await api.open(x.id)).note || note; toast(note || g.name + ': ' + sites.length + ' site açılıyor'); }
 function modal(title, body, onSave, del) {
   const d = $('#dlg'), err = el('p', { className: 'err', role: 'alert' });
   const f = el('form', { method: 'dialog' }, el('h2', {}, title), ...body, err, el('div', { className: 'row end' }, del ? el('button', { type: 'button', className: 'btn dan', onclick: del }, 'Sil') : null, el('span', { className: 'sp' }),
@@ -165,25 +166,26 @@ function passForm() {
 }
 async function usersForm() {
   const r = await api.users(); if (r.error) return toast(r.error);
-  const d = $('#dlg'), err = el('p', { className: 'err', role: 'alert' }), n = el('input', { maxLength: 60, autocapitalize: 'none' }), p = pw();
+  const d = $('#dlg'), err = el('p', { className: 'err', role: 'alert' }), n = el('input', { maxLength: 60, autocapitalize: 'none' }), p = pw(), fu = el('input', { maxLength: 80 });
   const rows = r.users.map(u => el('div', { className: 'row' }, el('span', {}, (u.name || (u.admin ? 'Yönetici' : 'İlk kullanıcı (henüz giriş yapmadı)')) + (u.admin ? ' · yönetici' : '')),
     !u.admin && u.name ? el('button', { type: 'button', className: 'lnk', onclick: () => { const x = pw(); modal(u.name + ' için yeni şifre', [field('Yeni şifre (en az 4 karakter)', x)], async () => { const q = await api.userReset(u.id, x.value); if (q.error) return q.error; toast(u.name + ' için şifre yenilendi'); }); } }, 'Şifre ver') : null,
     !u.admin ? el('button', { type: 'button', className: 'lnk dan', onclick: async () => { if (!await ask((u.name || 'İlk kullanıcı') + ' silinsin mi?', 'Sil')) return; const q = await api.userDel(u.id); if (q.error) err.textContent = q.error; else usersForm(); } }, 'Sil') : null));
-  const f = el('form', {}, el('h2', {}, 'Kullanıcılar'), el('div', { className: 'ul' }, ...rows), el('b', {}, 'Yeni kullanıcı'), el('div', { className: 'row' }, field('Kullanıcı adı', n), field('Şifre', p)), err,
+  const f = el('form', {}, el('h2', {}, 'Kullanıcılar'), el('div', { className: 'ul' }, ...rows), el('b', {}, 'Yeni kullanıcı'), el('div', { className: 'row' }, field('Kullanıcı adı', n), field('Şifre', p)), field('Ad soyad (karşılamada görünür)', fu), err,
     el('div', { className: 'row end' }, el('button', { type: 'button', className: 'btn', onclick: () => d.close() }, 'Kapat'), el('button', { className: 'btn pri' }, 'Ekle')));
-  f.onsubmit = async e => { e.preventDefault(); const q = await api.userAdd(n.value, p.value); if (q.error) err.textContent = q.error; else { toast(n.value.trim() + ' eklendi'); usersForm(); } };
+  f.onsubmit = async e => { e.preventDefault(); const q = await api.userAdd(n.value, p.value, fu.value); if (q.error) err.textContent = q.error; else { toast(n.value.trim() + ' eklendi'); usersForm(); } };
   d.replaceChildren(f); if (!d.open) d.showModal();
 }
 function settingsForm() {
   const s = S().settings, pc = el('input', { value: s.pcName, maxLength: 40 }), th = options(s.theme, [['light', 'Açık'], ['dark', 'Koyu']]), sz = options(s.size, [['small', 'Küçük'], ['normal', 'Normal'], ['large', 'Büyük']]), st = options(s.start, [...Object.entries(VIEWS), ...S().groups.map(g => [g.id, g.name])]), au = el('input', { type: 'checkbox', checked: D.autostart });
-  const lk = options(String(s.lock), [['0', 'Kapalı'], ['5', '5 dakika sonra'], ['15', '15 dakika sonra'], ['30', '30 dakika sonra'], ['60', '1 saat sonra']]); const ps = el('input', { type: 'checkbox', checked: s.pubSite }), pd = el('input', { type: 'checkbox', checked: s.pubDuty }); let bg = s.bg, ph = s.photo, purl = D.photo; const bgs = el('div', { className: 'bgs' });
+  const lk = options(String(s.lock), [['0', 'Kapalı'], ['5', '5 dakika sonra'], ['15', '15 dakika sonra'], ['30', '30 dakika sonra'], ['60', '1 saat sonra']]); const fn = el('input', { value: D.user.full, maxLength: 80, autocomplete: 'name' }), ch = el('input', { type: 'checkbox', checked: s.chrome }), ps = el('input', { type: 'checkbox', checked: s.pubSite }), pd = el('input', { type: 'checkbox', checked: s.pubDuty }); let bg = s.bg, ph = s.photo, purl = D.photo; const bgs = el('div', { className: 'bgs' });
   const paint = () => bgs.replaceChildren(...BG.map(([k, t]) => { const u = bgUrl(k, purl), i = el('i', {}, u ? '' : icon('plus')); i.style.backgroundImage = u;
     return el('button', { type: 'button', className: bg === k ? 'on' : '', onclick: async () => { if (k === 'foto') { const r = await api.photo(); if (r.error) return toast(r.error); if (!r.canceled) { ph = r.name; purl = r.url; } if (!ph) return; } bg = k; paint(); } }, i, t); })); paint();
   const exp = async () => { const r = await api.export(); if (!r.canceled) toast(r.error || 'Yedek kaydedildi'); };
   const imp = async () => { if (!await ask('Buradaki listenin yerine yedek yüklensin mi?', 'Yükle')) return; const r = await api.import(); if (r.canceled) return; if (r.error) return toast(r.error); D.state = r.state; $('#dlg').close(); render(); check(); toast('Yedek yüklendi'); };
-  modal(D.mobile ? 'Bu telefonun ayarları' : 'Bu bilgisayarın ayarları', [el('div', { className: 'row' }, el('button', { type: 'button', className: 'btn', onclick: passForm }, 'Şifre değiştir'), D.user.admin ? el('button', { type: 'button', className: 'btn', onclick: usersForm }, 'Kullanıcılar') : null), el('hr'), el('b', {}, 'Arka plan'), bgs, el('div', { className: 'row' }, D.mobile ? null : field('Bilgisayar adı', pc), field('Görünüm', th)), el('div', { className: 'row' }, field('Kart boyutu', sz), field('Açılışta göster', st)), field('Kullanılmayınca kilitle', lk), el('b', {}, 'Giriş yapmadan görünsün'), el('label', { className: 'ck' }, pd, 'Nöbetçi eczaneler'), el('label', { className: 'ck' }, ps, 'Web siteleri (gizli işaretlediklerim hariç)'), D.mobile ? null : el('label', { className: 'ck' }, au, 'Windows açılınca uygulamayı başlat'), el('hr'),
+  modal(D.mobile ? 'Bu telefonun ayarları' : 'Bu bilgisayarın ayarları', [field('Ad soyad (karşılamada görünür)', fn), el('div', { className: 'row' }, el('button', { type: 'button', className: 'btn', onclick: passForm }, 'Şifre değiştir'), D.user.admin ? el('button', { type: 'button', className: 'btn', onclick: usersForm }, 'Kullanıcılar') : null), el('hr'), el('b', {}, 'Arka plan'), bgs, el('div', { className: 'row' }, D.mobile ? null : field('Bilgisayar adı', pc), field('Görünüm', th)), el('div', { className: 'row' }, field('Kart boyutu', sz), field('Açılışta göster', st)), field('Kullanılmayınca kilitle', lk), D.mobile ? el('label', { className: 'ck' }, ch, 'Siteleri Chrome’da aç (Chrome yüklü olmalı)') : null, el('b', {}, 'Giriş yapmadan görünsün'), el('label', { className: 'ck' }, pd, 'Nöbetçi eczaneler'), el('label', { className: 'ck' }, ps, 'Web siteleri (gizli işaretlediklerim hariç)'), D.mobile ? null : el('label', { className: 'ck' }, au, 'Windows açılınca uygulamayı başlat'), el('hr'),
     el('p', { className: 'hint' }, D.mobile ? 'Bilgisayardaki listeyi almak için orada Yedek al deyin, dosyayı burada yükleyin.' : 'Listeyi başka bir cihaza taşımak için yedek alın, orada yükleyin.'), el('div', { className: 'row' }, el('button', { type: 'button', className: 'btn', onclick: exp }, 'Yedek al'), el('button', { type: 'button', className: 'btn', onclick: imp }, 'Yedekten yükle'), el('span', { className: 'sp' }), el('button', { type: 'button', className: 'lnk', title: 'Yeni sürüm var mı diye bak', onclick: () => upCheck(true) }, 'Sürüm ' + D.version + ' · Güncelleme denetle'))], async () => {
-    Object.assign(S().settings, { pcName: pc.value.trim(), theme: th.value, size: sz.value, start: st.value, bg, photo: ph, lock: Number(lk.value), pubSite: ps.checked, pubDuty: pd.checked }); if (au.checked !== D.autostart) D.autostart = (await api.autostart(au.checked)) === true; await save('Ayarlar kaydedildi'); });
+    if (fn.value.trim() !== D.user.full) { const r = await api.setFull(fn.value); if (r.error) return r.error; D.user = r.user; }
+    Object.assign(S().settings, { pcName: pc.value.trim(), theme: th.value, size: sz.value, start: st.value, bg, photo: ph, lock: Number(lk.value), pubSite: ps.checked, pubDuty: pd.checked, chrome: ch.checked }); if (au.checked !== D.autostart) D.autostart = (await api.autostart(au.checked)) === true; await save('Ayarlar kaydedildi'); });
 }
 $('#addGroup').append(icon('plus')); $('#settings').prepend(icon('gear')); $('#lock').prepend(icon('exit')); $('.find').append(icon('find')); $('#addSite').prepend(icon('site')); $('#addFile').prepend(icon('file'));
 setInterval(clock, 1000); clock();

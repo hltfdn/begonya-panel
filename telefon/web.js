@@ -9,16 +9,19 @@
   const photo = () => state.settings.photo ? get(F) || '' : '';
   const HK = 'begonya-hesap', au = window.BegonyaAuth.create({ read: () => JSON.parse(get(HK)), write: d => localStorage.setItem(HK, JSON.stringify(d)) });
   const duty = window.BegonyaNobet.create({ read: () => JSON.parse(get('begonya-nobet')), write: d => localStorage.setItem('begonya-nobet', JSON.stringify(d)), fetcher: (u, o) => fetch(u, o), direct: false });
+  // iPhone'da Chrome kendi adres önekiyle açılır.
+  const go = u => { if (state.settings.chrome && /iPhone|iPad|iPod/.test(navigator.userAgent)) location.href = u.replace(/^http/i, 'googlechrome'); else window.open(u, '_blank', 'noopener'); };
   const raw = {
     status: async () => ({ user: au.view(), last: au.last(), theme: state.settings.theme, bg: state.settings.bg, photo: photo(), version: window.BEGONYA_SURUM }),
     login: async (n, p) => ({ user: await au.login(n, p) }), logout: async () => { au.logout(); return {}; }, passwd: async (o, n) => ({ user: await au.change(o, n) }),
-    users: async () => ({ users: au.users() }), userAdd: async (n, p) => { await au.add(n, p); return {}; }, userReset: async (i, p) => { await au.reset(i, p); return {}; }, userDel: async i => { au.remove(i); return {}; },
+    setFull: async v => ({ user: au.setFull(v) }),
+    users: async () => ({ users: au.users() }), userAdd: async (n, p, f) => { await au.add(n, p, f); return {}; }, userReset: async (i, p) => { await au.reset(i, p); return {}; }, userDel: async i => { au.remove(i); return {}; },
     load: async () => ({ state, photo: photo(), pc: PC, version: window.BEGONYA_SURUM, autostart: false, colors: store.COLORS, user: au.view(), mobile: true }),
     save: async d => { const c = store.clean(d, PC); if (!c) return { error: 'Ayarlar geçersiz.' }; return write(c) ? { state, photo: photo() } : { error: 'Telefonda yer yok ya da gizli sekme açık.' }; },
     normUrl: async v => store.safeUrl(v),
-    open: async id => { const x = (au.active() ? state : store.guest(state)).items.find(i => i.id === id); if (!x) return { error: 'Kayıt bulunamadı.' }; if (x.type === 'file') return { error: 'Bu dosya eczane bilgisayarında, telefondan açılmaz.' }; window.open(x.target, '_blank', 'noopener'); return {}; },
+    open: async id => { const x = (au.active() ? state : store.guest(state)).items.find(i => i.id === id); if (!x) return { error: 'Kayıt bulunamadı.' }; if (x.type === 'file') return { error: 'Bu dosya eczane bilgisayarında, telefondan açılmaz.' }; go(x.target); return {}; },
     guest: async () => ({ state: store.guest(state), photo: photo(), colors: store.COLORS, version: window.BEGONYA_SURUM, mobile: true }),
-    duty: async () => { if (!au.active() && !state.settings.pubDuty) throw new Error('Önce giriş yapın.'); return duty(); }, upRestart: async () => ({}), map: async u => { window.open(u, '_blank', 'noopener'); return {}; },
+    duty: async () => { if (!au.active() && !state.settings.pubDuty) throw new Error('Önce giriş yapın.'); return duty(); }, upRestart: async () => ({}), map: async u => { go(u); return {}; },
     reveal: async () => ({}), missing: async () => [], pick: async () => [], autostart: async () => false, upCheck: async () => ({ update: null }), upInstall: async () => ({}), pathOf: () => '',
     photo: async () => {
       const f = await pick('image/*'); if (!f) return { canceled: true };
