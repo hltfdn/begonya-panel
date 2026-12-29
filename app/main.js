@@ -2,7 +2,8 @@ const { app, BrowserWindow, ipcMain, dialog, shell, Menu } = require('electron')
 const fs = require('fs'), path = require('path'), os = require('os');
 const store = require('./store'), { pathToFileURL } = require('url');
 const up = require('./updater');
-let win, state;
+const auth = require('./auth');
+let win, state, au;
 const file = () => path.join(app.getPath('userData'), 'ayarlar.json');
 const pc = os.hostname();
 
@@ -14,6 +15,8 @@ const pc = os.hostname();
     Menu.setApplicationMenu(null);
     state = store.read(file(), pc);
     if (!state) { state = store.defaults(pc); store.write(file(), state); }
+    const hf = path.join(app.getPath('userData'), 'hesap.json');
+    au = auth.create({ read: () => JSON.parse(fs.readFileSync(hf, 'utf8')), write: d => { fs.writeFileSync(hf + '.tmp', JSON.stringify(d)); fs.renameSync(hf + '.tmp', hf); } });
     win = new BrowserWindow({ width: 1280, height: 820, minWidth: 820, minHeight: 560, title: 'Begonya Eczanesi', icon: path.join(__dirname, 'icon.png'),
       backgroundColor: state.settings.theme === 'dark' ? '#1b1918' : '#f6f6f5', titleBarStyle: 'hidden', titleBarOverlay: overlay(), webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, sandbox: true, nodeIntegration: false } });
     win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
@@ -26,9 +29,18 @@ const pc = os.hostname();
 const overlay = () => ({ color: '#00000000', symbolColor: ['botanik', 'adacayi'].includes(state.settings.bg) ? '#3a2a28' : '#ffffff', height: 36 });
 const photo = () => { const n = state.settings.photo, p = n && path.join(app.getPath('userData'), n); return p && fs.existsSync(p) ? pathToFileURL(p).href : ''; };
 const auto = () => process.platform === 'win32' && app.isPackaged ? app.getLoginItemSettings().openAtLogin : false;
-const handle = (n, f) => ipcMain.handle(n, async (_e, ...a) => { try { return await f(...a); } catch (e) { return { error: e.message }; } });
+// Giriş yapılmadan yalnızca "open" işaretli çağrılar çalışır.
+const handle = (n, f, open) => ipcMain.handle(n, async (_e, ...a) => { try { if (!open && !au.active()) throw new Error('Önce giriş yapın.'); return await f(...a); } catch (e) { return { error: e.message }; } });
 
-handle('load', () => (up.healthy(), { state, photo: photo(), pc, version: up.version, autostart: auto(), colors: store.COLORS }));
+handle('status', () => (up.healthy(), { user: au.view(), last: au.last(), theme: state.settings.theme, bg: state.settings.bg, photo: photo(), version: up.version }), true);
+handle('login', async (n, p) => ({ user: await au.login(n, p) }), true);
+handle('logout', () => { au.logout(); return {}; }, true);
+handle('passwd', async (o, n) => ({ user: await au.change(o, n) }));
+handle('users', () => ({ users: au.users() }));
+handle('userAdd', async (n, p) => { await au.add(n, p); return {}; });
+handle('userReset', async (i, p) => { await au.reset(i, p); return {}; });
+handle('userDel', i => { au.remove(i); return {}; });
+handle('load', () => ({ state, photo: photo(), pc, version: up.version, autostart: auto(), colors: store.COLORS, user: au.view() }));
 handle('save', d => { const c = store.clean(d, pc); if (!c) return { error: 'Ayarlar geçersiz.' }; store.write(file(), c); state = c; try { win.setTitleBarOverlay(overlay()); } catch {} return { state, photo: photo() }; });
 handle('normUrl', v => store.safeUrl(v));
 handle('open', async id => {
@@ -37,7 +49,7 @@ handle('open', async id => {
   if (!fs.existsSync(x.target)) return { error: 'Dosya bulunamadı. Taşınmış, silinmiş ya da ağ bağlantısı kapalı olabilir.' };
   const e = await shell.openPath(x.target); return e ? { error: 'Dosya açılamadı: ' + e } : {};
 });
-handle('upCheck', async () => ({ update: await up.check() }));
+handle('upCheck', async () => ({ update: await up.check() }), true);
 handle('upInstall', async () => { await up.install(); setTimeout(() => { app.relaunch(); app.quit(); }, 600); return {}; });
 handle('reveal', id => { const x = state.items.find(i => i.id === id && i.type === 'file'); if (x) shell.showItemInFolder(x.target); return {}; });
 handle('missing', async () => {

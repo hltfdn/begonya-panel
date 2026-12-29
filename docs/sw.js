@@ -1,5 +1,5 @@
 // Önce internet, yoksa kayıtlı kopya. Böylece güncelleme kendiliğinden gelir, internetsiz de açılır.
-const C = 'begonya-1.1.0', L = ["./","index.html","logo.png","manifest.json","simge-180.png","simge-512.png","store.js","style.css","telefon.css","ui.js","web.js","bg/adacayi.svg","bg/begonya.svg","bg/botanik.svg","bg/gece.svg","bg/hero.svg"];
+const C = 'begonya-1.2.0', L = ["./","auth.js","index.html","logo.png","manifest.json","simge-180.png","simge-512.png","store.js","style.css","telefon.css","ui.js","web.js","bg/adacayi.svg","bg/begonya.svg","bg/botanik.svg","bg/gece.svg","bg/hero.svg"];
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(C).then(c => c.addAll(L))); });
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x.startsWith('begonya-') && x !== C).map(x => caches.delete(x)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {

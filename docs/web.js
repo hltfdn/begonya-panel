@@ -7,8 +7,12 @@
   if (!state) { const d = store.defaults(PC); write(d); state = d; }
   const pick = accept => new Promise(res => { const i = document.createElement('input'); i.type = 'file'; i.accept = accept; i.style.display = 'none'; i.onchange = () => { res(i.files[0] || null); i.remove(); }; i.oncancel = () => { res(null); i.remove(); }; document.body.append(i); i.click(); });
   const photo = () => state.settings.photo ? get(F) || '' : '';
-  window.api = {
-    load: async () => ({ state, photo: photo(), pc: PC, version: window.BEGONYA_SURUM, autostart: false, colors: store.COLORS, mobile: true }),
+  const HK = 'begonya-hesap', au = window.BegonyaAuth.create({ read: () => JSON.parse(get(HK)), write: d => localStorage.setItem(HK, JSON.stringify(d)) });
+  const raw = {
+    status: async () => ({ user: au.view(), last: au.last(), theme: state.settings.theme, bg: state.settings.bg, photo: photo(), version: window.BEGONYA_SURUM }),
+    login: async (n, p) => ({ user: await au.login(n, p) }), logout: async () => { au.logout(); return {}; }, passwd: async (o, n) => ({ user: await au.change(o, n) }),
+    users: async () => ({ users: au.users() }), userAdd: async (n, p) => { await au.add(n, p); return {}; }, userReset: async (i, p) => { await au.reset(i, p); return {}; }, userDel: async i => { au.remove(i); return {}; },
+    load: async () => ({ state, photo: photo(), pc: PC, version: window.BEGONYA_SURUM, autostart: false, colors: store.COLORS, user: au.view(), mobile: true }),
     save: async d => { const c = store.clean(d, PC); if (!c) return { error: 'Ayarlar geçersiz.' }; return write(c) ? { state, photo: photo() } : { error: 'Telefonda yer yok ya da gizli sekme açık.' }; },
     normUrl: async v => store.safeUrl(v),
     open: async id => { const x = state.items.find(i => i.id === id); if (!x) return { error: 'Kayıt bulunamadı.' }; if (x.type === 'file') return { error: 'Bu dosya eczane bilgisayarında, telefondan açılmaz.' }; window.open(x.target, '_blank', 'noopener'); return {}; },
@@ -33,6 +37,9 @@
       Object.assign(c.settings, { pcName: state.settings.pcName, bg: state.settings.bg, photo: state.settings.photo }); return write(c) ? { state } : { error: 'Kaydedilemedi.' };
     }
   };
+  // Giriş yapılmadan yalnızca bu çağrılar çalışır.
+  const open = ['status', 'login', 'logout', 'upCheck', 'pathOf']; window.api = {};
+  for (const [n, f] of Object.entries(raw)) window.api[n] = n === 'pathOf' ? f : async (...a) => { try { if (!open.includes(n) && !au.active()) throw new Error('Önce giriş yapın.'); return await f(...a); } catch (e) { return { error: e.message }; } };
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
   // Safari'de ana ekran uygulamasının listesi ayrıdır; önce ana ekrana eklenmeli.
   const ios = /iPhone|iPad|iPod/.test(navigator.userAgent), alone = navigator.standalone || matchMedia('(display-mode: standalone)').matches;

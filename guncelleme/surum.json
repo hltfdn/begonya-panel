@@ -1,8 +1,10 @@
 {
-  "version": "1.1.0",
-  "sha256": "653e51de4b01b5252b0dcad4c057def49e9163b7e7fa9e3e2755df7170bd1740",
+  "version": "1.2.0",
+  "sha256": "667d152336a6bd3ab59475c860c5d03db0322a90e107028ec1315c8bb1215aed",
   "motor": 45,
   "notlar": [
-    "Otomatik güncelleme"
+    "Kullanıcı adı ve şifre ile giriş",
+    "Şifre değiştirme",
+    "Kullanılmayınca otomatik kilitleme"
   ]
 }

@@ -1,4 +1,4 @@
-window.BEGONYA_SURUM="1.1.0";window.BegonyaStore=(()=>{const abs=p=>/^([a-z]:[\\/]|\\\\)/i.test(p);const require=n=>({fs:{},path:{win32:{isAbsolute:abs},isAbsolute:p=>p.startsWith('/')},crypto:self.crypto})[n],module={};
+window.BEGONYA_SURUM="1.2.0";window.BegonyaStore=(()=>{const abs=p=>/^([a-z]:[\\/]|\\\\)/i.test(p);const require=n=>({fs:{},path:{win32:{isAbsolute:abs},isAbsolute:p=>p.startsWith('/')},crypto:self.crypto})[n],module={};
 // Ayarların okunması, doğrulanması ve güvenli yazılması. Her bilgisayarın kendi dosyası vardır.
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
 const COLORS = ['#c23f3c', '#d3753f', '#1f7a5c', '#2563a8', '#7a4fa3', '#c2681a', '#4b5563', '#b03a72'];
@@ -15,7 +15,7 @@ function defaults(pc) {
   const g = (name, i) => ({ id: id(), name, color: COLORS[i] });
   const depo = g('Ecza Depoları', 0), kurum = g('Resmî Kurumlar', 3), dosya = g('Excel Dosyaları', 2);
   const s = (name, url, group, note = '') => ({ id: id(), type: 'site', name, target: safeUrl(url), group: group.id, fav: false, note });
-  return { version: 1, settings: { pcName: pc, theme: 'light', size: 'normal', start: 'all', bg: 'botanik', photo: '' }, groups: [depo, kurum, dosya],
+  return { version: 1, settings: { pcName: pc, theme: 'light', size: 'normal', start: 'all', bg: 'botanik', photo: '', lock: 0 }, groups: [depo, kurum, dosya],
     items: [s('BEK', 'www.bek.org.tr', depo, 'Bursa Eczacılar Kooperatifi'), s('Selçuk Ecza Deposu', 'selcukecza.com.tr', depo),
       s('SGK', 'www.sgk.gov.tr', kurum), s('TİTCK', 'www.titck.gov.tr', kurum), s('Türk Eczacıları Birliği', 'www.teb.org.tr', kurum)] };
 }
@@ -34,7 +34,7 @@ function clean(d, pc) {
   const s = d.settings || {}, one = (v, a) => a.includes(v) ? v : a[0];
   const start = ['all', 'fav', 'site', 'file'].includes(s.start) || gids.has(s.start) ? s.start : 'all';
   return { version: 1, settings: { pcName: str(s.pcName, 40) || pc, theme: one(s.theme, ['light', 'dark']), size: one(s.size, ['normal', 'small', 'large']), start,
-    bg: one(s.bg, BGS), photo: /^arkaplan-\d+\.(jpe?g|png|webp)$/.test(s.photo) ? s.photo : '' }, groups, items };
+    bg: one(s.bg, BGS), photo: /^arkaplan-\d+\.(jpe?g|png|webp)$/.test(s.photo) ? s.photo : '', lock: one(s.lock, [0, 5, 15, 30, 60]) }, groups, items };
 }
 function read(file, pc) {
   for (const f of [file, file + '.yedek']) {
