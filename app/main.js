@@ -1,9 +1,9 @@
-const { app, BrowserWindow, ipcMain, dialog, shell, Menu } = require('electron');
+const { app, BrowserWindow, ipcMain, dialog, shell, Menu, net } = require('electron');
 const fs = require('fs'), path = require('path'), os = require('os');
 const store = require('./store'), { pathToFileURL } = require('url');
 const up = require('./updater');
-const auth = require('./auth');
-let win, state, au;
+const auth = require('./auth'), nobet = require('./nobet');
+let win, state, au, duty;
 const file = () => path.join(app.getPath('userData'), 'ayarlar.json');
 const pc = os.hostname();
 
@@ -17,6 +17,8 @@ const pc = os.hostname();
     if (!state) { state = store.defaults(pc); store.write(file(), state); }
     const hf = path.join(app.getPath('userData'), 'hesap.json');
     au = auth.create({ read: () => JSON.parse(fs.readFileSync(hf, 'utf8')), write: d => { fs.writeFileSync(hf + '.tmp', JSON.stringify(d)); fs.renameSync(hf + '.tmp', hf); } });
+    const nf = path.join(app.getPath('userData'), 'nobet.json');
+    duty = nobet.create({ read: () => JSON.parse(fs.readFileSync(nf, 'utf8')), write: d => fs.writeFileSync(nf, JSON.stringify(d)), fetcher: (u, o) => net.fetch(u, o), direct: true });
     win = new BrowserWindow({ width: 1280, height: 820, minWidth: 820, minHeight: 560, title: 'Begonya Eczanesi', icon: path.join(__dirname, 'icon.png'),
       backgroundColor: state.settings.theme === 'dark' ? '#1b1918' : '#f6f6f5', titleBarStyle: 'hidden', titleBarOverlay: overlay(), webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, sandbox: true, nodeIntegration: false } });
     win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
@@ -33,6 +35,7 @@ const auto = () => process.platform === 'win32' && app.isPackaged ? app.getLogin
 const handle = (n, f, open) => ipcMain.handle(n, async (_e, ...a) => { try { if (!open && !au.active()) throw new Error('Önce giriş yapın.'); return await f(...a); } catch (e) { return { error: e.message }; } });
 
 handle('status', () => (up.healthy(), { user: au.view(), last: au.last(), theme: state.settings.theme, bg: state.settings.bg, photo: photo(), version: up.version }), true);
+handle('guest', () => ({ state: store.guest(state), photo: photo(), colors: store.COLORS, version: up.version }), true);
 handle('login', async (n, p) => ({ user: await au.login(n, p) }), true);
 handle('logout', () => { au.logout(); return {}; }, true);
 handle('passwd', async (o, n) => ({ user: await au.change(o, n) }));
@@ -44,13 +47,16 @@ handle('load', () => ({ state, photo: photo(), pc, version: up.version, autostar
 handle('save', d => { const c = store.clean(d, pc); if (!c) return { error: 'Ayarlar geçersiz.' }; store.write(file(), c); state = c; try { win.setTitleBarOverlay(overlay()); } catch {} return { state, photo: photo() }; });
 handle('normUrl', v => store.safeUrl(v));
 handle('open', async id => {
-  const x = state.items.find(i => i.id === id); if (!x) return { error: 'Kayıt bulunamadı.' };
+  const x = (au.active() ? state : store.guest(state)).items.find(i => i.id === id); if (!x) return { error: 'Kayıt bulunamadı.' };
   if (x.type === 'site') { await shell.openExternal(x.target); return {}; }
   if (!fs.existsSync(x.target)) return { error: 'Dosya bulunamadı. Taşınmış, silinmiş ya da ağ bağlantısı kapalı olabilir.' };
   const e = await shell.openPath(x.target); return e ? { error: 'Dosya açılamadı: ' + e } : {};
-});
+}, true);
 handle('upCheck', async () => ({ update: await up.check() }), true);
-handle('upInstall', async () => { await up.install(); setTimeout(() => { app.relaunch(); app.quit(); }, 600); return {}; });
+handle('upInstall', async () => { await up.install(); return {}; }, true);
+handle('upRestart', () => { setTimeout(() => { app.relaunch(); app.quit(); }, 600); return {}; });
+handle('duty', () => { if (!au.active() && !state.settings.pubDuty) throw new Error('Önce giriş yapın.'); return duty(); }, true);
+handle('map', async u => { if (!/^https:\/\/www\.google\.com\/maps\?q=[\d.]+,[\d.]+$/.test(u) && u !== 'https://www.beo.org.tr/nobetci-eczaneler') throw new Error('Geçersiz adres.'); await shell.openExternal(u); return {}; }, true);
 handle('reveal', id => { const x = state.items.find(i => i.id === id && i.type === 'file'); if (x) shell.showItemInFolder(x.target); return {}; });
 handle('missing', async () => {
   const r = await Promise.all(state.items.filter(i => i.type === 'file').map(i => fs.promises.access(i.target).then(() => null, () => i.id)));

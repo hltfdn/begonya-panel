@@ -1,10 +1,10 @@
 {
-  "version": "1.2.0",
-  "sha256": "667d152336a6bd3ab59475c860c5d03db0322a90e107028ec1315c8bb1215aed",
+  "version": "1.3.0",
+  "sha256": "365d555cc9f429deba55db055463332a5c8290c8b95db9b67aa90e7860b7751c",
   "motor": 45,
   "notlar": [
-    "Kullanıcı adı ve şifre ile giriş",
-    "Şifre değiştirme",
-    "Kullanılmayınca otomatik kilitleme"
+    "Mudanya ve Güzelyalı nöbetçi eczaneleri, haftalık liste",
+    "Siteler ve nöbet listesi giriş yapmadan görünür",
+    "Güncellemeler artık kendiliğinden kuruluyor"
   ]
 }

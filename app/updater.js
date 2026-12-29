@@ -34,10 +34,10 @@ async function check() {
   if (!VER.test(m.version) || !/^[0-9a-f]{64}$/.test(m.sha256)) throw new Error('Güncelleme bilgisi geçersiz.');
   if (!newer(m.version, pkg.version) || get().atla === m.version) return null;
   const notes = (Array.isArray(m.notlar) ? m.notlar : []).slice(0, 20).map(n => String(n).slice(0, 200));
-  return { version: m.version, sha256: m.sha256, notes, full: Number(process.versions.electron.split('.')[0]) < Number(m.motor || 0) };
+  return { version: m.version, sha256: m.sha256, notes, ready: get().aktif?.version === m.version, full: Number(process.versions.electron.split('.')[0]) < Number(m.motor || 0) };
 }
 async function install() {
-  const m = await check(); if (!m) throw new Error('Yeni sürüm bulunamadı.'); if (m.full) throw new Error('Bu sürüm için kurulum dosyasını yeniden kurmanız gerekir.');
+  const m = await check(); if (!m) throw new Error('Yeni sürüm bulunamadı.'); if (m.ready) return m.version; if (m.full) throw new Error('Bu sürüm için kurulum dosyasını yeniden kurmanız gerekir.');
   const b = await fetchBuf(`app-${m.version}.asar`, 1e8);
   if (sha(b) !== m.sha256) throw new Error('İndirilen dosya doğrulanamadı. Biraz sonra yeniden deneyin.');
   fs.mkdirSync(dir(), { recursive: true }); fs.writeFileSync(file(m.version), b);

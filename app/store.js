@@ -14,7 +14,7 @@ function defaults(pc) {
   const g = (name, i) => ({ id: id(), name, color: COLORS[i] });
   const depo = g('Ecza Depoları', 0), kurum = g('Resmî Kurumlar', 3), dosya = g('Excel Dosyaları', 2);
   const s = (name, url, group, note = '') => ({ id: id(), type: 'site', name, target: safeUrl(url), group: group.id, fav: false, note });
-  return { version: 1, settings: { pcName: pc, theme: 'light', size: 'normal', start: 'all', bg: 'botanik', photo: '', lock: 0 }, groups: [depo, kurum, dosya],
+  return { version: 1, settings: { pcName: pc, theme: 'light', size: 'normal', start: 'all', bg: 'botanik', photo: '', lock: 0, pubSite: true, pubDuty: true }, groups: [depo, kurum, dosya],
     items: [s('BEK', 'www.bek.org.tr', depo, 'Bursa Eczacılar Kooperatifi'), s('Selçuk Ecza Deposu', 'selcukecza.com.tr', depo),
       s('SGK', 'www.sgk.gov.tr', kurum), s('TİTCK', 'www.titck.gov.tr', kurum), s('Türk Eczacıları Birliği', 'www.teb.org.tr', kurum)] };
 }
@@ -28,12 +28,17 @@ function clean(d, pc) {
     if (!x || !['site', 'file'].includes(x.type)) return null;
     const target = x.type === 'site' ? safeUrl(x.target) : (typeof x.target === 'string' && (path.win32.isAbsolute(x.target) || path.isAbsolute(x.target)) ? x.target.slice(0, 4000) : null);
     const name = str(x.name, 100); if (!target || !name) return null;
-    return { id: uid(x.id), type: x.type, name, target, group: gids.has(x.group) ? x.group : '', fav: !!x.fav, note: str(x.note, 200) };
+    return { id: uid(x.id), type: x.type, name, target, group: gids.has(x.group) ? x.group : '', fav: !!x.fav, note: str(x.note, 200), gizli: !!x.gizli };
   }).filter(Boolean);
   const s = d.settings || {}, one = (v, a) => a.includes(v) ? v : a[0];
   const start = ['all', 'fav', 'site', 'file'].includes(s.start) || gids.has(s.start) ? s.start : 'all';
   return { version: 1, settings: { pcName: str(s.pcName, 40) || pc, theme: one(s.theme, ['light', 'dark']), size: one(s.size, ['normal', 'small', 'large']), start,
-    bg: one(s.bg, BGS), photo: /^arkaplan-\d+\.(jpe?g|png|webp)$/.test(s.photo) ? s.photo : '', lock: one(s.lock, [0, 5, 15, 30, 60]) }, groups, items };
+    bg: one(s.bg, BGS), photo: /^arkaplan-\d+\.(jpe?g|png|webp)$/.test(s.photo) ? s.photo : '', lock: one(s.lock, [0, 5, 15, 30, 60]), pubSite: s.pubSite !== false, pubDuty: s.pubDuty !== false }, groups, items };
+}
+// Giriş yapılmadan görülebilecek kısım: yalnızca gizli olmayan siteler. Dosyalar hiç verilmez.
+function guest(d) {
+  const items = d.settings.pubSite ? d.items.filter(x => x.type === 'site' && !x.gizli) : [], g = new Set(items.map(x => x.group)), { theme, size, bg, pubSite, pubDuty } = d.settings;
+  return { version: 1, settings: { pcName: '', start: 'all', theme, size, bg, pubSite, pubDuty }, groups: d.groups.filter(x => g.has(x.id)), items };
 }
 function read(file, pc) {
   for (const f of [file, file + '.yedek']) {
@@ -47,4 +52,4 @@ function write(file, data) {
   try { JSON.parse(fs.readFileSync(file, 'utf8')); fs.copyFileSync(file, file + '.yedek'); } catch {}
   fs.renameSync(tmp, file);
 }
-module.exports = { defaults, clean, read, write, safeUrl, COLORS };
+module.exports = { guest, defaults, clean, read, write, safeUrl, COLORS };

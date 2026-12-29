@@ -1,0 +1,23 @@
+name: Nöbetçi eczaneler
+on:
+  schedule:
+    - cron: '17 3,9,14,21 * * *'
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/nobet.yml', 'nobet-guncelle.js', 'app/nobet.js']
+permissions:
+  contents: write
+concurrency: nobet
+jobs:
+  guncelle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: node nobet-guncelle.js "$RUNNER_TEMP/nobet.json" || (sleep 60 && node nobet-guncelle.js "$RUNNER_TEMP/nobet.json")
+      - name: Veri dalına yaz
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout --orphan yeni && git rm -rfq . && cp "$RUNNER_TEMP/nobet.json" nobet.json
+          git add nobet.json && git commit -qm "Nöbet listesi" && git push -f origin HEAD:veri
