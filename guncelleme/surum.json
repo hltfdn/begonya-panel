@@ -1,10 +1,9 @@
 {
-  "version": "1.3.0",
-  "sha256": "365d555cc9f429deba55db055463332a5c8290c8b95db9b67aa90e7860b7751c",
+  "version": "1.4.0",
+  "sha256": "c6b2bfbf6ee4bc1bd7c295284c13ea5404a04a11250b7e7fd812810156951e2d",
   "motor": 45,
   "notlar": [
-    "Mudanya ve Güzelyalı nöbetçi eczaneleri, haftalık liste",
-    "Siteler ve nöbet listesi giriş yapmadan görünür",
-    "Güncellemeler artık kendiliğinden kuruluyor"
+    "Nöbetçi eczaneler için ayrı sekme",
+    "Ana sayfada o an nöbetçi olan eczaneler tek satırda"
   ]
 }

@@ -6,7 +6,7 @@ function el(tag, props = {}, ...kids) {
   for (const [k, v] of Object.entries(props)) k in e && k !== 'list' ? e[k] = v : e.setAttribute(k, v);
   e.append(...kids.filter(k => k != null)); return e;
 }
-const P = { all: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z', fav: 'M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z', site: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M3 12h18M12 3c3 3 3.5 6 3.5 9s-.5 6-3.5 9c-3-3-3.5-6-3.5-9s.5-6 3.5-9', file: 'M7 3h7l5 5v13H5V3zM14 3v5h5M9 13h6M9 17h6', edit: 'M4 20l1-4L16.5 4.5l3 3L8 19z', plus: 'M12 5v14M5 12h14', gear: 'M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4', user: 'M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8M4 20c1-4 4-6 8-6s7 2 8 6', exit: 'M10 4H5v16h5M14 8l4 4-4 4M18 12H9', find: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14M16 16l4 4' };
+const P = { all: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z', fav: 'M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z', site: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M3 12h18M12 3c3 3 3.5 6 3.5 9s-.5 6-3.5 9c-3-3-3.5-6-3.5-9s.5-6 3.5-9', file: 'M7 3h7l5 5v13H5V3zM14 3v5h5M9 13h6M9 17h6', duty: 'M9.5 4h5v5.5H20v5h-5.5V20h-5v-5.5H4v-5h5.5z', edit: 'M4 20l1-4L16.5 4.5l3 3L8 19z', plus: 'M12 5v14M5 12h14', gear: 'M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4', user: 'M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8M4 20c1-4 4-6 8-6s7 2 8 6', exit: 'M10 4H5v16h5M14 8l4 4-4 4M18 12H9', find: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14M16 16l4 4' };
 function icon(n) { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('class', 'i'); s.setAttribute('aria-hidden', 'true'); p.setAttribute('d', P[n]); s.append(p); return s; }
 const BG = [['botanik', 'Botanik'], ['begonya', 'Begonya'], ['adacayi', 'Adaçayı'], ['gece', 'Gece'], ['foto', 'Fotoğrafım']];
 const bgUrl = (k, url = D?.photo) => k === 'foto' ? (url ? 'url("' + url + '")' : '') : 'url("bg/' + k + '.svg")';
@@ -45,20 +45,20 @@ function over(e, fn) {
   e.addEventListener('dragleave', () => e.classList.remove('over'));
   e.addEventListener('drop', ev => { e.classList.remove('over'); if (drag) { ev.preventDefault(); ev.stopPropagation(); fn(); } });
 }
-const VIEWS = { all: 'Tümü', fav: 'Favoriler', site: 'Web siteleri', file: 'Dosyalar' };
-const inView = (x, v) => v === 'all' || (v === 'fav' ? x.fav : v === 'site' || v === 'file' ? x.type === v : x.group === v);
+const VIEWS = { all: 'Tümü', duty: 'Nöbetçi eczaneler', fav: 'Favoriler', site: 'Web siteleri', file: 'Dosyalar' };
+const inView = (x, v) => v !== 'duty' && (v === 'all' || (v === 'fav' ? x.fav : v === 'site' || v === 'file' ? x.type === v : x.group === v));
 function render() {
   const s = S(), root = document.documentElement; root.dataset.theme = s.settings.theme; root.dataset.size = s.settings.size; $('#pc').textContent = s.settings.pcName; $('#who').textContent = D.user?.name || ''; $('#warn').hidden = !D.user?.initial; document.body.classList.toggle('guest', !!D.guest);
   $('#bg').style.backgroundImage = bgUrl(s.settings.bg) || bgUrl('botanik');
   const fav = s.items.filter(x => x.fav); $('#quick').replaceChildren(...fav.map(x => { const [t, c] = look(x); return el('button', { className: 'chip', title: x.name, onclick: () => openItem(x) }, el('span', { className: 'ic', style: 'background-color:' + c }, t), el('span', {}, x.name)); }));
   if (!fav.length && !D.guest) $('#quick').append(el('span', { className: 'qh' }, 'Sık kullandıklarınızı yıldızlayın, burada tek tıkla açılsın.'));
   if (!VIEWS[cur] && !s.groups.some(g => g.id === cur)) cur = 'all';
-  const nav = (id, name, color) => el('button', { className: 'navb' + (cur === id ? ' on' : ''), onclick: () => { cur = id; $('#q').value = ''; render(); } }, color ? el('i', { className: 'dot', style: 'background:' + color }) : icon(id), el('span', {}, name), el('small', {}, String(s.items.filter(x => inView(x, id)).length)));
-  $('#nav').replaceChildren(...Object.entries(VIEWS).filter(([k]) => !D.guest || k !== 'file').map(([k, v]) => nav(k, v)));
+  const nav = (id, name, color) => el('button', { className: 'navb' + (cur === id ? ' on' : ''), onclick: () => { cur = id; $('#q').value = ''; render(); } }, color ? el('i', { className: 'dot', style: 'background:' + color }) : icon(id), el('span', {}, name), id === 'duty' ? null : el('small', {}, String(s.items.filter(x => inView(x, id)).length)));
+  $('#nav').replaceChildren(...Object.entries(VIEWS).filter(([k]) => !D.guest || (k !== 'file' && (k !== 'duty' || s.settings.pubDuty))).map(([k, v]) => nav(k, v)));
   $('#groups').replaceChildren(...s.groups.map(g => { const b = nav(g.id, g.name, g.color); over(b, () => { const d = s.items.find(i => i.id === drag); if (d) { d.group = g.id; save(d.name + ' → ' + g.name); } }); return b; }));
   const q = low($('#q').value.trim()), g0 = s.groups.find(g => g.id === cur);
   const list = s.items.filter(x => q ? low(x.name + ' ' + x.note + ' ' + x.target).includes(q) : inView(x, cur));
-  $('#title').textContent = q ? 'Arama sonuçları' : g0 ? g0.name : VIEWS[cur]; $('#sub').textContent = list.length + ' kayıt';
+  $('#title').textContent = q ? 'Arama sonuçları' : g0 ? g0.name : VIEWS[cur]; const dv = cur === 'duty' && !q; $('#sub').textContent = dv ? 'Mudanya ve Güzelyalı' : list.length + ' kayıt';
   const secs = [];
   for (const g of [...s.groups, { id: '', name: 'Grupsuz', color: '#8b8178' }]) {
     const it = list.filter(x => x.group === g.id); if (!it.length && !(g.id && !q && (cur === 'all' || cur === g.id))) continue;
@@ -68,30 +68,35 @@ function render() {
       it.length ? el('div', { className: 'grid' }, ...it.map(card)) : el('div', { className: 'empty' }, D.mobile ? 'Bu grup boş.' : 'Bu grup boş. Site veya dosya ekleyin ya da bir kartı buraya sürükleyin.')));
     if (g.id) over(secs.at(-1), () => { const d = s.items.find(i => i.id === drag); if (d) { d.group = g.id; save(); } });
   }
-  const db = !q && cur === 'all' && (!D.guest || s.settings.pubDuty) ? el('div', { id: 'duty', className: 'sec' }) : null;
-  if (!secs.length && !(D.guest && db)) secs.push(el('div', { className: 'empty' }, q ? 'Aramanıza uyan kayıt yok.' : cur === 'fav' ? 'Henüz favori yok. Bir karttaki yıldıza basın.' : 'Henüz kayıt yok. Site ekle düğmesiyle başlayın.'));
+  const db = dv ? el('div', { id: 'duty', className: 'sec' }) : !q && cur === 'all' && (!D.guest || s.settings.pubDuty) ? el('button', { id: 'mini', className: 'mini', title: 'Nöbetçi eczaneler sekmesini aç', onclick: () => { cur = 'duty'; render(); } }) : null;
+  if (!secs.length && !dv && !(D.guest && db)) secs.push(el('div', { className: 'empty' }, q ? 'Aramanıza uyan kayıt yok.' : cur === 'fav' ? 'Henüz favori yok. Bir karttaki yıldıza basın.' : 'Henüz kayıt yok. Site ekle düğmesiyle başlayın.'));
   $('#view').replaceChildren(...(db ? [db] : []), ...secs); drawDuty();
 }
 // Nöbetçi eczaneler
-let duty = null, week = true;
+let duty = null;
 const at = t => Date.parse(t + ':00+03:00'), hm = t => t.slice(11), dayKey = (k = 0) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Istanbul' }).format(Date.now() + k * 864e5);
 const dayName = (d, o = { weekday: 'long', day: 'numeric', month: 'long' }) => new Date(d + 'T12:00:00Z').toLocaleDateString('tr-TR', o), ours = e => /^BEGONYA\b/.test(e.ad), title = s => s.toLocaleLowerCase('tr').replace(/(^|[\s(\/.-])(\p{L})/gu, (m, a, b) => a + b.toLocaleUpperCase('tr'));
 async function loadDuty() { if (!D) return; const r = await api.duty(); if (D && !r.error) { duty = r.duty; drawDuty(); } }
 function drawDuty() {
+  const act = () => { const g = duty.gunler, now = Date.now(); return [...(g[dayKey(-1)] || []).filter(e => at(e.bit) > now), ...(g[dayKey()] || [])]; }, mini = $('#mini');
+  if (mini) {
+    const l = duty ? act() : [], on = l.filter(e => at(e.bas) <= Date.now() && Date.now() < at(e.bit)), show = on.length ? on : l;
+    mini.replaceChildren(icon('duty'), el('b', {}, on.length ? 'Şu an nöbetçi' : 'Bugün nöbetçi'), ...(show.length ? show.map(e => el('span', { className: ours(e) ? 'us' : '' }, e.ilce + ': ' + title(e.ad).replace(/ Eczanesi$/, ''))) : [el('span', {}, 'Liste alınıyor')]), el('em', {}, 'Tüm hafta'));
+  }
   const box = $('#duty'); if (!box) return;
   const link = el('button', { className: 'lnk', onclick: () => api.map('https://www.beo.org.tr/nobetci-eczaneler') }, 'Kaynak: Bursa Eczacı Odası');
-  const head = (...k) => el('div', { className: 'sh' }, el('i', { className: 'dot', style: 'background:var(--acc)' }), el('h3', {}, 'Nöbetçi eczaneler'), ...k);
+  const head = (...k) => el('div', { className: 'sh' }, el('i', { className: 'dot', style: 'background:var(--acc)' }), el('h3', {}, 'Bugün, ' + dayName(dayKey())), ...k);
   if (!duty) return box.replaceChildren(head(link), el('div', { className: 'empty' }, 'Nöbet listesi alınıyor. İnternet yoksa bağlantı gelince kendiliğinden görünür.'));
-  const g = duty.gunler, now = Date.now(), t = dayKey();
-  const cards = [...(g[dayKey(-1)] || []).filter(e => at(e.bit) > now), ...(g[t] || [])].map(e => {
+  const g = duty.gunler, now = Date.now();
+  const cards = act().map(e => {
     const on = at(e.bas) <= now && now < at(e.bit), past = now >= at(e.bit), tel = e.tel.split('/')[0].replace(/\D/g, '');
     return el('div', { className: 'dc' + (on ? ' on' : '') }, el('div', { className: 'dt' }, el('b', {}, e.ilce), el('span', { className: 'tag' }, on ? 'Şu an nöbetçi' : past ? 'Nöbet bitti' : hm(e.bas) + '’de başlıyor')), el('strong', {}, title(e.ad)), ours(e) ? el('span', { className: 'our' }, 'Nöbet bizde') : null,
       el('p', {}, title(e.adres)), el('p', {}, e.tel + ' · ' + hm(e.bas) + '–' + hm(e.bit)), el('div', { className: 'row' }, D.mobile && tel ? el('a', { className: 'btn', href: 'tel:' + tel }, 'Ara') : null, e.harita ? el('button', { className: 'btn', onclick: () => api.map(e.harita) }, 'Haritada göster') : null));
   });
   const names = (d, i) => { const l = (g[d] || []).filter(e => e.ilce === i); return el('td', { className: l.some(ours) ? 'us' : l.length ? '' : 'no' }, l.length ? l.map(e => title(e.ad).replace(/ Eczanesi$/, '') + (e.bas.slice(11) === '08:30' ? ' (tüm gün)' : '')).join(', ') : 'Henüz yayınlanmadı'); };
   const old = now - Date.parse(duty.alindi) > 26 * 3600e3;
-  box.replaceChildren(head(el('button', { className: 'lnk', 'aria-expanded': String(week), onclick: () => { week = !week; drawDuty(); } }, week ? 'Haftayı gizle' : 'Haftalık liste'), link), cards.length ? el('div', { className: 'dg' }, ...cards) : el('div', { className: 'empty' }, 'Bugünün nöbet bilgisi alınamadı. Kaynak bağlantısından bakabilirsiniz.'),
-    week ? el('table', { className: 'wk' }, el('thead', {}, el('tr', {}, el('th', {}, 'Gün'), el('th', {}, 'Güzelyalı'), el('th', {}, 'Mudanya'))), el('tbody', {}, ...[0, 1, 2, 3, 4, 5, 6].map(k => { const d = dayKey(k); return el('tr', { className: k ? '' : 'td0' }, el('th', { scope: 'row' }, k ? dayName(d, D.mobile ? { day: 'numeric', month: 'short', weekday: 'short' } : undefined) : 'Bugün'), names(d, 'Güzelyalı'), names(d, 'Mudanya')); }))) : null,
+  box.replaceChildren(head(link), cards.length ? el('div', { className: 'dg' }, ...cards) : el('div', { className: 'empty' }, 'Bugünün nöbet bilgisi alınamadı. Kaynak bağlantısından bakabilirsiniz.'),
+    el('div', { className: 'sh wh' }, el('i', { className: 'dot', style: 'background:var(--acc)' }), el('h3', {}, 'Bu hafta')), el('table', { className: 'wk' }, el('thead', {}, el('tr', {}, el('th', {}, 'Gün'), el('th', {}, 'Güzelyalı'), el('th', {}, 'Mudanya'))), el('tbody', {}, ...[0, 1, 2, 3, 4, 5, 6].map(k => { const d = dayKey(k); return el('tr', { className: k ? '' : 'td0' }, el('th', { scope: 'row' }, k ? dayName(d, D.mobile ? { day: 'numeric', month: 'short', weekday: 'short' } : undefined) : 'Bugün'), names(d, 'Güzelyalı'), names(d, 'Mudanya')); }))),
     el('p', { className: old ? 'dn miss' : 'dn' }, (old ? 'Liste yenilenemedi. ' : '') + 'Son güncelleme: ' + new Date(duty.alindi).toLocaleString('tr-TR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })));
 }
 async function openAll(g, sites) { if (sites.length > 8 && !await ask(sites.length + ' site birden açılsın mı?', 'Aç')) return; for (const x of sites) await api.open(x.id); toast(g.name + ': ' + sites.length + ' site açılıyor'); }
