@@ -31,7 +31,7 @@ function look(x) {
 async function openItem(x) { const r = await api.open(x.id); if (r.error) { toast(r.error); check(); } else toast(x.name + ' açılıyor'); }
 function card(x) {
   const [t, c] = look(x), m = miss.has(x.id), sub = m ? 'Dosya bulunamadı' : x.note || (x.type === 'site' ? new URL(x.target).hostname : base(x.target));
-  const e = el('div', { className: 'card', draggable: true },
+  const e = el('div', { className: 'card', draggable: !D.mobile },
     el('button', { className: 'open', title: x.target, onclick: () => openItem(x) }, el('span', { className: 'ic', style: 'background-color:' + c }, t), el('span', { className: 'tx' }, el('b', {}, x.name), el('i', { className: m ? 'miss' : '' }, sub))),
     el('div', { className: 'act' }, el('button', { className: x.fav ? 'fav' : '', title: x.fav ? 'Favorilerden çıkar' : 'Favorilere ekle', 'aria-label': 'Favori: ' + x.name, onclick: () => { x.fav = !x.fav; save(); } }, icon('fav')),
       el('button', { title: 'Düzenle', 'aria-label': 'Düzenle: ' + x.name, onclick: () => itemForm(x) }, icon('edit'))));
@@ -64,11 +64,11 @@ function render() {
     const it = list.filter(x => x.group === g.id); if (!it.length && !(g.id && !q && (cur === 'all' || cur === g.id))) continue;
     const sites = it.filter(x => x.type === 'site');
     secs.push(el('div', { className: 'sec' }, el('div', { className: 'sh' }, el('i', { className: 'dot', style: 'background:' + g.color }), el('h3', {}, g.name),
-      sites.length > 1 ? el('button', { className: 'lnk', onclick: () => openAll(g, sites) }, 'Tüm siteleri aç') : null, g.id ? el('button', { className: 'lnk', onclick: () => groupForm(g) }, 'Grubu düzenle') : null),
-      it.length ? el('div', { className: 'grid' }, ...it.map(card)) : el('div', { className: 'empty' }, 'Bu grup boş. Site veya dosya ekleyin ya da bir kartı buraya sürükleyin.')));
+      sites.length > 1 && !D.mobile ? el('button', { className: 'lnk', onclick: () => openAll(g, sites) }, 'Tüm siteleri aç') : null, g.id ? el('button', { className: 'lnk', onclick: () => groupForm(g) }, 'Grubu düzenle') : null),
+      it.length ? el('div', { className: 'grid' }, ...it.map(card)) : el('div', { className: 'empty' }, D.mobile ? 'Bu grup boş.' : 'Bu grup boş. Site veya dosya ekleyin ya da bir kartı buraya sürükleyin.')));
     if (g.id) over(secs.at(-1), () => { const d = s.items.find(i => i.id === drag); if (d) { d.group = g.id; save(); } });
   }
-  if (!secs.length) secs.push(el('div', { className: 'empty' }, q ? 'Aramanıza uyan kayıt yok.' : cur === 'fav' ? 'Henüz favori yok. Bir karttaki yıldıza basın.' : 'Henüz kayıt yok. Sağ üstten site veya dosya ekleyin.'));
+  if (!secs.length) secs.push(el('div', { className: 'empty' }, q ? 'Aramanıza uyan kayıt yok.' : cur === 'fav' ? 'Henüz favori yok. Bir karttaki yıldıza basın.' : 'Henüz kayıt yok. Site ekle düğmesiyle başlayın.'));
   $('#view').replaceChildren(...secs);
 }
 async function openAll(g, sites) { if (sites.length > 8 && !await ask(sites.length + ' site birden açılsın mı?', 'Aç')) return; for (const x of sites) await api.open(x.id); toast(g.name + ': ' + sites.length + ' site açılıyor'); }
@@ -77,7 +77,7 @@ function modal(title, body, onSave, del) {
   const f = el('form', { method: 'dialog' }, el('h2', {}, title), ...body, err, el('div', { className: 'row end' }, del ? el('button', { type: 'button', className: 'btn dan', onclick: del }, 'Sil') : null, el('span', { className: 'sp' }),
     el('button', { type: 'button', className: 'btn', onclick: () => d.close() }, 'Vazgeç'), el('button', { className: 'btn pri' }, 'Kaydet')));
   f.onsubmit = async e => { e.preventDefault(); const m = await onSave(); if (m) err.textContent = m; else d.close(); };
-  d.replaceChildren(f); if (!d.open) d.showModal(); d.querySelector('input')?.focus();
+  d.replaceChildren(f); if (!d.open) d.showModal(); if (!D.mobile) d.querySelector('input')?.focus();
 }
 function ask(text, yes) {
   return new Promise(res => { const d = el('dialog', {}, el('h2', {}, text), el('div', { className: 'row end' }, el('button', { className: 'btn', onclick: () => d.close('') }, 'Vazgeç'), el('button', { className: 'btn pri', onclick: () => d.close('1') }, yes))); d.onclose = () => { d.remove(); res(d.returnValue === '1'); }; document.body.append(d); d.showModal(); });
@@ -130,9 +130,9 @@ function settingsForm() {
   const paint = () => bgs.replaceChildren(...BG.map(([k, t]) => { const u = bgUrl(k, purl), i = el('i', {}, u ? '' : icon('plus')); i.style.backgroundImage = u;
     return el('button', { type: 'button', className: bg === k ? 'on' : '', onclick: async () => { if (k === 'foto') { const r = await api.photo(); if (r.error) return toast(r.error); if (!r.canceled) { ph = r.name; purl = r.url; } if (!ph) return; } bg = k; paint(); } }, i, t); })); paint();
   const exp = async () => { const r = await api.export(); if (!r.canceled) toast(r.error || 'Yedek kaydedildi'); };
-  const imp = async () => { if (!await ask('Bu bilgisayardaki listenin yerine yedek yüklensin mi?', 'Yükle')) return; const r = await api.import(); if (r.canceled) return; if (r.error) return toast(r.error); D.state = r.state; $('#dlg').close(); render(); check(); toast('Yedek yüklendi'); };
-  modal('Bu bilgisayarın ayarları', [el('b', {}, 'Arka plan'), bgs, el('div', { className: 'row' }, field('Bilgisayar adı', pc), field('Görünüm', th)), el('div', { className: 'row' }, field('Kart boyutu', sz), field('Açılışta göster', st)), el('label', { className: 'ck' }, au, 'Windows açılınca uygulamayı başlat'), el('hr'),
-    el('p', { className: 'hint' }, 'Listeyi başka bir bilgisayara taşımak için yedek alın, orada yükleyin.'), el('div', { className: 'row' }, el('button', { type: 'button', className: 'btn', onclick: exp }, 'Yedek al'), el('button', { type: 'button', className: 'btn', onclick: imp }, 'Yedekten yükle'), el('span', { className: 'sp' }), el('button', { type: 'button', className: 'lnk', title: 'Yeni sürüm var mı diye bak', onclick: () => upCheck(true) }, 'Sürüm ' + D.version + ' · Güncelleme denetle'))], async () => {
+  const imp = async () => { if (!await ask('Buradaki listenin yerine yedek yüklensin mi?', 'Yükle')) return; const r = await api.import(); if (r.canceled) return; if (r.error) return toast(r.error); D.state = r.state; $('#dlg').close(); render(); check(); toast('Yedek yüklendi'); };
+  modal(D.mobile ? 'Bu telefonun ayarları' : 'Bu bilgisayarın ayarları', [el('b', {}, 'Arka plan'), bgs, el('div', { className: 'row' }, D.mobile ? null : field('Bilgisayar adı', pc), field('Görünüm', th)), el('div', { className: 'row' }, field('Kart boyutu', sz), field('Açılışta göster', st)), D.mobile ? null : el('label', { className: 'ck' }, au, 'Windows açılınca uygulamayı başlat'), el('hr'),
+    el('p', { className: 'hint' }, D.mobile ? 'Bilgisayardaki listeyi almak için orada Yedek al deyin, dosyayı burada yükleyin.' : 'Listeyi başka bir cihaza taşımak için yedek alın, orada yükleyin.'), el('div', { className: 'row' }, el('button', { type: 'button', className: 'btn', onclick: exp }, 'Yedek al'), el('button', { type: 'button', className: 'btn', onclick: imp }, 'Yedekten yükle'), el('span', { className: 'sp' }), el('button', { type: 'button', className: 'lnk', title: 'Yeni sürüm var mı diye bak', onclick: () => upCheck(true) }, 'Sürüm ' + D.version + ' · Güncelleme denetle'))], async () => {
     Object.assign(S().settings, { pcName: pc.value.trim(), theme: th.value, size: sz.value, start: st.value, bg, photo: ph }); if (au.checked !== D.autostart) D.autostart = (await api.autostart(au.checked)) === true; await save('Ayarlar kaydedildi'); });
 }
 $('#addGroup').append(icon('plus')); $('#settings').prepend(icon('gear')); $('.find').append(icon('find')); $('#addSite').prepend(icon('site')); $('#addFile').prepend(icon('file'));
