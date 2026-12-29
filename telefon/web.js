@@ -44,6 +44,11 @@
   const open = ['status', 'login', 'logout', 'upCheck', 'pathOf', 'guest', 'open', 'duty', 'map']; window.api = {};
   for (const [n, f] of Object.entries(raw)) window.api[n] = n === 'pathOf' ? f : async (...a) => { try { if (!open.includes(n) && !au.active()) throw new Error('Önce giriş yapın.'); return await f(...a); } catch (e) { return { error: e.message }; } };
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+  // Uygulamaya geri dönülünce yeni sürüm varsa (ve giriş yapılmamışsa) sayfa yenilenir.
+  document.addEventListener('visibilitychange', async () => {
+    if (document.hidden || au.active()) return;
+    try { const r = await fetch('surum.json', { cache: 'no-store' }), v = r.ok && (await r.json()).version; if (v && v !== window.BEGONYA_SURUM && !au.active() && sessionStorage.getItem('yenilendi') !== v) { sessionStorage.setItem('yenilendi', v); location.reload(); } } catch {}
+  });
   // Safari'de ana ekran uygulamasının listesi ayrıdır; önce ana ekrana eklenmeli.
   const ios = /iPhone|iPad|iPod/.test(navigator.userAgent), alone = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
   if (ios && !alone) { const t = document.getElementById('kur'); t.hidden = false; t.querySelector('button').onclick = () => { t.hidden = true; }; }

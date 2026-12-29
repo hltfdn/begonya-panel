@@ -54,7 +54,7 @@ handle('open', async id => {
 }, true);
 handle('upCheck', async () => ({ update: await up.check() }), true);
 handle('upInstall', async () => { await up.install(); return {}; }, true);
-handle('upRestart', () => { setTimeout(() => { app.relaunch(); app.quit(); }, 600); return {}; });
+handle('upRestart', () => { setTimeout(() => { app.relaunch(); app.quit(); }, 600); return {}; }, true);
 handle('duty', () => { if (!au.active() && !state.settings.pubDuty) throw new Error('Önce giriş yapın.'); return duty(); }, true);
 handle('map', async u => { if (!/^https:\/\/www\.google\.com\/maps\?q=[\d.]+,[\d.]+$/.test(u) && u !== 'https://www.beo.org.tr/nobetci-eczaneler') throw new Error('Geçersiz adres.'); await shell.openExternal(u); return {}; }, true);
 handle('reveal', id => { const x = state.items.find(i => i.id === id && i.type === 'file'); if (x) shell.showItemInFolder(x.target); return {}; });

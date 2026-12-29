@@ -145,6 +145,8 @@ async function upCheck(manual) {
   upd = r.update;
   // Güncelleme arka planda iner; program bir sonraki açılışta yeni sürümle başlar.
   if (upd && !upd.full && !upd.ready) { const i = await api.upInstall(); if (i.error) { upd = null; if (manual) toast(i.error); return; } upd.ready = true; }
+  // Program yeni açıldıysa ve kimse giriş yapmadıysa güncelleme hemen uygulanır.
+  if (upd?.ready && !manual && performance.now() < 45000 && D?.guest && !document.querySelector('dialog[open]')) { toast('Güncelleme kuruluyor, program yeniden açılıyor'); return api.upRestart(); }
   $('#upd').hidden = !upd; if (upd) $('#upd span').textContent = upd.full ? 'Sürüm ' + upd.version + ' için tıklayın' : 'Sonraki açılışta sürüm ' + upd.version + ' başlar'; else if (manual) toast('En güncel sürümü kullanıyorsunuz.');
   if (upd && manual) upForm();
 }
@@ -200,7 +202,7 @@ async function enter() {
   startTimers();
 }
 function startTimers() {
-  if (!timers) { timers = true; setInterval(upCheck, 4 * 3600e3); setInterval(loadDuty, 60e3); setInterval(() => { const m = D && !D.guest && S().settings.lock; if (m && Date.now() - seen > m * 60e3) leave(); }, 5000); }
+  if (!timers) { timers = true; setInterval(() => upCheck(), 20 * 60e3); setInterval(loadDuty, 60e3); setInterval(() => { const m = D && !D.guest && S().settings.lock; if (m && Date.now() - seen > m * 60e3) leave(); }, 5000); }
 }
 async function leave() { await api.logout(); document.querySelectorAll('dialog[open]').forEach(d => d.close()); D = null; upd = null; miss = new Set(); $('#q').value = ''; for (const i of ['#view', '#nav', '#groups', '#quick', '#dlg']) $(i).replaceChildren(); $('#who').textContent = ''; gate(); }
 let canGuest = false;

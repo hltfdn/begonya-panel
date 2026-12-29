@@ -16,7 +16,7 @@ h = sub(h, 'Ara (Ctrl+F)', 'Ara');
 h = sub(h, '<script src="ui.js">', '<div id="kur" class="kur" hidden><p><b>Önce ana ekrana ekleyin.</b><br>Safari’de Paylaş simgesi, sonra Ana Ekrana Ekle.</p><button>Tamam</button></div><script src="store.js"></script><script src="auth.js"></script><script src="nobet.js"></script><script src="web.js"></script><script src="ui.js">');
 fs.writeFileSync('docs/index.html', h);
 fs.writeFileSync('docs/manifest.json', JSON.stringify({ name: 'Begonya Eczanesi', short_name: 'Begonya', lang: 'tr', start_url: './', scope: './', display: 'standalone', background_color: '#fdf3ec', theme_color: '#fdf3ec', icons: [180, 512].map(n => ({ src: `simge-${n}.png`, sizes: `${n}x${n}`, type: 'image/png' })) }, null, 2));
-fs.writeFileSync('docs/.nojekyll', '');
+fs.writeFileSync('docs/.nojekyll', ''); fs.writeFileSync('docs/surum.json', JSON.stringify({ version }));
 const files = ['./', ...fs.readdirSync('docs').filter(f => f !== '.nojekyll' && f !== 'bg'), ...fs.readdirSync('docs/bg').map(f => 'bg/' + f)];
 fs.writeFileSync('docs/sw.js', t('sw.js').replace('SURUM', version).replace('DOSYALAR', JSON.stringify(files)));
 console.log('docs/ hazır', version);

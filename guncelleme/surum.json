@@ -1,9 +1,9 @@
 {
-  "version": "1.4.0",
-  "sha256": "c6b2bfbf6ee4bc1bd7c295284c13ea5404a04a11250b7e7fd812810156951e2d",
+  "version": "1.4.1",
+  "sha256": "f284dbfae649bbd692fe200321127fd38ca5b3c35a8b5fdc96709ced413e9cfb",
   "motor": 45,
   "notlar": [
     "Nöbetçi eczaneler için ayrı sekme",
-    "Ana sayfada o an nöbetçi olan eczaneler tek satırda"
+    "Güncellemeler program açılınca hemen kuruluyor"
   ]
 }
