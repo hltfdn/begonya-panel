@@ -27,7 +27,7 @@ function create(disk) {
   const save = () => disk.write(d), self = () => d.users.find(u => u.id === me);
   const admin = () => { if (self()?.role !== 'admin') throw new Error('Bu işlem için yetkiniz yok.'); };
   const good = p => { if (typeof p !== 'string' || p.length < MIN || p.length > 100) throw new Error('Şifre en az ' + MIN + ' karakter olmalı.'); };
-  const view = () => { const u = self(); return u ? { name: u.name, full: u.full || '', admin: u.role === 'admin', initial: !!u.initial } : null; };
+  const view = () => { const u = self(); return u ? { id: u.id, name: u.name, full: u.full || '', admin: u.role === 'admin', initial: !!u.initial } : null; };
   return {
     active: () => !!self(), view, last: () => d.last || '',
     async login(name, pass) {

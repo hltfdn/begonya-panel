@@ -1,9 +1,10 @@
 {
-  "version": "1.6.0",
-  "sha256": "266348fc9f22843d88259c45d631548f086d1982aaf8335ac76ea8b577653e49",
+  "version": "1.7.0",
+  "sha256": "fdac715cbc2a0eb324ac22d88f767acb61a74c23a521dca510c6ba4639e3cc16",
   "motor": 45,
   "notlar": [
-    "Raporlar sekmesi: gelir gider Excel'inizden grafikler",
-    "Excel kaydedildikçe rapor kendiliğinden yenilenir"
+    "Excel'den istediğiniz sayfalar Raporlar'da",
+    "Kimin hangi sayfayı göreceğini yönetici seçer",
+    "Telefon görünümü yenilendi, telefonda rapor"
   ]
 }

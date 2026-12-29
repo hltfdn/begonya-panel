@@ -1,0 +1,218 @@
+(()=>{const m={};const require=n=>m[n];m['./excel']=(()=>{const module={};
+// Excel dosyasını (xlsx/xlsm) yalnızca okur: Excel'in en son kaydettiği sonuçları alır, makro çalıştırmaz, dosyaya yazmaz.
+// Bilgisayarda ve telefonda aynı kod çalışır; yalnızca sıkıştırma açma yöntemi farklıdır.
+const NEED = /^xl\/(workbook\.xml|styles\.xml|sharedStrings\.xml|_rels\/|worksheets\/)/;
+function entries(b) {
+  const v = new DataView(b.buffer, b.byteOffset, b.length), u16 = p => v.getUint16(p, true), u32 = p => v.getUint32(p, true), files = new Map(), dec = new TextDecoder();
+  if (b.length > 8 && v.getUint32(0) === 0xD0CF11E0) throw new Error('Dosya açılış şifresiyle korunuyor ya da eski Excel biçiminde. Açılış şifresini kaldırıp yeniden kaydedin.');
+  let e = b.length - 22; while (e >= 0 && u32(e) !== 0x06054b50) e--;
+  if (e < 0) throw new Error('Dosya okunamadı. Excel kaydetmeyi bitirince yeniden denenecek.');
+  let p = u32(e + 16);
+  for (let i = u16(e + 10); i > 0; i--) {
+    if (u32(p) !== 0x02014b50) throw new Error('Dosya bozuk görünüyor.');
+    const n = u16(p + 28), at = u32(p + 42), s = at + 30 + u16(at + 26) + u16(at + 28);
+    files.set(dec.decode(b.subarray(p + 46, p + 46 + n)), { zip: !!u16(p + 10), size: u32(p + 24), data: b.subarray(s, s + u32(p + 20)) });
+    p += 46 + n + u16(p + 30) + u16(p + 32);
+  }
+  return files;
+}
+// inflate: sıkıştırılmış baytları açar (eşzamanlı ya da söz verebilir).
+async function load(bytes, inflate) {
+  const files = entries(bytes), out = new Map(), dec = new TextDecoder(); let sum = 0;
+  for (const [n, f] of files) if (NEED.test(n)) { sum += f.size; if (sum > 300e6) throw new Error('Dosya çok büyük.'); out.set(n, dec.decode(f.zip ? await inflate(f.data) : f.data)); }
+  const get = n => out.get(n) || ''; get.size = n => files.get(n)?.size || 0; get.book = open(get); return get;
+}
+const ENT = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" };
+const text = s => s.replace(/&(?:#x([\da-f]+)|#(\d+)|(\w+));/gi, (m, h, d, n) => h ? String.fromCodePoint(parseInt(h, 16)) : d ? String.fromCodePoint(+d) : ENT[n] ?? m);
+const attr = (s, n) => (s.match(new RegExp('(?:^|\\s)' + n + '="([^"]*)"')) || [])[1];
+const runs = s => text([...s.replace(/<rPh[\s\S]*?<\/rPh>/g, '').matchAll(/<t(?:\s[^>]*)?>([^<]*)<\/t>/g)].map(m => m[1]).join(''));
+function open(get) {
+  const wb = get('xl/workbook.xml'), rel = {}; if (!wb) throw new Error('Bu bir Excel dosyası değil (xlsx veya xlsm seçin).');
+  for (const m of get('xl/_rels/workbook.xml.rels').matchAll(/<Relationship\s([^>]*)>/g)) rel[attr(m[1], 'Id')] = attr(m[1], 'Target');
+  const names = new Map([...wb.matchAll(/<sheet\s([^>]*)>/g)].map(m => [text(attr(m[1], 'name')), rel[attr(m[1], 'r:id')]]));
+  const shared = [...get('xl/sharedStrings.xml').matchAll(/<si(?:\s[^>]*)?>([\s\S]*?)<\/si>/g)].map(m => runs(m[1]));
+  const pathOf = name => { const t = names.get(name); if (!t) throw new Error('Excel dosyasında "' + name + '" sayfası yok.'); return t.startsWith('/') ? t.slice(1) : 'xl/' + t; };
+  const sheet = name => {
+    const t = names.get(name); if (!t) throw new Error('Excel dosyasında "' + name + '" sayfası yok.');
+    const c = new Map();
+    for (const m of get(t.startsWith('/') ? t.slice(1) : 'xl/' + t).matchAll(/<c\s([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g)) {
+      if (!m[2]) continue; const ty = attr(m[1], 't'), v = (m[2].match(/<v(?:\s[^>]*)?>([^<]*)<\/v>/) || [])[1];
+      const x = ty === 'inlineStr' ? runs(m[2]) : v === undefined || ty === 'e' ? null : ty === 's' ? shared[+v] : ty === 'str' ? text(v) : ty === 'd' ? v : Number(v);
+      if (x !== null && x !== undefined && x !== '') c.set(attr(m[1], 'r'), x);
+    }
+    return c;
+  };
+  return Object.assign(sheet, { pathOf, shared, names: [...wb.matchAll(/<sheet\s([^>]*)>/g)].filter(m => !/hidden/i.test(attr(m[1], 'state') || '')).map(m => text(attr(m[1], 'name'))) });
+}
+const col = i => { let s = ''; for (i++; i; i = Math.floor((i - 1) / 26)) s = String.fromCharCode(65 + (i - 1) % 26) + s; return s; };
+const day = n => new Date(Math.round((n - 25569) * 864e5)).toISOString().slice(0, 10);
+const num = v => typeof v === 'number' && isFinite(v) ? v : 0;
+// Begonya'nın gelir-gider dosyasından raporda kullanılan rakamlar.
+function report(get) {
+  const sheet = get.book, ay = sheet('AYLIK RAPOR'), gk = sheet('GÜNLÜK KASA'), da = sheet('DASHBOARD'), ayr = sheet('AYARLAR');
+  const row = new Map(); for (let r = 5; r < 60; r++) { const l = ay.get('C' + r); if (typeof l === 'string' && !row.has(l.trim())) row.set(l.trim(), r); }
+  const line = l => { const r = row.get(l); if (!r) throw new Error('"AYLIK RAPOR" sayfasında "' + l + '" satırı bulunamadı.'); return Array.from({ length: 12 }, (_, i) => num(ay.get(col(3 + i) + r))); };
+  const between = (a, b) => [...row].filter(([l, r]) => r > row.get(a) && r < row.get(b)).map(([l]) => ({ ad: l, ay: line(l) }));
+  line('TOPLAM GELİR'); line('TOPLAM GİDER');
+  const yil = num(ay.get('O2')), head = {};
+  for (let i = 0; i < 30; i++) { const h = gk.get(col(i) + 4); if (typeof h === 'string') head[h.replace(/^✎\s*/, '').trim()] = col(i); }
+  const need = h => { if (!head[h]) throw new Error('"GÜNLÜK KASA" sayfasında "' + h + '" sütunu bulunamadı.'); return head[h]; };
+  const D = need('Tarih'), C = need('Günlük Toplam Ciro'), A = need('Reçete Adedi'), G = need('Gün Durumu'), K = head['Kapsanan Gün (birleşik kayıt)'], gunler = [];
+  for (let r = 5; r < 6000; r++) { const d = gk.get(D + r), c = gk.get(C + r); if (typeof d === 'number' && num(c)) gunler.push({ d: day(d), ciro: c, adet: num(gk.get(A + r)), nobet: gk.get(G + r) === 'Nöbetçi', gun: K ? num(gk.get(K + r)) || 1 : 1 }); }
+  const hedefler = Array(12).fill(0);
+  if (ayr.get('F19') === 'Kullanılan Hedef') for (let r = 20; r < 80; r++) { const b = ayr.get('B' + r); if (typeof b === 'number' && day(b).startsWith(yil + '-')) hedefler[+day(b).slice(5, 7) - 1] = num(ayr.get('F' + r)); }
+  const t = x => typeof da.get(x) === 'number' ? da.get(x) : null, dy = num(da.get('R2'));
+  return {
+    yil, gunler, ciro: line('Toplam Ciro'), adet: line('Reçete Adedi'), recete: line('Reçete Tutarı'), gelir: line('TOPLAM GELİR'), gider: line('TOPLAM GİDER'),
+    gelirler: between('GELİRLER', 'TOPLAM GELİR'), giderler: between('GİDERLER', 'TOPLAM GİDER'),
+    // Dashboard'daki hazır hesaplar yalnızca aynı yıl seçiliyken kullanılır.
+    hedef: hedefler,
+    nobet: dy === yil ? Array.from({ length: 12 }, (_, i) => ({ nobet: t('AE' + (5 + i)) || 0, normal: t('AF' + (5 + i)) || 0, adet: t('AG' + (5 + i)) || 0 })) : null,
+    hafta: dy === yil ? Array.from({ length: 7 }, (_, i) => t('BB' + (20 + i)) || 0) : null,
+    akis: [57, 58, 59].filter(r => t('K' + r)).map(r => ({ ay: day(t('K' + r)).slice(0, 7), sgk: t('N' + r) || 0, kart: t('P' + r) || 0 })),
+    kart: t('N61'), sgk: t('N62')
+  };
+}
+module.exports = { load, report, text, attr, runs, col };
+
+return module.exports})();
+m['./sayfa']=(()=>{const module={};
+// Bir Excel sayfasını ekranda gösterilecek tabloya çevirir: gizli sütunlar atlanır, renk ve sayı biçimleri korunur.
+const { text, attr, runs } = require('./excel');
+const no = s => { let n = 0; for (const c of s) n = n * 26 + c.charCodeAt(0) - 64; return n; };
+const ref = s => { const m = s.match(/^([A-Z]+)(\d+)$/); return [no(m[1]), +m[2]]; };
+const BUILT = { 1: '0', 2: '0.00', 3: '#,##0', 4: '#,##0.00', 9: '0%', 10: '0.00%', 14: 'dd.mm.yyyy', 15: 'd mmm yy', 16: 'd mmm', 17: 'mmm yy', 20: 'hh:mm', 21: 'hh:mm:ss', 22: 'dd.mm.yyyy hh:mm', 37: '#,##0', 38: '#,##0', 39: '#,##0.00', 40: '#,##0.00' };
+const AY = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'], GUN = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'];
+const bare = f => f.replace(/"[^"]*"|\\.|_.|\*.|\[[^\]]*\]/g, ''), isDate = f => /[dmyhs]/i.test(bare(f)) && !/General/i.test(f);
+function split(f) { const o = ['']; for (const m of f.match(/"[^"]*"|\\.|\[[^\]]*\]|[\s\S]/g) || []) m === ';' ? o.push('') : o[o.length - 1] += m; return o; }
+const date = n => new Date(Math.round((n - 25569) * 86400) * 1000), p2 = n => String(n).padStart(2, '0');
+function dateText(v, f) {
+  const d = date(v); let saat = false;
+  return (f.replace(/\[[^\]]*\]/g, '').match(/"[^"]*"|\\.|[dy]+|m+|h+|s+|[\s\S]/gi) || []).map(t => {
+    if (t[0] === '"') return t.slice(1, -1); if (t[0] === '\\') return t[1]; const c = t[0].toLowerCase(), n = t.length;
+    if (c === 'y') return n > 2 ? d.getUTCFullYear() : p2(d.getUTCFullYear() % 100);
+    if (c === 'd') return n > 3 ? GUN[d.getUTCDay()] : n === 3 ? GUN[d.getUTCDay()].slice(0, 3) : n === 2 ? p2(d.getUTCDate()) : d.getUTCDate();
+    if (c === 'h') { saat = true; return p2(d.getUTCHours()); } if (c === 's') return p2(d.getUTCSeconds());
+    if (c === 'm') { if (saat) { saat = false; return p2(d.getUTCMinutes()); } return n > 3 ? AY[d.getUTCMonth()] : n === 3 ? AY[d.getUTCMonth()].slice(0, 3) : n === 2 ? p2(d.getUTCMonth() + 1) : d.getUTCMonth() + 1; }
+    return t;
+  }).join('');
+}
+// [metin, kırmızı mı]
+function format(v, f) {
+  if (typeof v !== 'number') return [String(v), false];
+  if (!f || /^General$/i.test(f)) return [v.toLocaleString('tr-TR', { maximumFractionDigits: 2, useGrouping: false }), false];
+  const s = split(f), cond = s.map(x => x.match(/\[(>=|<=|<>|>|<|=)(-?[\d.]+)\]/)); let i, neg = false;
+  if (cond.some(Boolean)) { i = cond.findIndex(c => !c || { '>=': v >= +c[2], '<=': v <= +c[2], '>': v > +c[2], '<': v < +c[2], '=': v === +c[2], '<>': v !== +c[2] }[c[1]]); if (i < 0) i = s.length - 1; neg = v < 0; }
+  else { i = v < 0 && s.length > 1 ? 1 : v === 0 && s.length > 2 ? 2 : 0; neg = v < 0 && i === 0; }
+  const x = s[i], red = /\[Red\]/i.test(x); if (isDate(x)) return [dateText(v, x), red];
+  const t = x.replace(/\[[^\]]*\]/g, '').match(/"[^"]*"|\\.|_.|\*.|[0#?.,]+|[\s\S]/g) || []; let n = Math.abs(v), out = '', done = false; if (/%/.test(bare(x))) n *= 100;
+  for (const k of t) {
+    if (k[0] === '"') out += k.slice(1, -1); else if (k[0] === '\\') out += k[1]; else if (k[0] === '_') out += ' '; else if (k[0] === '*') continue;
+    else if (/^[0#?.,]+$/.test(k) && /[0#?]/.test(k)) { if (done) continue; done = true; const c = k.match(/,+$/), [a, b = ''] = k.replace(/,+$/, '').split('.'); if (c) n /= 1000 ** c[0].length;
+      out += n.toLocaleString('tr-TR', { minimumFractionDigits: (b.match(/0/g) || []).length, maximumFractionDigits: b.length, useGrouping: a.includes(','), minimumIntegerDigits: Math.max(1, (a.match(/0/g) || []).length) }); }
+    else out += k;
+  }
+  return [(neg ? '-' : '') + out, red];
+}
+function styles(get) {
+  if (get.styles) return get.styles; const x = get('xl/styles.xml'), part = n => (x.match(new RegExp('<' + n + '[\\s>][\\s\\S]*?</' + n + '>')) || [''])[0], nf = { ...BUILT };
+  for (const m of part('numFmts').matchAll(/<numFmt\s([^>]*)>/g)) nf[attr(m[1], 'numFmtId')] = text(attr(m[1], 'formatCode') || '');
+  const rgb = s => { const m = s && s.match(/rgb="(?:[0-9A-F]{2})?([0-9A-F]{6})"/i); return m ? '#' + m[1].toLowerCase() : s && /theme="0"/.test(s) && !/tint/.test(s) ? '#ffffff' : ''; };
+  const list = (n, t) => [...part(n).matchAll(new RegExp('<' + t + '(?:\\s[^>]*)?(?:/>|>([\\s\\S]*?)</' + t + '>)', 'g'))].map(m => m[1] || '');
+  const fonts = list('fonts', 'font').map(f => ({ b: /<b\s*\/>|<b val="1"/.test(f), fg: rgb((f.match(/<color[^>]*>/) || [])[0]) })), fills = list('fills', 'fill').map(f => /patternType="solid"/.test(f) ? rgb((f.match(/<fgColor[^>]*>/) || [])[0]) : '');
+  return get.styles = [...part('cellXfs').matchAll(/<xf\s([^>]*?)(?:\/>|>([\s\S]*?)<\/xf>)/g)].map(m => { const f = fonts[attr(m[1], 'fontId')] || {}; return { nf: nf[attr(m[1], 'numFmtId')] || '', b: f.b, fg: f.fg || '', bg: fills[attr(m[1], 'fillId')] || '', al: attr((m[2] || '').match(/<alignment\s[^>]*>/)?.[0] || '', 'horizontal') || '' }; });
+}
+function parse(get, ad) {
+  get.pages ||= new Map(); if (get.pages.has(ad)) return get.pages.get(ad);
+  const x = get(get.book.pathOf(ad)), st = styles(get), sh = get.book.shared, w = new Map(), gizli = new Set(), rows = [], merge = [], cols = new Set();
+  for (const m of (x.match(/<cols>[\s\S]*?<\/cols>/) || [''])[0].matchAll(/<col\s([^>]*)>/g)) for (let i = +attr(m[1], 'min'); i <= Math.min(+attr(m[1], 'max'), 400); i++) { w.set(i, +attr(m[1], 'width') || 9); if (/^(1|true)$/.test(attr(m[1], 'hidden') || '')) gizli.add(i); }
+  for (const m of x.matchAll(/<mergeCell\s([^>]*)>/g)) { const [a, b] = attr(m[1], 'ref').split(':').map(ref); if (b) merge.push({ c: a[0], r: a[1], c2: b[0], r2: b[1] }); }
+  for (const m of x.matchAll(/<row\s([^>]*?)(?:\/>|>([\s\S]*?)<\/row>)/g)) {
+    if (/^(1|true)$/.test(attr(m[1], 'hidden') || '')) continue; const r = +attr(m[1], 'r'), c = new Map(); let dolu = false;
+    for (const q of (m[2] || '').matchAll(/<c\s([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g)) {
+      const k = ref(attr(q[1], 'r'))[0]; if (gizli.has(k)) continue; const s = st[attr(q[1], 's') || 0] || {}, ty = attr(q[1], 't'), v = q[2] && (q[2].match(/<v(?:\s[^>]*)?>([^<]*)<\/v>/) || [])[1];
+      const y = !q[2] || ty === 'e' ? '' : ty === 'inlineStr' ? runs(q[2]) : v === undefined ? '' : ty === 's' ? sh[+v] : ty === 'str' || ty === 'd' ? text(v) : Number(v);
+      let [t, red] = y === '' || y === undefined ? ['', false] : ty === 'b' ? [y ? 'DOĞRU' : 'YANLIŞ', false] : format(y, s.nf);
+      if (s.fg && s.fg === (s.bg || '#ffffff')) t = ''; // Excel'de de görünmeyen yardımcı yazılar
+      if (!t.trim() && !s.bg) continue; if (t.trim()) { cols.add(k); if (!/^[-–0]$/.test(t.trim())) dolu = true; }
+      c.set(k, { t: t.trim(), s, red, n: typeof y === 'number', d: typeof y === 'number' && isDate(split(s.nf || '')[0]) ? date(y).toISOString().slice(0, 7) : '' });
+    }
+    rows.push({ r, c, dolu });
+  }
+  // En üstteki "sarı hücrelere yazın" gibi yönlendirmeler yalnızca Excel içindir.
+  if (rows[0]?.r === 1 && [...rows[0].c.values()].some(q => /SAYFASI|VERİ GİRİŞ/.test(q.t))) rows.shift();
+  while (rows.length && !rows.at(-1).dolu) rows.pop();
+  const cl = [...cols].sort((a, b) => a - b), pane = (x.match(/<pane\s[^>]*>/) || [''])[0], don = /frozen/.test(pane) ? +attr(pane, 'ySplit') || 0 : 0;
+  // Tarihe göre uzayan sayfalar ay ay gösterilir.
+  let tarih = 0;
+  if (rows.length > 45) for (const k of cl.slice(0, 3)) { const d = rows.map(r => r.c.get(k)?.d).filter(Boolean); if (d.length >= 12 && new Set(d).size > 2 && d.every((v, i) => !i || v >= d[i - 1])) { tarih = k; break; } }
+  let ay = ''; if (tarih) for (const r of rows) { ay = r.c.get(tarih)?.d || ay; r.ay = ay; }
+  const p = { rows, merge, cl, w, don, tarih }; get.pages.set(ad, p); return p;
+}
+const LIMIT = 1500;
+function page(get, ad, ay, bugun = new Date()) {
+  const p = parse(get, ad), sim = bugun.getFullYear() + '-' + p2(bugun.getMonth() + 1), son = new Date(Date.UTC(bugun.getFullYear(), bugun.getMonth() + 3, 1)).toISOString().slice(0, 7);
+  const aylar = p.tarih ? [...new Set(p.rows.map(r => r.ay).filter(a => a && a <= son))] : []; if (!aylar.includes(ay)) ay = aylar.filter(a => a <= sim).at(-1) || aylar[0] || '';
+  const all = p.rows.filter(r => p.tarih ? !r.ay || r.ay === ay : true), rows = all.slice(0, LIMIT), ix = new Map(rows.map((r, i) => [r.r, i])), skip = new Set(), span = new Map(), css = [], key = new Map();
+  for (const m of p.merge) {
+    const cs = p.cl.filter(c => c >= m.c && c <= m.c2), rs = []; for (let r = m.r; r <= m.r2; r++) if (ix.has(r)) rs.push(r); if (!rs.length) continue;
+    const src = rows[ix.get(rs[0])].c.get(m.c), at = cs.length ? cs[0] : null; if (at === null) continue; if (src) rows[ix.get(rs[0])].c.get(at) || rows[ix.get(rs[0])].c.set(at, src);
+    for (const r of rs) for (const c of cs) skip.add(r + ':' + c); skip.delete(rs[0] + ':' + at); span.set(rs[0] + ':' + at, [cs.length, rs.length]);
+  }
+  const stil = q => { const s = q.s, k = [s.bg, q.red ? '#b3262a' : s.fg, s.b ? 1 : 0, s.al || (q.n ? 'right' : ''), q.n ? 1 : 0].join('|'); if (!key.has(k)) { key.set(k, css.length); css.push(k.split('|')); } return key.get(k); };
+  // Excel'deki gibi: sığmayan yazı yanındaki boş hücrelerin üstüne taşar.
+  const en = c => Math.round(Math.min(p.w.get(c) || 9, 60) * 7.4 + 6);
+  for (const r of rows) p.cl.forEach((c, i) => {
+    const q = r.c.get(c), k = r.r + ':' + c; if (!q || !q.t || q.n || /center|right/.test(q.s.al) || skip.has(k) || span.has(k)) return;
+    let w = en(c), n = 1; const ihtiyac = q.t.length * 7.2 + 14;
+    while (w < ihtiyac && i + n < p.cl.length) { const d = p.cl[i + n], z = r.r + ':' + d; if (r.c.get(d)?.t || skip.has(z) || span.has(z)) break; w += en(d); n++; }
+    if (n > 1) { span.set(k, [n, 1]); for (let j = 1; j < n; j++) skip.add(r.r + ':' + p.cl[i + j]); }
+  });
+  const bas = p.tarih ? rows.filter(r => !r.ay).at(-1)?.r : rows.filter(r => r.r <= p.don).at(-1)?.r;
+  return { ad, aylar, ay, css, kesik: all.length > LIMIT, w: p.cl.map(en),
+    rows: rows.map(r => ({ h: r.r === bas, c: p.cl.filter(c => !skip.has(r.r + ':' + c)).map(c => { const q = r.c.get(c), s = span.get(r.r + ':' + c); return q || s ? [q?.t || '', q ? stil(q) : -1, s?.[0] || 1, s?.[1] || 1] : 0; }) })) };
+}
+// Kutu ve düğmelerden oluşan sayfalar tablo olarak eksik görünür; listede belirtilir.
+function list(get) {
+  return get.book.names.map(ad => { const p = get.book.pathOf(ad), rel = get(p.replace(/([^/]+)$/, '_rels/$1.rels')); return { ad, sekil: [...rel.matchAll(/drawings\/(drawing\d+\.xml)/g)].some(m => get.size('xl/drawings/' + m[1]) > 1e5) }; });
+}
+module.exports = { list, page, format };
+
+return module.exports})();
+m['./raporlar']=(()=>{const module={};
+// Raporlar: dosyayı ve sayfaları yalnızca yönetici seçer; diğerleri yalnızca izin verilen sayfaları görür.
+const excel = require('./excel'), sayfa = require('./sayfa');
+// izin: { kullanıcı kimliği: [sayfa adları] }; '' grafik özetidir, '*' kaydı olmayan herkes içindir.
+// disk: {read, write}  user: () => giriş yapan kişi  source(path): {key, at, read() -> Excel içeriği}
+function create({ disk, user, source }) {
+  const cfg = () => { let c = {}; try { c = disk.read() || {}; } catch {} const izin = {}, temiz = a => [...new Set(a.filter(x => typeof x === 'string'))].slice(0, 100);
+    if (c.izin && typeof c.izin === 'object') { for (const [k, a] of Object.entries(c.izin)) if (Array.isArray(a)) izin[k] = temiz(a); } else if (c.all === true) izin['*'] = [''];
+    return { path: typeof c.path === 'string' ? c.path : '', izin }; };
+  const admin = () => !!user()?.admin, need = ok => { if (!ok) throw new Error('Bu işlem için yetkiniz yok.'); };
+  // Yöneticinin kendi listesi yoksa yalnızca grafikler açılır.
+  const seen = c => { const u = user(); return u ? c.izin[u.id] || (u.admin ? [''] : c.izin['*'] || []) : []; }, can = () => { const c = cfg(); return admin() || (!!c.path && seen(c).length > 0); };
+  let last = null;
+  async function scan(path) {
+    const s = await source(path); if (last?.key === s.key) return;
+    const get = await s.read(), n = { key: s.key, path, at: s.at, get, data: null, err: '' }; try { n.data = excel.report(get); } catch (e) { n.err = e.message; } last = n;
+  }
+  async function fresh(c) {
+    let e = null; try { await scan(c.path); } catch (x) { e = x; } const l = last?.path === c.path ? last : null; if (!e) return [l, ''];
+    return [l, (e.code === 'ENOENT' ? 'Excel dosyası yerinde bulunamadı. Taşındıysa ya da adı değiştiyse yeniden seçilmesi gerekir.' : e.code ? 'Excel dosyasına şu an ulaşılamıyor, yeniden denenecek.' : e.message) + (l ? ' Gösterilen rakamlar son okunanlardır.' : '')];
+  }
+  async function get() {
+    need(can()); const c = cfg(), graf = seen(c).includes(''), out = { admin: admin(), graf, name: c.path ? c.path.split(/[\\/]/).pop() : '', at: 0, data: null, warn: '', sheets: seen(c).filter(Boolean) }; if (!c.path) return out;
+    // Excel o an kaydediyorsa ya da dosyaya ulaşılamıyorsa son okunan rakamlar ekranda kalır.
+    const [l, w] = await fresh(c); out.warn = w; if (l) { out.at = l.at; if (graf) { out.data = l.data; if (!w && !l.data) out.warn = l.err; } } return out;
+  }
+  return {
+    can, get,
+    async setFile(path) { need(admin()); await scan(path); disk.write({ ...cfg(), path }); return get(); },
+    async list() { need(admin()); const c = cfg(), [l, w] = await fresh(c); if (!l) throw new Error(w || 'Önce Raporlar sekmesinden Excel dosyasını seçin.'); return { izin: c.izin, ben: user().id, sheets: sayfa.list(l.get) }; },
+    async choose(izin) { need(admin()); disk.write({ path: cfg().path, izin: izin && typeof izin === 'object' ? izin : {} }); disk.write(cfg()); return get(); },
+    async page(ad, ay) { const c = cfg(); need(ad && can() && seen(c).includes(ad)); const [l, w] = await fresh(c); if (!l) throw new Error(w); return { ...sayfa.page(l.get, ad, ay), at: l.at }; }
+  };
+}
+module.exports = { create };
+
+return module.exports})();window.BegonyaExcel=m['./excel'];window.BegonyaRaporlar=m['./raporlar']})();
