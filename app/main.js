@@ -2,7 +2,7 @@ const { app, BrowserWindow, ipcMain, dialog, shell, Menu, net } = require('elect
 const fs = require('fs'), path = require('path'), os = require('os');
 const store = require('./store'), { pathToFileURL } = require('url');
 const up = require('./updater');
-const auth = require('./auth'), nobet = require('./nobet'), chrome = require('./chrome');
+const auth = require('./auth'), nobet = require('./nobet'), chrome = require('./chrome'), excel = require('./excel');
 let win, state, au, duty;
 const file = () => path.join(app.getPath('userData'), 'ayarlar.json');
 const pc = os.hostname();
@@ -44,7 +44,7 @@ handle('users', () => ({ users: au.users() }));
 handle('userAdd', async (n, p, f) => { await au.add(n, p, f); return {}; });
 handle('userReset', async (i, p) => { await au.reset(i, p); return {}; });
 handle('userDel', i => { au.remove(i); return {}; });
-handle('load', () => ({ state, photo: photo(), pc, version: up.version, autostart: auto(), colors: store.COLORS, user: au.view() }));
+handle('load', () => ({ report: canReport(), state, photo: photo(), pc, version: up.version, autostart: auto(), colors: store.COLORS, user: au.view() }));
 handle('save', d => { const c = store.clean(d, pc); if (!c) return { error: 'Ayarlar geçersiz.' }; store.write(file(), c); state = c; try { win.setTitleBarOverlay(overlay()); } catch {} return { state, photo: photo() }; });
 handle('normUrl', v => store.safeUrl(v));
 handle('open', async id => {
@@ -58,6 +58,33 @@ handle('upInstall', async () => { await up.install(); return {}; }, true);
 handle('upRestart', () => { setTimeout(() => { app.relaunch(); app.quit(); }, 600); return {}; }, true);
 handle('duty', () => { if (!au.active() && !state.settings.pubDuty) throw new Error('Önce giriş yapın.'); return duty(); }, true);
 handle('map', async u => { if (!/^https:\/\/www\.google\.com\/maps\?q=[\d.]+,[\d.]+$/.test(u) && u !== 'https://www.beo.org.tr/nobetci-eczaneler') throw new Error('Geçersiz adres.'); return chrome.open(u); }, true);
+// Raporlar: dosyayı yalnızca yönetici seçer; diğer kullanıcılar ancak yönetici izin verirse görür.
+const rf = () => path.join(app.getPath('userData'), 'rapor.json');
+const repCfg = () => { try { const c = JSON.parse(fs.readFileSync(rf(), 'utf8')); return { path: typeof c.path === 'string' ? c.path : '', all: c.all === true }; } catch { return { path: '', all: false }; } };
+const isAdmin = () => !!au.view()?.admin, canReport = () => { const c = repCfg(); return isAdmin() || (au.active() && c.all && !!c.path); };
+const repSet = c => { if (!isAdmin()) throw new Error('Bu işlem için yetkiniz yok.'); fs.writeFileSync(rf() + '.tmp', JSON.stringify(c)); fs.renameSync(rf() + '.tmp', rf()); };
+let rep = null;
+async function readReport(p) {
+  const s = await fs.promises.stat(p), key = p + '|' + s.mtimeMs + '|' + s.size;
+  if (rep?.key !== key) { if (s.size > 60e6) throw new Error('Dosya çok büyük.'); rep = { key, path: p, at: s.mtimeMs, data: excel.report(await fs.promises.readFile(p)) }; }
+  return rep;
+}
+async function getReport() {
+  if (!canReport()) throw new Error('Bu işlem için yetkiniz yok.');
+  const c = repCfg(), out = { admin: isAdmin(), all: c.all, name: c.path ? path.basename(c.path) : '', at: 0, data: null, warn: '' }; if (!c.path) return out;
+  let e = null; try { await readReport(c.path); } catch (x) { e = x; }
+  // Excel o an kaydediyorsa ya da dosyaya ulaşılamıyorsa son okunan rakamlar ekranda kalır.
+  if (rep?.path === c.path) { out.at = rep.at; out.data = rep.data; }
+  if (e) out.warn = (e.code === 'ENOENT' ? 'Excel dosyası yerinde bulunamadı. Taşındıysa ya da adı değiştiyse yeniden seçilmesi gerekir.' : e.code ? 'Excel dosyasına şu an ulaşılamıyor, yeniden denenecek.' : e.message) + (out.data ? ' Gösterilen rakamlar son okunanlardır.' : '');
+  return out;
+}
+handle('reportGet', getReport);
+handle('reportAll', v => { repSet({ ...repCfg(), all: v === true }); return getReport(); });
+handle('reportPick', async () => {
+  if (!isAdmin()) throw new Error('Bu işlem için yetkiniz yok.');
+  const r = await dialog.showOpenDialog(win, { title: 'Gelir gider dosyasını seçin', defaultPath: app.getPath('desktop'), properties: ['openFile'], filters: [{ name: 'Excel dosyası', extensions: ['xlsm', 'xlsx'] }] });
+  if (r.canceled) return { canceled: true }; await readReport(r.filePaths[0]); repSet({ ...repCfg(), path: r.filePaths[0] }); return getReport();
+});
 handle('reveal', id => { const x = state.items.find(i => i.id === id && i.type === 'file'); if (x) shell.showItemInFolder(x.target); return {}; });
 handle('missing', async () => {
   const r = await Promise.all(state.items.filter(i => i.type === 'file').map(i => fs.promises.access(i.target).then(() => null, () => i.id)));

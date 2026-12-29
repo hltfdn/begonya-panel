@@ -6,7 +6,7 @@ function el(tag, props = {}, ...kids) {
   for (const [k, v] of Object.entries(props)) k in e && k !== 'list' ? e[k] = v : e.setAttribute(k, v);
   e.append(...kids.filter(k => k != null)); return e;
 }
-const P = { all: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z', fav: 'M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z', site: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M3 12h18M12 3c3 3 3.5 6 3.5 9s-.5 6-3.5 9c-3-3-3.5-6-3.5-9s.5-6 3.5-9', file: 'M7 3h7l5 5v13H5V3zM14 3v5h5M9 13h6M9 17h6', duty: 'M9.5 4h5v5.5H20v5h-5.5V20h-5v-5.5H4v-5h5.5z', edit: 'M4 20l1-4L16.5 4.5l3 3L8 19z', plus: 'M12 5v14M5 12h14', gear: 'M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4', user: 'M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8M4 20c1-4 4-6 8-6s7 2 8 6', exit: 'M10 4H5v16h5M14 8l4 4-4 4M18 12H9', find: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14M16 16l4 4' };
+const P = { all: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z', fav: 'M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z', site: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M3 12h18M12 3c3 3 3.5 6 3.5 9s-.5 6-3.5 9c-3-3-3.5-6-3.5-9s.5-6 3.5-9', file: 'M7 3h7l5 5v13H5V3zM14 3v5h5M9 13h6M9 17h6', duty: 'M9.5 4h5v5.5H20v5h-5.5V20h-5v-5.5H4v-5h5.5z', report: 'M4 20h16M7 16v-5M12 16V6M17 16v-8', edit: 'M4 20l1-4L16.5 4.5l3 3L8 19z', plus: 'M12 5v14M5 12h14', gear: 'M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4', user: 'M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8M4 20c1-4 4-6 8-6s7 2 8 6', exit: 'M10 4H5v16h5M14 8l4 4-4 4M18 12H9', find: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14M16 16l4 4' };
 function icon(n) { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('class', 'i'); s.setAttribute('aria-hidden', 'true'); p.setAttribute('d', P[n]); s.append(p); return s; }
 const BG = [['botanik', 'Botanik'], ['begonya', 'Begonya'], ['adacayi', 'Adaçayı'], ['gece', 'Gece'], ['foto', 'Fotoğrafım']];
 const bgUrl = (k, url = D?.photo) => k === 'foto' ? (url ? 'url("' + url + '")' : '') : 'url("bg/' + k + '.svg")';
@@ -46,20 +46,20 @@ function over(e, fn) {
   e.addEventListener('dragleave', () => e.classList.remove('over'));
   e.addEventListener('drop', ev => { e.classList.remove('over'); if (drag) { ev.preventDefault(); ev.stopPropagation(); fn(); } });
 }
-const VIEWS = { all: 'Tümü', duty: 'Nöbetçi eczaneler', fav: 'Favoriler', site: 'Web siteleri', file: 'Dosyalar' };
-const inView = (x, v) => v !== 'duty' && (v === 'all' || (v === 'fav' ? x.fav : v === 'site' || v === 'file' ? x.type === v : x.group === v));
+const VIEWS = { all: 'Tümü', duty: 'Nöbetçi eczaneler', report: 'Raporlar', fav: 'Favoriler', site: 'Web siteleri', file: 'Dosyalar' };
+const inView = (x, v) => v !== 'duty' && v !== 'report' && (v === 'all' || (v === 'fav' ? x.fav : v === 'site' || v === 'file' ? x.type === v : x.group === v));
 function render() {
   const s = S(), root = document.documentElement; root.dataset.theme = s.settings.theme; root.dataset.size = s.settings.size; $('#pc').textContent = s.settings.pcName; $('#who').textContent = D.user?.name || ''; $('#warn').hidden = !D.user?.initial; document.body.classList.toggle('guest', !!D.guest); clock();
   $('#bg').style.backgroundImage = bgUrl(s.settings.bg) || bgUrl('botanik');
   const fav = s.items.filter(x => x.fav); $('#quick').replaceChildren(...fav.map(x => { const [t, c] = look(x); return el('button', { className: 'chip', title: x.name, onclick: () => openItem(x) }, el('span', { className: 'ic', style: 'background-color:' + c }, t), el('span', {}, x.name)); }));
   if (!fav.length && !D.guest) $('#quick').append(el('span', { className: 'qh' }, 'Sık kullandıklarınızı yıldızlayın, burada tek tıkla açılsın.'));
-  if (!VIEWS[cur] && !s.groups.some(g => g.id === cur)) cur = 'all';
-  const nav = (id, name, color) => el('button', { className: 'navb' + (cur === id ? ' on' : ''), onclick: () => { cur = id; $('#q').value = ''; render(); } }, color ? el('i', { className: 'dot', style: 'background:' + color }) : icon(id), el('span', {}, name), id === 'duty' ? null : el('small', {}, String(s.items.filter(x => inView(x, id)).length)));
-  $('#nav').replaceChildren(...Object.entries(VIEWS).filter(([k]) => !D.guest || (k !== 'file' && (k !== 'duty' || s.settings.pubDuty))).map(([k, v]) => nav(k, v)));
+  if (!VIEWS[cur] && !s.groups.some(g => g.id === cur)) cur = 'all'; if (cur === 'report' && !D.report) cur = 'all';
+  const nav = (id, name, color) => el('button', { className: 'navb' + (cur === id ? ' on' : ''), onclick: () => { cur = id; $('#q').value = ''; render(); } }, color ? el('i', { className: 'dot', style: 'background:' + color }) : icon(id), el('span', {}, name), id === 'duty' || id === 'report' ? null : el('small', {}, String(s.items.filter(x => inView(x, id)).length)));
+  $('#nav').replaceChildren(...Object.entries(VIEWS).filter(([k]) => !D.guest || (k !== 'file' && (k !== 'duty' || s.settings.pubDuty))).filter(([k]) => k !== 'report' || D.report).map(([k, v]) => nav(k, v)));
   $('#groups').replaceChildren(...s.groups.map(g => { const b = nav(g.id, g.name, g.color); over(b, () => { const d = s.items.find(i => i.id === drag); if (d) { d.group = g.id; save(d.name + ' → ' + g.name); } }); return b; }));
   const q = low($('#q').value.trim()), g0 = s.groups.find(g => g.id === cur);
   const list = s.items.filter(x => q ? low(x.name + ' ' + x.note + ' ' + x.target).includes(q) : inView(x, cur));
-  $('#title').textContent = q ? 'Arama sonuçları' : g0 ? g0.name : VIEWS[cur]; const dv = cur === 'duty' && !q; $('#sub').textContent = dv ? 'Mudanya ve Güzelyalı' : list.length + ' kayıt';
+  $('#title').textContent = q ? 'Arama sonuçları' : g0 ? g0.name : VIEWS[cur]; const rv = cur === 'report' && !q, dv = cur === 'duty' && !q; $('#sub').textContent = rv ? 'Gelir gider dosyanızdan' : dv ? 'Mudanya ve Güzelyalı' : list.length + ' kayıt';
   const secs = [];
   for (const g of [...s.groups, { id: '', name: 'Grupsuz', color: '#8b8178' }]) {
     const it = list.filter(x => x.group === g.id); if (!it.length && !(g.id && !q && (cur === 'all' || cur === g.id))) continue;
@@ -69,9 +69,9 @@ function render() {
       it.length ? el('div', { className: 'grid' }, ...it.map(card)) : el('div', { className: 'empty' }, D.mobile ? 'Bu grup boş.' : 'Bu grup boş. Site veya dosya ekleyin ya da bir kartı buraya sürükleyin.')));
     if (g.id) over(secs.at(-1), () => { const d = s.items.find(i => i.id === drag); if (d) { d.group = g.id; save(); } });
   }
-  const db = dv ? el('div', { id: 'duty', className: 'sec' }) : !q && cur === 'all' && (!D.guest || s.settings.pubDuty) ? el('button', { id: 'mini', className: 'mini', title: 'Nöbetçi eczaneler sekmesini aç', onclick: () => { cur = 'duty'; render(); } }) : null;
-  if (!secs.length && !dv && !(D.guest && db)) secs.push(el('div', { className: 'empty' }, q ? 'Aramanıza uyan kayıt yok.' : cur === 'fav' ? 'Henüz favori yok. Bir karttaki yıldıza basın.' : 'Henüz kayıt yok. Site ekle düğmesiyle başlayın.'));
-  $('#view').replaceChildren(...(db ? [db] : []), ...secs); drawDuty();
+  const db = rv ? el('div', { id: 'rapor' }) : dv ? el('div', { id: 'duty', className: 'sec' }) : !q && cur === 'all' && (!D.guest || s.settings.pubDuty) ? el('button', { id: 'mini', className: 'mini', title: 'Nöbetçi eczaneler sekmesini aç', onclick: () => { cur = 'duty'; render(); } }) : null;
+  if (!secs.length && !dv && !rv && !(D.guest && db)) secs.push(el('div', { className: 'empty' }, q ? 'Aramanıza uyan kayıt yok.' : cur === 'fav' ? 'Henüz favori yok. Bir karttaki yıldıza basın.' : 'Henüz kayıt yok. Site ekle düğmesiyle başlayın.'));
+  $('#view').replaceChildren(...(db ? [db] : []), ...secs); drawDuty(); if (rv) { Rapor.ciz(); Rapor.yukle(); }
 }
 // Nöbetçi eczaneler
 let duty = null;
@@ -176,7 +176,7 @@ async function usersForm() {
   d.replaceChildren(f); if (!d.open) d.showModal();
 }
 function settingsForm() {
-  const s = S().settings, pc = el('input', { value: s.pcName, maxLength: 40 }), th = options(s.theme, [['light', 'Açık'], ['dark', 'Koyu']]), sz = options(s.size, [['small', 'Küçük'], ['normal', 'Normal'], ['large', 'Büyük']]), st = options(s.start, [...Object.entries(VIEWS), ...S().groups.map(g => [g.id, g.name])]), au = el('input', { type: 'checkbox', checked: D.autostart });
+  const s = S().settings, pc = el('input', { value: s.pcName, maxLength: 40 }), th = options(s.theme, [['light', 'Açık'], ['dark', 'Koyu']]), sz = options(s.size, [['small', 'Küçük'], ['normal', 'Normal'], ['large', 'Büyük']]), st = options(s.start, [...Object.entries(VIEWS).filter(([k]) => k !== 'report' || D.report), ...S().groups.map(g => [g.id, g.name])]), au = el('input', { type: 'checkbox', checked: D.autostart });
   const lk = options(String(s.lock), [['0', 'Kapalı'], ['5', '5 dakika sonra'], ['15', '15 dakika sonra'], ['30', '30 dakika sonra'], ['60', '1 saat sonra']]); const fn = el('input', { value: D.user.full, maxLength: 80, autocomplete: 'name' }), ch = el('input', { type: 'checkbox', checked: s.chrome }), ps = el('input', { type: 'checkbox', checked: s.pubSite }), pd = el('input', { type: 'checkbox', checked: s.pubDuty }); let bg = s.bg, ph = s.photo, purl = D.photo; const bgs = el('div', { className: 'bgs' });
   const paint = () => bgs.replaceChildren(...BG.map(([k, t]) => { const u = bgUrl(k, purl), i = el('i', {}, u ? '' : icon('plus')); i.style.backgroundImage = u;
     return el('button', { type: 'button', className: bg === k ? 'on' : '', onclick: async () => { if (k === 'foto') { const r = await api.photo(); if (r.error) return toast(r.error); if (!r.canceled) { ph = r.name; purl = r.url; } if (!ph) return; } bg = k; paint(); } }, i, t); })); paint();
@@ -204,9 +204,9 @@ async function enter() {
   startTimers();
 }
 function startTimers() {
-  if (!timers) { timers = true; setInterval(() => upCheck(), 20 * 60e3); setInterval(loadDuty, 60e3); setInterval(() => { const m = D && !D.guest && S().settings.lock; if (m && Date.now() - seen > m * 60e3) leave(); }, 5000); }
+  if (!timers) { timers = true; setInterval(() => upCheck(), 20 * 60e3); setInterval(loadDuty, 60e3); setInterval(() => { if (cur === 'report') Rapor.yukle(); }, 5000); setInterval(() => { const m = D && !D.guest && S().settings.lock; if (m && Date.now() - seen > m * 60e3) leave(); }, 5000); }
 }
-async function leave() { await api.logout(); document.querySelectorAll('dialog[open]').forEach(d => d.close()); D = null; upd = null; miss = new Set(); $('#q').value = ''; for (const i of ['#view', '#nav', '#groups', '#quick', '#dlg']) $(i).replaceChildren(); $('#who').textContent = ''; gate(); }
+async function leave() { await api.logout(); Rapor.temizle(); $('#rtip').hidden = true; document.querySelectorAll('dialog[open]').forEach(d => d.close()); D = null; upd = null; miss = new Set(); $('#q').value = ''; for (const i of ['#view', '#nav', '#groups', '#quick', '#dlg']) $(i).replaceChildren(); $('#who').textContent = ''; gate(); }
 let canGuest = false;
 async function gate(form) {
   const s = await api.status(); document.documentElement.dataset.theme = s.theme; $('#bg').style.backgroundImage = bgUrl(s.bg, s.photo) || bgUrl('botanik');

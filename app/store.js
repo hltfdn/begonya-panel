@@ -31,7 +31,7 @@ function clean(d, pc) {
     return { id: uid(x.id), type: x.type, name, target, group: gids.has(x.group) ? x.group : '', fav: !!x.fav, note: str(x.note, 200), gizli: !!x.gizli };
   }).filter(Boolean);
   const s = d.settings || {}, one = (v, a) => a.includes(v) ? v : a[0];
-  const start = ['all', 'duty', 'fav', 'site', 'file'].includes(s.start) || gids.has(s.start) ? s.start : 'all';
+  const start = ['all', 'duty', 'report', 'fav', 'site', 'file'].includes(s.start) || gids.has(s.start) ? s.start : 'all';
   return { version: 1, settings: { pcName: str(s.pcName, 40) || pc, theme: one(s.theme, ['light', 'dark']), size: one(s.size, ['normal', 'small', 'large']), start,
     bg: one(s.bg, BGS), photo: /^arkaplan-\d+\.(jpe?g|png|webp)$/.test(s.photo) ? s.photo : '', lock: one(s.lock, [0, 5, 15, 30, 60]), pubSite: s.pubSite !== false, pubDuty: s.pubDuty !== false, chrome: s.chrome === true }, groups, items };
 }

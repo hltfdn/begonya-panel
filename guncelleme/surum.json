@@ -1,9 +1,9 @@
 {
-  "version": "1.5.0",
-  "sha256": "69f13abee4481c1f5f2fdb353149a7ff326f2a9a8bdf2eae7abfcca6057cf6a2",
+  "version": "1.6.0",
+  "sha256": "266348fc9f22843d88259c45d631548f086d1982aaf8335ac76ea8b577653e49",
   "motor": 45,
   "notlar": [
-    "Siteler her zaman Google Chrome'da açılır",
-    "Karşılamada giriş yapan kişinin adı soyadı"
+    "Raporlar sekmesi: gelir gider Excel'inizden grafikler",
+    "Excel kaydedildikçe rapor kendiliğinden yenilenir"
   ]
 }
