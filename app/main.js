@@ -1,4 +1,4 @@
-const { app, BrowserWindow, ipcMain, dialog, shell, Menu, net, safeStorage, clipboard, Notification } = require('electron');
+const { ClipboardItem, app, BrowserWindow, ipcMain, dialog, shell, Menu, net, safeStorage, clipboard, nativeImage, Notification } = require('electron');
 const fs = require('fs'), path = require('path'), os = require('os');
 const store = require('./store'), { pathToFileURL } = require('url');
 const up = require('./updater');
@@ -108,7 +108,8 @@ handle('bulutKur', async url => {
 handle('bulutKes', async () => { yon(); const kod = bKod(); if (kod) { await bulut.sil(bfetch, kod); if (dfr().kodu() === await bulut.defterKod(kod)) await dfr().birak(true); } bYaz(''); bk = ''; bs = { son: 0, hata: '' }; return bDurum(); });
 handle('firebase', () => { yon(); return chrome.open('https://console.firebase.google.com/'); });
 handle('wa', (t, m) => chrome.open(store.waAdres(t, m)));
-handle('kopyala', t => { clipboard.writeText(String(t).slice(0, 50000)); return {}; });
+handle('kopyala', async t => { await clipboard.writeText(String(t).slice(0, 50000)); return {}; });
+handle('resimKopyala', async u => { const b = Buffer.from(u); if (b.length > 30e6) throw new Error('Resim çok büyük.'); if (nativeImage.createFromBuffer(b).isEmpty()) throw new Error('Resim kopyalanamadı.'); await clipboard.write([new ClipboardItem({ 'image/png': new Blob([b], { type: 'image/png' }) })]); return {}; });
 handle('yazdir', () => new Promise(ok => win.webContents.print({ printBackground: true, landscape: false, pageSize: 'A4', margins: { marginType: 'none' } }, (t, n) => ok(t || /cancel/i.test(n || '') ? {} : { error: 'Yazdırılamadı. Yazıcının açık ve bağlı olduğunu kontrol edin.' }))), true);
 handle('pdf', async (u, ad) => {
   const b = Buffer.from(u); if (b.length > 30e6 || b.subarray(0, 5).toString() !== '%PDF-') throw new Error('PDF hazırlanamadı.');

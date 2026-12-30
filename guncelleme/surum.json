@@ -1,8 +1,10 @@
 {
-  "version": "1.13.0",
-  "sha256": "0554f7bb130f8b39751a0a174d6e3c4bc15833bf02b85e883e5cd8f501b441eb",
+  "version": "1.14.0",
+  "sha256": "23ca78dbacc31b3a5caae233cad3f7fa1e8332039927c360f9833a8868d42fd9",
   "motor": 45,
   "notlar": [
-    "Kampanya bölümüne 9 hazır afiş eklendi"
+    "Mesajlar yenilendi: logolu dört resim şablonu, önizleme ve Resim / Yazı seçimi",
+    "Son seçtiğiniz şablon hatırlanır ve en başta durur",
+    "Hazır yazılar WhatsApp’ta kalın başlıklı, daha düzenli görünür"
   ]
 }

@@ -41,6 +41,7 @@
     defterGet: async () => df.get(), defterYaz: async r => df.yaz(r), defterSil: async id => df.sil(id), defterKatil: k => df.katil(k), defterKodu: async () => ({ kod: df.kodu() }), defterAyril: async () => { yon(); return df.birak(false); },
     defterAc: async id => { const r = df.bul(id), u = r?.k === 'site' && store.safeUrl(r.adres); if (!u) throw new Error('Kayıt bulunamadı.'); go(u); return {}; }, reportDuzen: l => rget(rep.duzen(l)),
     wa: async (t, m) => { window.open(store.waAdres(t, m), '_blank', 'noopener'); return {}; },
+    resimKopyala: async p => { try { await navigator.clipboard.write([new ClipboardItem({ 'image/png': p })]); return {}; } catch { return { error: 'Resim kopyalanamadı. “Paylaş” ile gönderebilirsiniz.' }; } },
     kopyala: async t => { try { await navigator.clipboard.writeText(String(t)); return {}; } catch { return { error: 'Kopyalanamadı.' }; } },
     dosya: async (u, ad) => paylas(new File([u], ad, { type: { xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', txt: 'text/plain' }[ad.split('.').pop()] || 'image/jpeg' }), 'Dosya paylaşılamadı.'),
     tabloOku: async (u, ad, sayfa) => ({ satir: await window.BegonyaExcel.tablo(u, ad, inflate, sayfa) }),
