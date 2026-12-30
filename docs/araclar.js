@@ -1,12 +1,13 @@
 // Yazdırılan resimlerde kullanılan logo ve ortak yazdırma.
 const logoR = new Image(); logoR.src = 'logo.png';
 // Resmi tam sayfa A4 PDF yapar; sayfanın yönü resme uyar.
+// c: tuval ya da çok sayfalı belgeler için sırayla tuval üreten işlevler.
 async function pdfYap(c) {
-  const b = await new Promise(k => c.toBlob(k, 'image/jpeg', .93)), jpg = new Uint8Array(await b.arrayBuffer()), yatay = c.width > c.height, [w, h] = yatay ? [841.89, 595.28] : [595.28, 841.89], e = new TextEncoder(), p = [], yer = []; let n = 0;
-  const ek = x => { const u = typeof x === 'string' ? e.encode(x) : x; p.push(u); n += u.length; }, nesne = (...x) => { yer.push(n); ek(yer.length + ' 0 obj\n'); x.forEach(ek); ek('\nendobj\n'); }, cz = `q ${w} 0 0 ${h} 0 0 cm /R Do Q`;
-  ek('%PDF-1.4\n'); nesne('<</Type/Catalog/Pages 2 0 R>>'); nesne('<</Type/Pages/Kids[3 0 R]/Count 1>>'); nesne(`<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${w} ${h}]/Resources<</XObject<</R 4 0 R>>>>/Contents 5 0 R>>`);
-  nesne(`<</Type/XObject/Subtype/Image/Width ${c.width}/Height ${c.height}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${jpg.length}>>\nstream\n`, jpg, '\nendstream'); nesne(`<</Length ${cz.length}>>\nstream\n${cz}\nendstream`);
-  const x = n; ek('xref\n0 6\n0000000000 65535 f \n' + yer.map(q => String(q).padStart(10, '0') + ' 00000 n \n').join('') + `trailer\n<</Size 6/Root 1 0 R>>\nstartxref\n${x}\n%%EOF`); return new Uint8Array(await new Blob(p).arrayBuffer());
+  const l = [].concat(c), e = new TextEncoder(), p = [], yer = []; let n = 0; const ek = x => { const u = typeof x === 'string' ? e.encode(x) : x; p.push(u); n += u.length; }, nesne = (...x) => { yer.push(n); ek(yer.length + ' 0 obj\n'); x.forEach(ek); ek('\nendobj\n'); };
+  ek('%PDF-1.4\n'); nesne('<</Type/Catalog/Pages 2 0 R>>'); nesne(`<</Type/Pages/Kids[${l.map((_, i) => 3 + i * 3 + ' 0 R').join(' ')}]/Count ${l.length}>>`);
+  for (let i = 0; i < l.length; i++) { const k = 3 + i * 3, s = typeof l[i] === 'function' ? l[i]() : l[i], b = await new Promise(q => s.toBlob(q, 'image/jpeg', .93)), jpg = new Uint8Array(await b.arrayBuffer()), [w, h] = s.width > s.height ? [841.89, 595.28] : [595.28, 841.89], cz = `q ${w} 0 0 ${h} 0 0 cm /R Do Q`;
+    nesne(`<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${w} ${h}]/Resources<</XObject<</R ${k + 1} 0 R>>>>/Contents ${k + 2} 0 R>>`); nesne(`<</Type/XObject/Subtype/Image/Width ${s.width}/Height ${s.height}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${jpg.length}>>\nstream\n`, jpg, '\nendstream'); nesne(`<</Length ${cz.length}>>\nstream\n${cz}\nendstream`); if (typeof l[i] === 'function') s.width = s.height = 0; }
+  const x = n, m = yer.length + 1; ek(`xref\n0 ${m}\n0000000000 65535 f \n` + yer.map(q => String(q).padStart(10, '0') + ' 00000 n \n').join('') + `trailer\n<</Size ${m}/Root 1 0 R>>\nstartxref\n${x}\n%%EOF`); return new Uint8Array(await new Blob(p).arrayBuffer());
 }
 async function pdfAl(c, ad) { const q = await api.pdf(await pdfYap(c), ad); if (q.error) toast(q.error); else if (!q.canceled && !D.mobile) toast('PDF kaydedildi'); }
 // Yatay sayfa kâğıda yan çevrilerek basılır; böylece yazıcının yön ayarı ne olursa olsun A4'ü doldurur.
@@ -98,7 +99,7 @@ const Arac = (() => {
   }
   function ciz() {
     const box = $('#arac'); if (!box) return; const s = (k, t) => el('button', { role: 'tab', 'aria-selected': String(k === sec), className: k === sec ? 'on' : '', onclick: () => { sec = k; ciz(); } }, t);
-    box.replaceChildren(el('div', { className: 'stb', role: 'tablist' }, s('hesap', 'Hesaplayıcı'), s('mesaj', 'Mesajlar'), s('ims', 'İmsakiye'), s('afis', 'Afiş')), sec === 'ims' ? Imsakiye.ekran(() => { if (sec === 'ims') ciz(); }) : sec === 'mesaj' ? mesaj() : sec === 'afis' ? afis() : el('div', { className: 'rg hg' },
+    box.replaceChildren(el('div', { className: 'stb', role: 'tablist' }, s('hesap', 'Hesaplayıcı'), s('mesaj', 'Mesajlar'), s('kamp', 'Kampanya'), s('ims', 'İmsakiye'), s('afis', 'Afiş')), sec === 'kamp' ? Kampanya.ekran(() => { if (sec === 'kamp') ciz(); }) : sec === 'ims' ? Imsakiye.ekran(() => { if (sec === 'ims') ciz(); }) : sec === 'mesaj' ? mesaj() : sec === 'afis' ? afis() : el('div', { className: 'rg hg' },
       kart('mf', 'Mal fazlası', 'Örnek: 10 alana 1 bedava', [['Depo fiyatı (bir kutu)'], ['Alınan adet'], ['Bedava adet']]), kart('kar', 'Kâr', 'Satış fiyatını ya da istediğiniz kâr oranını yazın.', [['Alış fiyatı'], ['Satış fiyatı'], ['ya da kâr oranı (%)']]), kart('kdv', 'KDV', 'Tutarın KDV’li ve KDV’siz hâli', [['Tutar'], ['KDV oranı', [['1', '%1'], ['10', '%10'], ['20', '%20']]], ['Yazdığınız tutar', [['dahil', 'KDV dahil'], ['haric', 'KDV hariç']]]])));
     if (sec === 'afis') boya();
   }

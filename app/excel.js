@@ -89,4 +89,9 @@ function isler(get) {
   dene(() => { const a = get.book('AYARLAR'); if (a.get('F19') === 'Kullanılan Hedef') for (let r = 20; r < 80; r++) { const t = tar(a.get('B' + r)); if (t && num(a.get('F' + r))) o.hedef[t.slice(0, 7)] = num(a.get('F' + r)); } });
   return o;
 }
-module.exports = { load, from, isler, report, text, attr, runs, col };
+// İlk sayfanın satırları (ürün listesi için). CSV de okunur.
+async function tablo(bytes, ad, inflate, sayfa) {
+  if (/\.csv$/i.test(ad)) { let s = new TextDecoder('utf-8').decode(bytes); if (s.includes('\ufffd')) s = new TextDecoder('windows-1254').decode(bytes); const ay = [';', '\t', ','].sort((a, b) => s.slice(0, 2000).split(b).length - s.slice(0, 2000).split(a).length)[0]; return s.replace(/^\ufeff/, '').split(/\r?\n/).slice(0, 60000).map(r => { const o = []; let q = '', ic = false; for (let i = 0; i < r.length; i++) { const c = r[i]; if (c === '"') { if (ic && r[i + 1] === '"') { q += '"'; i++; } else ic = !ic; } else if (c === ay && !ic) { o.push(q.trim()); q = ''; } else q += c; } o.push(q.trim()); return o; }); }
+  const g = await load(bytes, inflate), c = g.book(sayfa || g.book.names[0]), o = []; for (const [k, v] of c) { const m = k.match(/^([A-Z]+)(\d+)$/), y = +m[2] - 1; if (y >= 60000 || m[1].length > 2) continue; const x = [...m[1]].reduce((a, q) => a * 26 + q.charCodeAt(0) - 64, 0) - 1; (o[y] ||= [])[x] = v; } return Array.from(o, r => r ? Array.from(r, v => v ?? '') : []);
+}
+module.exports = { tablo, load, from, isler, report, text, attr, runs, col };

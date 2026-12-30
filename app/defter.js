@@ -15,6 +15,10 @@ const TUR = {
   vardiya: { ad: 60, tarih: 'gun', g1: 24, g2: 24, g3: 24, g4: 24, g5: 24, g6: 24, g7: 24 },
   hazir: { ad: 120, tarih: 'gun', durum: ['', 'tamam'] },
   mesaj: { ad: 60, metin: 700 },
+  veresiye: { ad: 100, tel: 30, tur: ['Borç', 'Ödeme'], tutar: 20, tarih: 'gun', not: 200 },
+  iade: { ad: 100, barkod: 20, adet: 10, depo: ['', 'BEK', 'Selçuk'], neden: ['Miat', 'Hasarlı', 'Fazla ürün', 'Geri çekme', 'Yanlış ürün'], tarih: 'ay', gon: 'gun', durum: ['', 'gonderildi', 'kabul', 'red'], not: 200 },
+  belge: { ad: 100, kurum: 100, tarih: 'gun', not: 200 },
+  cihaz: { ad: 100, son: 'gun', ay: 4, firma: 100, not: 200 },
   duzen: { ad: 40, metin: 400 },
   iz: { ad: 160, defter: 12, tur: ['Ekledi', 'Değiştirdi', 'Sildi'] }
 };

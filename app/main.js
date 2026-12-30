@@ -10,6 +10,7 @@ const pc = os.hostname();
 // Tek pencere kilidini boot.js alır.
 {
   app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.focus(); } });
+  app.commandLine.appendSwitch('lang', 'tr'); // tarih kutuları Türkçe
   app.whenReady().then(() => {
     app.setAppUserModelId('tr.begonyaeczanesi.panel');
     Menu.setApplicationMenu(null);
@@ -114,6 +115,12 @@ handle('pdf', async (u, ad) => {
   const r = await dialog.showSaveDialog(win, { title: 'PDF olarak kaydet', defaultPath: path.join(app.getPath('downloads'), String(ad).replace(/[^\w-]/g, '').slice(0, 60) + '.pdf'), filters: [{ name: 'PDF dosyası', extensions: ['pdf'] }] });
   if (r.canceled) return { canceled: true }; await fs.promises.writeFile(r.filePath, b); shell.openPath(r.filePath); return {};
 }, true);
+handle('dosya', async (u, ad) => {
+  const b = Buffer.from(u), t = { xlsx: 'Excel dosyası', docx: 'Word belgesi', txt: 'Metin dosyası', jpg: 'Resim' }, uz = String(ad).split('.').pop(); if (!t[uz] || b.length > 60e6) throw new Error('Dosya hazırlanamadı.');
+  const r = await dialog.showSaveDialog(win, { title: 'Kaydet', defaultPath: path.join(app.getPath('downloads'), String(ad).slice(0, -uz.length - 1).replace(/[^\w-]/g, '').slice(0, 60) + '.' + uz), filters: [{ name: t[uz], extensions: [uz] }] });
+  if (r.canceled) return { canceled: true }; await fs.promises.writeFile(r.filePath, b); return {};
+});
+handle('tabloOku', async (u, ad, sayfa) => ({ satir: await excel.tablo(new Uint8Array(u), String(ad), d => zlib.inflateRawSync(d), sayfa) }));
 handle('reportGet', () => rep.get());
 handle('reportList', () => rep.list());
 handle('reportChoose', v => rep.choose(v));

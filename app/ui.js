@@ -6,7 +6,7 @@ function el(tag, props = {}, ...kids) {
   for (const [k, v] of Object.entries(props)) k in e && k !== 'list' ? e[k] = v : e.setAttribute(k, v);
   e.append(...kids.filter(k => k != null)); return e;
 }
-const P = { tel: 'M6 3h3l1.6 4.4-2 1.4a11 11 0 0 0 6.6 6.6l1.4-2L21 15v3a3 3 0 0 1-3 3A15 15 0 0 1 3 6a3 3 0 0 1 3-3', key: 'M8 11a4 4 0 1 0 0 8 4 4 0 0 0 0-8M11 12l8.5-8.5M16 7l3 3', all: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z', fav: 'M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z', site: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M3 12h18M12 3c3 3 3.5 6 3.5 9s-.5 6-3.5 9c-3-3-3.5-6-3.5-9s.5-6 3.5-9', file: 'M7 3h7l5 5v13H5V3zM14 3v5h5M9 13h6M9 17h6', defter: 'M6 3h13v18H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2M8 3v18M11.5 8h4.5M11.5 12h4.5', arac: 'M6 3h12v18H6zM9 7h6M9 12h.01M12 12h.01M15 12h.01M9 16h.01M12 16h.01M15 16h.01', duty: 'M9.5 4h5v5.5H20v5h-5.5V20h-5v-5.5H4v-5h5.5z', report: 'M4 20h16M7 16v-5M12 16V6M17 16v-8', edit: 'M4 20l1-4L16.5 4.5l3 3L8 19z', plus: 'M12 5v14M5 12h14', gear: 'M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4', user: 'M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8M4 20c1-4 4-6 8-6s7 2 8 6', exit: 'M10 4H5v16h5M14 8l4 4-4 4M18 12H9', find: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14M16 16l4 4' };
+const P = { sayim: 'M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M8 8.5v7M11 8.5v7M13.5 8.5v7M16 8.5v7', kamera: 'M4 7.5h3.5L9 5h6l1.500 2.500H20a1 1 0 0 1 1 1V18a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8.500a1 1 0 0 1 1-1M12 9.500a3.500 3.500 0 1 0 0 7 3.500 3.500 0 0 0 0-7', tel: 'M6 3h3l1.6 4.4-2 1.4a11 11 0 0 0 6.6 6.6l1.4-2L21 15v3a3 3 0 0 1-3 3A15 15 0 0 1 3 6a3 3 0 0 1 3-3', key: 'M8 11a4 4 0 1 0 0 8 4 4 0 0 0 0-8M11 12l8.5-8.5M16 7l3 3', all: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z', fav: 'M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z', site: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M3 12h18M12 3c3 3 3.5 6 3.5 9s-.5 6-3.5 9c-3-3-3.5-6-3.5-9s.5-6 3.5-9', file: 'M7 3h7l5 5v13H5V3zM14 3v5h5M9 13h6M9 17h6', defter: 'M6 3h13v18H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2M8 3v18M11.5 8h4.5M11.5 12h4.5', arac: 'M6 3h12v18H6zM9 7h6M9 12h.01M12 12h.01M15 12h.01M9 16h.01M12 16h.01M15 16h.01', duty: 'M9.5 4h5v5.5H20v5h-5.5V20h-5v-5.5H4v-5h5.5z', report: 'M4 20h16M7 16v-5M12 16V6M17 16v-8', edit: 'M4 20l1-4L16.5 4.5l3 3L8 19z', plus: 'M12 5v14M5 12h14', gear: 'M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4', user: 'M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8M4 20c1-4 4-6 8-6s7 2 8 6', exit: 'M10 4H5v16h5M14 8l4 4-4 4M18 12H9', find: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14M16 16l4 4' };
 function icon(n) { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('class', 'i'); s.setAttribute('aria-hidden', 'true'); p.setAttribute('d', P[n]); s.append(p); return s; }
 const BG = [['botanik', 'Botanik'], ['begonya', 'Begonya'], ['adacayi', 'Adaçayı'], ['gece', 'Gece'], ['foto', 'Fotoğrafım']];
 const bgUrl = (k, url = D?.photo) => k === 'foto' ? (url ? 'url("' + url + '")' : '') : 'url("bg/' + k + '.svg")';
@@ -46,22 +46,22 @@ function over(e, fn) {
   e.addEventListener('dragleave', () => e.classList.remove('over'));
   e.addEventListener('drop', ev => { e.classList.remove('over'); if (drag) { ev.preventDefault(); ev.stopPropagation(); fn(); } });
 }
-const VIEWS = { all: 'Tümü', duty: 'Nöbetçi eczaneler', report: 'Raporlar', defter: 'Defterler', arac: 'Araçlar', fav: 'Favoriler', site: 'Web siteleri', file: 'Dosyalar' };
-const KISAAD = { all: 'Ana sayfa', duty: 'Nöbetçi', report: 'Raporlar', defter: 'Defterler', arac: 'Araçlar', fav: 'Favoriler', site: 'Siteler' }, OZEL = ['duty', 'report', 'defter', 'arac'];
+const VIEWS = { all: 'Tümü', duty: 'Nöbetçi eczaneler', report: 'Raporlar', defter: 'Defterler', sayim: 'Sayım', arac: 'Araçlar', fav: 'Favoriler', site: 'Web siteleri', file: 'Dosyalar' };
+const KISAAD = { all: 'Ana sayfa', duty: 'Nöbetçi', report: 'Raporlar', defter: 'Defterler', sayim: 'Sayım', arac: 'Araçlar', fav: 'Favoriler', site: 'Siteler' }, OZEL = ['duty', 'report', 'defter', 'sayim', 'arac'];
 const inView = (x, v) => !OZEL.includes(v) && (v === 'all' || (v === 'fav' ? x.fav : v === 'site' || v === 'file' ? x.type === v : x.group === v));
 function render() {
   const s = S(), root = document.documentElement; root.dataset.theme = s.settings.theme; root.dataset.size = s.settings.size; $('#pc').textContent = s.settings.pcName; $('#who').textContent = D.user?.name || ''; $('#warn').hidden = !D.user?.initial; document.body.classList.toggle('guest', !!D.guest); clock();
   $('#bg').style.backgroundImage = bgUrl(s.settings.bg) || bgUrl('botanik');
   const fav = s.items.filter(x => x.fav); $('#quick').replaceChildren(...fav.map(x => { const [t, c] = look(x); return el('button', { className: 'chip', title: x.name, onclick: () => openItem(x) }, el('span', { className: 'ic', style: 'background-color:' + c }, t), el('span', {}, x.name)); }));
   if (!fav.length && !D.guest) $('#quick').append(el('span', { className: 'qh' }, 'Sık kullandıklarınızı yıldızlayın, burada tek tıkla açılsın.'));
-  if (!VIEWS[cur] && !s.groups.some(g => g.id === cur)) cur = 'all'; if (cur === 'report' && !D.report || D.guest && ['defter', 'arac'].includes(cur)) cur = 'all';
+  if (!VIEWS[cur] && !s.groups.some(g => g.id === cur)) cur = 'all'; if (cur === 'report' && !D.report || D.guest && ['defter', 'sayim', 'arac'].includes(cur)) cur = 'all';
   document.body.dataset.view = VIEWS[cur] ? cur : 'grup';
   const nav = (id, name, color) => el('button', { className: 'navb' + (cur === id ? ' on' : ''), onclick: () => { cur = id; $('#q').value = ''; render(); (D.mobile ? $('#app') : $('#view')).scrollTop = 0; } }, color ? el('i', { className: 'dot', style: 'background:' + color }) : icon(id), el('span', {}, name), D.mobile || OZEL.includes(id) ? null : el('small', {}, String(s.items.filter(x => inView(x, id)).length)));
-  $('#nav').replaceChildren(...Object.entries(VIEWS).filter(([k]) => !D.guest || (!['file', 'defter', 'arac'].includes(k) && (k !== 'duty' || s.settings.pubDuty))).filter(([k]) => k !== 'report' || D.report).filter(([k]) => !D.mobile || k !== 'file' && (D.guest || !['fav', 'site'].includes(k))).map(([k, v]) => nav(k, D.mobile ? KISAAD[k] : v)));
+  $('#nav').replaceChildren(...Object.entries(VIEWS).filter(([k]) => !D.guest || (!['file', 'defter', 'sayim', 'arac'].includes(k) && (k !== 'duty' || s.settings.pubDuty))).filter(([k]) => k !== 'report' || D.report).filter(([k]) => !D.mobile || k !== 'file' && (D.guest || !['fav', 'site'].includes(k))).map(([k, v]) => nav(k, D.mobile ? KISAAD[k] : v)));
   $('#groups').replaceChildren(...s.groups.map(g => { const b = nav(g.id, g.name, g.color); over(b, () => { const d = s.items.find(i => i.id === drag); if (d) { d.group = g.id; save(d.name + ' → ' + g.name); } }); return b; }));
   const q = cur === 'defter' ? '' : low($('#q').value.trim()), g0 = s.groups.find(g => g.id === cur);
   const list = s.items.filter(x => q ? low(x.name + ' ' + x.note + ' ' + x.target).includes(q) : inView(x, cur));
-  $('#title').textContent = q ? 'Arama sonuçları' : g0 ? g0.name : D.mobile && cur === 'all' ? 'Kısayollar' : VIEWS[cur]; const rv = cur === 'report' && !q, dv = cur === 'duty' && !q, ev = cur === 'defter' && !q, av = cur === 'arac' && !q; $('#sub').textContent = ev ? 'Ekibin ortak listeleri' : av ? 'Hesaplayıcı ve afiş' : rv ? 'Gelir gider dosyanızdan' : dv ? 'Mudanya ve Güzelyalı' : list.length + ' kayıt';
+  $('#title').textContent = q ? 'Arama sonuçları' : g0 ? g0.name : D.mobile && cur === 'all' ? 'Kısayollar' : VIEWS[cur]; const rv = cur === 'report' && !q, dv = cur === 'duty' && !q, ev = cur === 'defter' && !q, av = cur === 'arac' && !q, yv = cur === 'sayim' && !q; $('#sub').textContent = ev ? 'Ekibin ortak listeleri' : av ? 'Hesaplayıcı, mesajlar ve afişler' : yv ? 'Karekod ve barkodla stok sayımı' : rv ? 'Gelir gider dosyanızdan' : dv ? 'Mudanya ve Güzelyalı' : list.length + ' kayıt';
   const secs = [];
   for (const g of [...s.groups, { id: '', name: 'Grupsuz', color: '#8b8178' }]) {
     const it = list.filter(x => x.group === g.id); if (!it.length && !(g.id && !q && (cur === 'all' || cur === g.id))) continue;
@@ -72,9 +72,9 @@ function render() {
     if (g.id) over(secs.at(-1), () => { const d = s.items.find(i => i.id === drag); if (d) { d.group = g.id; save(); } });
   }
   const ana = !q && cur === 'all' && !D.guest, os = !D.guest && !g0 && (q || cur === 'all' || cur === 'site') ? el('div', { id: 'osite', className: 'sec', hidden: true }) : null;
-  const db = ev ? el('div', { id: 'defter' }) : av ? el('div', { id: 'arac' }) : rv ? el('div', { id: 'rapor' }) : dv ? el('div', { id: 'duty', className: 'sec' }) : !q && cur === 'all' && (!D.guest || s.settings.pubDuty) ? el('div', { id: 'mini', className: 'mini' }) : null;
-  if (!secs.length && !dv && !rv && !ev && !av && !(D.guest && db)) secs.push(el('div', { className: 'empty' }, q ? 'Aramanıza uyan kayıt yok.' : cur === 'fav' ? 'Henüz favori yok. Bir karttaki yıldıza basın.' : 'Henüz kayıt yok. Site ekle düğmesiyle başlayın.'));
-  $('#view').replaceChildren(...(db?.id === 'mini' ? [el('div', { id: 'nobu' })] : []), ...(db ? [db] : []), ...(ana ? [el('div', { id: 'ozet', className: 'ozt', hidden: true })] : []), ...secs, ...(os ? [os] : [])); drawDuty(); if (ev) { Defter.ciz(); Defter.yukle(); } if (av) Arac.ciz(); if (os) Defter.siteCiz(); if (ana) Defter.ozetCiz(); if (rv) { Rapor.ciz(); Rapor.yukle(); }
+  const db = ev ? el('div', { id: 'defter' }) : av ? el('div', { id: 'arac' }) : yv ? el('div', { id: 'sayim' }) : rv ? el('div', { id: 'rapor' }) : dv ? el('div', { id: 'duty', className: 'sec' }) : !q && cur === 'all' && (!D.guest || s.settings.pubDuty) ? el('div', { id: 'mini', className: 'mini' }) : null;
+  if (!secs.length && !dv && !rv && !ev && !av && !yv && !(D.guest && db)) secs.push(el('div', { className: 'empty' }, q ? 'Aramanıza uyan kayıt yok.' : cur === 'fav' ? 'Henüz favori yok. Bir karttaki yıldıza basın.' : 'Henüz kayıt yok. Site ekle düğmesiyle başlayın.'));
+  $('#view').replaceChildren(...(db?.id === 'mini' ? [el('div', { id: 'nobu' })] : []), ...(db ? [db] : []), ...(ana ? [el('div', { id: 'ozet', className: 'ozt', hidden: true })] : []), ...secs, ...(os ? [os] : [])); drawDuty(); if (ev) { Defter.ciz(); Defter.yukle(); } if (av) Arac.ciz(); if (yv) Sayim.ciz(); if (os) Defter.siteCiz(); if (ana) Defter.ozetCiz(); if (rv) { Rapor.ciz(); Rapor.yukle(); }
 }
 // Nöbetçi eczaneler
 let duty = null;
@@ -218,7 +218,14 @@ function modal(title, body, onSave, del) {
 function ask(text, yes) {
   return new Promise(res => { const d = el('dialog', {}, el('h2', {}, text), el('div', { className: 'row end' }, el('button', { className: 'btn', onclick: () => d.close('') }, 'Vazgeç'), el('button', { className: 'btn pri', onclick: () => d.close('1') }, yes))); d.onclose = () => { d.remove(); res(d.returnValue === '1'); }; document.body.append(d); d.showModal(); });
 }
-const field = (t, i) => el('label', {}, t, i);
+const field = (t, i) => i.classList?.contains('ayy') ? el('div', { className: 'alan' }, t, i) : el('label', {}, t, i);
+// Ay ve yıl seçici. Tarayıcının kendi kutusu cihazın dilini kullandığı için ay adları burada Türkçe yazılır. value: YYYY-AA ya da boş.
+const AYLAR = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
+function aySec(v = '') {
+  const by = +dayKey().slice(0, 4), iki = i => String(i).padStart(2, '0'), a = options('', [['', 'Ay'], ...AYLAR.map((t, i) => [iki(i + 1), iki(i + 1) + ' ' + t])]), y = options('', [['', 'Yıl'], ...Array.from({ length: 14 }, (_, i) => [String(by - 2 + i), String(by - 2 + i)])]), k = el('div', { className: 'ayy' }, a, y); a.setAttribute('aria-label', 'Ay'); y.setAttribute('aria-label', 'Yıl');
+  a.onchange = () => { if (a.value && !y.value) y.value = String(by + (a.value < dayKey().slice(5, 7) ? 1 : 0)); if (!a.value) y.value = ''; };
+  Object.defineProperty(k, 'value', { get: () => a.value || y.value ? y.value + '-' + a.value : '', set: t => { const [p, q] = String(t || '').split('-'); if (p && ![...y.options].some(o => o.value === p)) y.append(el('option', { value: p }, p)); y.value = p || ''; a.value = q || ''; } }); k.focus = () => a.focus(); k.value = v; return k;
+}
 const options = (sel, arr) => { const s = el('select', {}, ...arr.map(([v, t]) => el('option', { value: v }, t))); s.value = sel; return s; };
 const groupSel = v => options(v, [...S().groups.map(g => [g.id, g.name]), ['', 'Grupsuz']]);
 const defGroup = type => S().groups.some(g => g.id === cur) ? cur : (S().items.findLast(x => x.type === type) || {}).group ?? (type === 'file' ? S().groups.find(g => /excel|dosya/i.test(g.name))?.id : S().groups[0]?.id) ?? '';
@@ -315,7 +322,7 @@ async function enter() {
 function startTimers() {
   if (!timers) { timers = true; setInterval(() => upCheck(), 20 * 60e3); setInterval(loadDuty, 60e3); setInterval(() => { if (cur === 'report') Rapor.yukle(); if (cur === 'defter') Defter.yukle(); }, 5000); setInterval(() => { if (['all', 'duty'].includes(cur) && D && !D.guest) { Rapor.yukle(); Defter.yukle(); } }, 20000); setInterval(() => { const m = D && !D.guest && S().settings.lock; if (m && Date.now() - seen > m * 60e3) leave(); }, 5000); }
 }
-async function leave() { await api.logout(); Rapor.temizle(); Defter.temizle(); Arac.temizle(); $('#rtip').hidden = true; document.querySelectorAll('dialog[open]').forEach(d => d.close()); D = null; upd = null; miss = new Set(); $('#q').value = ''; for (const i of ['#view', '#nav', '#groups', '#quick', '#dlg']) $(i).replaceChildren(); $('#who').textContent = ''; gate(); }
+async function leave() { await api.logout(); Rapor.temizle(); Defter.temizle(); Arac.temizle(); Sayim.temizle(); Kampanya.temizle(); $('#rtip').hidden = true; document.querySelectorAll('dialog[open]').forEach(d => d.close()); D = null; upd = null; miss = new Set(); $('#q').value = ''; for (const i of ['#view', '#nav', '#groups', '#quick', '#dlg']) $(i).replaceChildren(); $('#who').textContent = ''; gate(); }
 let canGuest = false;
 // Kullanıcılar seçilir. Listede olmayan bir ad için kutu yalnızca logoya üç saniyede beş kez basınca açılır.
 function kisiler(adlar, son) {

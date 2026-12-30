@@ -42,6 +42,8 @@
     defterAc: async id => { const r = df.bul(id), u = r?.k === 'site' && store.safeUrl(r.adres); if (!u) throw new Error('Kayıt bulunamadı.'); go(u); return {}; }, reportDuzen: l => rget(rep.duzen(l)),
     wa: async (t, m) => { window.open(store.waAdres(t, m), '_blank', 'noopener'); return {}; },
     kopyala: async t => { try { await navigator.clipboard.writeText(String(t)); return {}; } catch { return { error: 'Kopyalanamadı.' }; } },
+    dosya: async (u, ad) => paylas(new File([u], ad, { type: { xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', txt: 'text/plain' }[ad.split('.').pop()] || 'image/jpeg' }), 'Dosya paylaşılamadı.'),
+    tabloOku: async (u, ad, sayfa) => ({ satir: await window.BegonyaExcel.tablo(u, ad, inflate, sayfa) }),
     pdf: async (u, ad) => paylas(new File([u], ad + '.pdf', { type: 'application/pdf' }), 'PDF paylaşılamadı.'),
     reportGet: () => rget(rep.get()), reportList: () => rep.list(), reportChoose: v => rget(rep.choose(v)), reportPage: (a, b) => rep.page(a, b),
     bulutBagla: bagla, bulutBirak: async () => { yon(); localStorage.removeItem(BK); paket = null; await idb(s => s.delete('bulut')); rep.birak(); await df.birak(false); return rget(rep.get()); },
