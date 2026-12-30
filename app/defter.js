@@ -1,0 +1,62 @@
+// Ortak defterler: kayıtlar cihazda durur; bağlantı kurulduysa şifreli olarak bütün cihazlarda eşitlenir.
+const bulut = require('./bulut');
+// Her defterin alanları: [ad, en çok uzunluk] ya da izin verilen değerler.
+const TUR = {
+  eksik: { ad: 100, barkod: 20, adet: 10, depo: ['', 'BEK', 'Selçuk'], durum: ['', 'verildi'], not: 200 },
+  miat: { ad: 100, barkod: 20, adet: 10, tarih: 'ay', not: 200 },
+  not: { ad: 1000 },
+  gorev: { ad: 200, kisi: 60, tarih: 'gun', durum: ['', 'tamam'] },
+  izin: { ad: 60, tur: ['İzin', 'Nöbet', 'Rapor'], tarih: 'gun', bitis: 'gun', not: 200 },
+  emanet: { ad: 100, adet: 10, tur: ['Verdik', 'Aldık', 'Depoya iade'], kisi: 100, tarih: 'gun', durum: ['', 'tamam'], not: 200 },
+  rehber: { ad: 100, tel: 30, not: 200 },
+  site: { ad: 100, adres: 1000 }
+};
+const SAKLA = 180 * 864e5, metin = (v, n) => typeof v === 'string' ? v.replace(/[\u0000-\u0009\u000b-\u001f]/g, ' ').trim().slice(0, n) : '';
+function temiz(r) {
+  if (!r || typeof r !== 'object' || !/^[\w-]{8,64}$/.test(r.id) || !Object.hasOwn(TUR, r.k) || !Number.isFinite(r.u)) return null;
+  const o = { id: r.id, k: r.k, u: r.u, kim: metin(r.kim, 80), ilk: Number.isFinite(r.ilk) ? r.ilk : r.u }; if (r.x) return { ...o, x: 1 };
+  for (const [a, t] of Object.entries(TUR[r.k])) { const v = r[a];
+    o[a] = Array.isArray(t) ? (t.includes(v) ? v : t[0]) : t === 'gun' ? (/^\d{4}-\d\d-\d\d$/.test(v) ? v : '') : t === 'ay' ? (/^\d{4}-\d\d$/.test(v) ? v : '') : metin(v, t); }
+  return o;
+}
+const imza = l => JSON.stringify([...l].sort((a, b) => a.id < b.id ? -1 : 1));
+// Aynı kaydın son değiştirileni kalır.
+function birlestir(a, b) {
+  const m = new Map(), eski = Date.now() - SAKLA;
+  for (const h of [...a, ...b]) { const r = temiz(h); if (!r || r.x && r.u < eski) continue; const v = m.get(r.id); if (!v || r.u > v.u || r.u === v.u && JSON.stringify(r) > JSON.stringify(v)) m.set(r.id, r); }
+  return [...m.values()].slice(0, 5000);
+}
+// disk: {read, write}  kod: {get, set}  f: ağ çağrısı
+function create({ disk, kod, f, user }) {
+  let d = { kayit: [], v: 0 }, kirli = true, n = 0, son = 0, hata = '', is = null;
+  try { const x = disk.read(); if (x && Array.isArray(x.kayit)) d = { kayit: birlestir(x.kayit, []), v: Number.isInteger(x.v) ? x.v : 0 }; } catch {}
+  const yazDisk = () => disk.write(d), degis = () => { n++; kirli = true; yazDisk(); esitle(); };
+  async function tur() {
+    for (let i = 0; i < 5; i++) {
+      const k = kod.get(); if (!k) return; const v = await bulut.surum(f, k); if (kod.get() !== k) return;
+      if (v === null && d.v) { kod.set(''); d.v = 0; kirli = true; yazDisk(); throw new Error('Ortak bağlantı kesilmiş. Kayıtlar bu cihazda duruyor.'); }
+      if (v !== null && v !== d.v) { const p = await bulut.indir(f, k); if (!p) continue; const uzak = birlestir((await bulut.coz(k, p)).kayit || [], []); if (kod.get() !== k) return; d = { kayit: birlestir(d.kayit, uzak), v: p.v }; kirli = imza(d.kayit) !== imza(uzak); yazDisk(); }
+      if (!kirli) { son = Date.now(); hata = ''; return; }
+      const s = n, y = d.v + 1;
+      // Başka bir cihaz araya girdiyse veritabanı kuralı yazmayı reddeder; yeniden okunup birleştirilir.
+      try { await bulut.gonder(f, k, { kayit: d.kayit }, y); } catch (e) { if (e.izin && i < 4 && await bulut.surum(f, k) !== (d.v || null)) continue; throw e; }
+      if (kod.get() !== k) return; d.v = y; kirli = n !== s; yazDisk(); if (!kirli) { son = Date.now(); hata = ''; return; }
+    }
+  }
+  function esitle() { return is ||= tur().catch(e => { hata = e.message; }).finally(() => { is = null; }); }
+  const giris = () => { const u = user(); if (!u) throw new Error('Önce giriş yapın.'); return u; }, yon = () => { if (!giris().admin) throw new Error('Bu işlem için yetkiniz yok.'); };
+  const durum = () => ({ kayit: d.kayit.filter(r => !r.x), bagli: !!kod.get(), son, hata });
+  async function bagla(k) {
+    await is; const eski = [kod.get(), d.v]; kod.set(k); d.v = 0; kirli = true; hata = ''; await esitle(); if (hata) { const h = hata; kod.set(eski[0]); d.v = eski[1]; hata = ''; throw new Error(h); } yazDisk();
+  }
+  return {
+    esitle, bagla, get: () => { giris(); return durum(); }, bul: id => d.kayit.find(r => r.id === id && !r.x),
+    yaz(r) { const u = giris(), e = d.kayit.find(x => x.id === r?.id), t = temiz({ ...r, k: e ? e.k : r?.k, u: Math.max(Date.now(), (e?.u || 0) + 1), ilk: e?.ilk || Date.now(), kim: e?.kim || u.full || (u.admin ? 'Yönetici' : u.name), x: 0 }); if (!t || !(t.ad || t.barkod)) throw new Error('Kayıt boş olamaz.');
+      if (!e && d.kayit.length >= 5000) throw new Error('Defter dolu. Eski kayıtları silin.'); d.kayit = [...d.kayit.filter(x => x.id !== t.id), t]; degis(); return durum(); },
+    sil(id) { giris(); const e = d.kayit.find(x => x.id === id); if (e) { d.kayit = [...d.kayit.filter(x => x !== e), { id: e.id, k: e.k, u: Math.max(Date.now(), e.u + 1), ilk: e.ilk, kim: e.kim, x: 1 }]; degis(); } return durum(); },
+    async katil(k) { yon(); k = String(k || '').trim(); bulut.kodOku(k, 'BEGONYA2'); if (await bulut.surum(f, k) === null) throw new Error('Bu kodla kurulmuş bir bağlantı bulunamadı.'); await bagla(k); return durum(); },
+    kodu() { yon(); return kod.get(); },
+    async birak(sil) { await is; const k = kod.get(); if (sil && k) await bulut.sil(f, k); kod.set(''); d.v = 0; kirli = true; hata = ''; yazDisk(); return durum(); }
+  };
+}
+module.exports = { create, birlestir, temiz, TUR };

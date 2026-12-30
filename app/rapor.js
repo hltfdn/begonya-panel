@@ -4,7 +4,7 @@ const Rapor = (() => {
   const tl = v => Math.round(v).toLocaleString('tr-TR') + ' ₺', sayi = v => Math.round(v).toLocaleString('tr-TR');
   const kisa = v => { const a = Math.abs(v), f = (x, n) => x.toLocaleString('tr-TR', { maximumFractionDigits: n }); return a >= 1e6 ? f(v / 1e6, a >= 1e7 ? 1 : 2) + ' Mn' : a >= 1e3 ? f(v / 1e3, 0) + ' B' : f(v, 0); };
   const yuzde = (a, b) => b ? (a - b) / b : null, top = a => a.reduce((x, y) => x + y, 0);
-  let r = null, sec = null, busy = false, yer = '', sy = null, syAy = ''; const tablo = new Set();
+  let gun0 = '', r = null, sec = null, busy = false, yer = '', sy = null, syAy = ''; const tablo = new Set();
   // Kart: başlık, açıklama, grafik ve aynı rakamların tablosu.
   function kart(k, ad, alt, ciz, bas, satir, wide) {
     const ac = tablo.has(k);
@@ -60,21 +60,54 @@ const Rapor = (() => {
     }
     if (!d.open) d.showModal();
   }
+  // Yapılacaklar: ödemeler, tahsilatlar, hedef ve geçen yılla karşılaştırma. Tutarlar yalnızca bu izni olana gelir.
+  let isAy = '';
+  const gt = t => new Date(t + 'T12:00:00Z').toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', weekday: 'short' }), duz = (x, ay) => { const [y, m] = ay.split('-').map(Number); return { t: ay + '-' + String(Math.min(x.gun, new Date(Date.UTC(y, m, 0)).getUTCDate())).padStart(2, '0'), ad: x.ad, v: x.v, oto: 1 }; };
+  const ayKay = (a, k) => new Date(Date.UTC(+a.slice(0, 4), +a.slice(5, 7) - 1 + k, 15)).toISOString().slice(0, 7);
+  function isler() {
+    const d = r.is, b = dayKey(), s7 = dayKey(7), ay = b.slice(0, 7), hep = [...d.odeme, ...[ay, ayKay(ay, 1)].flatMap(a => d.duzenli.map(x => duz(x, a)))].sort((x, y) => x.t.localeCompare(y.t));
+    const eski = dayKey(-60); return { hep, gec: hep.filter(x => !x.gelir && !x.oto && x.t < b), yakin: hep.filter(x => x.t >= b && x.t <= s7), sgk: d.odeme.filter(x => x.gelir && x.t < b), bos: d.bos.filter(t => t < b && t >= eski) };
+  }
+  function ozet() { if (!r?.is) return []; const i = isler(), l = [], b = dayKey(), o = i.yakin.filter(x => !x.gelir);
+    if (i.gec.length) l.push([i.gec.length + ' ödemenin tarihi geçmiş', 1]); for (const x of o.slice(0, 3)) l.push([(x.t === b ? 'Bugün' : x.t === dayKey(1) ? 'Yarın' : gt(x.t)) + ': ' + x.ad + (x.v ? ', ' + tl(x.v) : ''), x.t <= dayKey(1)]); if (o.length > 3) l.push([o.length - 3 + ' ödeme daha bu hafta', 0]);
+    if (i.bos.length) l.push([i.bos.length === 1 ? gt(i.bos[0]) + ' kasası girilmemiş' : i.bos.length + ' günün kasası girilmemiş', 1]); return l; }
+  function duzenForm(x, i) {
+    const ad = el('input', { value: x?.ad || '', maxLength: 80, placeholder: 'örnek: Kira' }), g = el('input', { type: 'number', min: 1, max: 31, value: x?.gun || '' }), v = el('input', { value: x?.v ? String(x.v).replace('.', ',') : '', inputMode: 'decimal' }), l = r.is.duzenli;
+    const yaz = async y => { const q = await api.reportDuzen(y); if (q.error) return q.error; r = q; ciz1(); };
+    modal(x ? 'Düzenli ödeme' : 'Düzenli ödeme ekle', [field('Ödeme', ad), field('Ayın kaçında?', g), field('Tutar (isteğe bağlı)', v)], async () => { const n = +g.value, t = v.value.trim() ? Arac.oku(v.value) : 0; if (!ad.value.trim()) return 'Ödemenin adını yazın.'; if (!(n >= 1 && n <= 31)) return '1 ile 31 arasında bir gün yazın.'; if (Number.isNaN(t)) return 'Tutarı rakamla yazın.'; const k = { ad: ad.value.trim(), gun: n, v: t }; return yaz(x ? l.map((q, j) => j === i ? k : q) : [...l, k]); }, x ? async () => { $('#dlg').close(); const e = await yaz(l.filter((q, j) => j !== i)); if (e) toast(e); } : null);
+  }
+  function isCiz() {
+    const d = r.is, i = isler(), b = dayKey(), bu = b.slice(0, 7), sat = (x, c) => el('div', { className: 'ds' }, el('div', { className: 'dm' }, el('b', {}, x.ad), el('span', {}, gt(x.t) + (x.t.slice(0, 4) !== b.slice(0, 4) ? ' ' + x.t.slice(0, 4) : ''))), x.v ? el('strong', { className: x.gelir ? 'iyi' : '' }, (x.gelir ? '+' : '') + tl(x.v)) : null, c ? el('span', { className: 'tag kt1' }, c) : null);
+    const bol = (ad, alt, ...k) => el('section', { className: 'rk' }, el('div', { className: 'rh' }, el('div', {}, el('h3', {}, ad), alt ? el('p', {}, alt) : null)), ...k), yok = t => el('p', { className: 'hint' }, t);
+    // Hedef: bu ayın cirosu ve kalan açık günlere düşen tutar.
+    const kasa = a => top(d.kasa.filter(k => k[0].startsWith(a)).map(k => k[1])), ciro = kasa(bu), h = d.hedef[bu] || 0, kalanGun = d.bos.filter(t => t >= b && t.startsWith(bu)).length, kalan = Math.max(0, h - ciro), or = h ? Math.min(100, ciro / h * 100) : 0;
+    const hedef = bol('Aylık hedef', AY[+bu.slice(5) - 1] + ' ' + bu.slice(0, 4), h ? el('div', {}, el('div', { className: 'hc' }, el('i', { className: 'c1', style: 'width:' + or + '%' })), el('div', { className: 'hs' }, el('div', {}, el('span', {}, 'Şu ana kadar'), el('strong', {}, tl(ciro) + ' (%' + Math.round(ciro / h * 100) + ')')), el('div', {}, el('span', {}, 'Hedef'), el('strong', {}, tl(h))), kalan ? el('div', {}, el('span', {}, 'Kalan ' + kalanGun + ' iş gününde günlük'), el('strong', {}, kalanGun ? tl(kalan / kalanGun) : '–')) : el('div', {}, el('span', {}, 'Sonuç'), el('strong', { className: 'iyi' }, 'Hedef tutturuldu')))) : yok('Excel’de AYARLAR sayfasında bu ay için hedef yok.'));
+    // Geçen yıl: devam eden ay, geçen yılın aynı günlerine kadar olan kısmıyla karşılaştırılır.
+    const yy = [...new Set(d.kasa.map(k => +k[0].slice(0, 4)))].sort(), y = yy.at(-1), son = d.kasa.map(k => k[0]).sort().at(-1) || '', gecen = AY.map((_, m) => { const a = y - 1 + '-' + String(m + 1).padStart(2, '0'); return top(d.kasa.filter(k => k[0].startsWith(a) && (son.slice(5, 7) !== a.slice(5) || son.slice(0, 7) !== bu || k[0].slice(8) <= son.slice(8))).map(k => k[1])); }), simdi = AY.map((_, m) => kasa(y + '-' + String(m + 1).padStart(2, '0'))), ort = AY.map((_, m) => m).filter(m => gecen[m] && simdi[m]);
+    const yil = ort.length ? kart('gy', 'Geçen yılla karşılaştırma', 'Süren ay, geçen yılın aynı günlerine göre', () => sutun(ET(), [{ ad: String(y - 1), sinif: 'c2', v: gecen }, { ad: String(y), sinif: 'c1', v: simdi }], { bas: m => AY[m], ek: m => gecen[m] && simdi[m] ? [['Değişim', (simdi[m] >= gecen[m] ? '▲' : '▼') + ' %' + Math.abs((simdi[m] / gecen[m] - 1) * 100).toFixed(1).replace('.', ',')]] : [], lej: [['c2', String(y - 1)], ['c1', String(y)]] }), ['Ay', String(y - 1), String(y), 'Değişim'], ort.map(m => [AY[m], tl(gecen[m]), tl(simdi[m]), '%' + ((simdi[m] / gecen[m] - 1) * 100).toFixed(1).replace('.', ',')])) : bol('Geçen yılla karşılaştırma', '', yok((y || +b.slice(0, 4)) + ' yılının geçen yılla aynı aylarında kasa kaydı olunca burada yan yana görünür.'));
+    isAy ||= bu; const olay = [...d.odeme, ...d.duzenli.map(x => duz(x, isAy))].filter(x => x.t.startsWith(isAy)), nb = Defter.bizde(), dzn = r.admin && !(D.mobile && r.bulut);
+    const ayT = [[false, 'ödeme'], [true, 'tahsilat']].map(([g, t]) => [t, top(olay.filter(x => !!x.gelir === g).map(x => x.v))]).filter(x => x[1]).map(([t, v]) => tl(v) + ' ' + t).join(', ');
+    return [el('div', { className: 'rg' },
+      bol('Önümüzdeki 7 gün', '', ...(i.yakin.length ? i.yakin.map(x => sat(x)) : [yok('Bu hafta ödeme veya tahsilat yok.')])), hedef,
+      i.gec.length || i.sgk.length || i.bos.length ? bol('Kontrol edin', '', ...i.gec.map(x => sat(x, 'Tarihi geçmiş')), i.gec.length ? yok('Ödendiyse Excel’de GİDER sayfasında durumunu Ödendi yapın, tarihi yanlışsa düzeltin.') : '', i.bos.length ? el('div', { className: 'ds' }, el('div', { className: 'dm' }, el('b', {}, 'Kasası girilmemiş günler'), el('span', {}, i.bos.slice(-8).map(t => gt(t)).join(', ') + (i.bos.length > 8 ? ' ve ' + (i.bos.length - 8) + ' gün daha' : '')))) : '', i.sgk.length ? el('div', { className: 'ds' }, el('div', { className: 'dm' }, el('b', {}, 'Tarihi geçmiş SGK tahsilatı'), el('span', {}, i.sgk.length + ' dönem Excel’de hâlâ Bekliyor görünüyor')), el('strong', {}, tl(top(i.sgk.map(x => x.v))))) : '') : null,
+      bol('Düzenli ödemeler', 'Kira, vergi gibi her ay yinelenenler', ...d.duzenli.map((x, j) => el('div', { className: 'ds' }, el(dzn ? 'button' : 'div', { className: 'dm', onclick: dzn ? () => duzenForm(x, j) : null }, el('b', {}, x.ad), el('span', {}, 'Her ayın ' + x.gun + '. günü')), x.v ? el('strong', {}, tl(x.v)) : null)), dzn ? el('button', { className: 'btn', onclick: () => duzenForm() }, 'Düzenli ödeme ekle') : r.admin ? yok('Bilgisayardaki programdan eklenir.') : ''), yil,
+      el('section', { className: 'rk wide' }, el('div', { className: 'rh' }, el('div', {}, el('h3', {}, 'Ödeme takvimi'), el('p', {}, ayT || 'Bu ay için kayıt yok'))), Defter.takvim(isAy, t => [...(nb.includes(t) ? [{ t: 'Nöbet bizde', c: 'tn' }] : []), ...olay.filter(x => x.t === t).map(x => ({ t: x.ad + (x.v ? ' ' + kisa(x.v) : ''), c: x.gelir ? 'tg2' : 'to' }))], a => { isAy = a; ciz1(); }), D.mobile && olay.length ? el('div', { className: 'dl' }, ...olay.sort((x, z) => x.t.localeCompare(z.t)).map(x => sat(x))) : null))];
+  }
   // Yönetici her kişi için görünecek sayfaları seçer.
   async function sayfaSec(kisi) {
     const [l, u] = await Promise.all([api.reportList(), api.users()]); if (l.error || u.error) return toast(l.error || u.error);
     const kisiler = [...u.users].sort((a, b) => b.admin - a.admin), izin = {}; for (const k of kisiler) izin[k.id] = new Set(l.izin[k.id] || (k.admin ? [''] : l.izin['*'] || []));
     const kim = options(typeof kisi === 'string' ? kisi : l.ben, kisiler.map(k => [k.id, k.id === l.ben ? 'Siz (yönetici)' : k.name || 'İlk kullanıcı (henüz giriş yapmadı)'])), liste = el('div', { className: 'ssl' });
     const satir = (k, ad) => { const s = izin[kim.value], c = el('input', { type: 'checkbox', checked: s.has(k), onchange: () => { c.checked ? s.add(k) : s.delete(k); } }); return el('label', { className: 'ssr' }, c, ad); };
-    const ciz = () => { const a = l.sheets.filter(x => !x.sekil), b = l.sheets.filter(x => x.sekil); liste.replaceChildren(satir('', 'Grafikler (özet rapor)'), ...a.map(x => satir(x.ad, x.ad)), ...(b.length ? [el('p', { className: 'hint' }, 'Kutu ve düğmelerden oluştuğu için eksik görünen sayfalar:')] : []), ...b.map(x => satir(x.ad, x.ad))); };
+    const ciz = () => { const a = l.sheets.filter(x => !x.sekil), b = l.sheets.filter(x => x.sekil); liste.replaceChildren(satir('', 'Grafikler (özet rapor)'), ...(kisiler.find(z => z.id === kim.value)?.admin ? [] : [satir('#is', 'Yapılacaklar (ödemeler ve hedef)')]), ...a.map(x => satir(x.ad, x.ad)), ...(b.length ? [el('p', { className: 'hint' }, 'Kutu ve düğmelerden oluştuğu için eksik görünen sayfalar:')] : []), ...b.map(x => satir(x.ad, x.ad))); };
     kim.onchange = () => { ciz(); liste.scrollTop = 0; }; ciz();
     modal('Kim hangi sayfayı görsün?', [field('Kişi', kim), liste, el('p', { className: 'hint' }, (D.mobile ? 'Bu telefon için geçerlidir.' : 'Bu bilgisayar için geçerlidir.') + ' Hiç sayfası olmayan kişi Raporlar sekmesini görmez.')], async () => {
-      const sira = ['', ...l.sheets.map(x => x.ad)], x = await api.reportChoose(Object.fromEntries(Object.entries(izin).map(([k, s]) => [k, sira.filter(a => s.has(a))]))); if (x.error) return x.error; r = x; ciz1(); toast('Sayfa izinleri kaydedildi'); });
+      const sira = ['', '#is', ...l.sheets.map(x => x.ad)], x = await api.reportChoose(Object.fromEntries(Object.entries(izin).map(([k, s]) => [k, sira.filter(a => s.has(a))]))); if (x.error) return x.error; r = x; ciz1(); toast('Sayfa izinleri kaydedildi'); });
   }
   async function sayfaAc(ad, ay = '') { const x = await api.reportPage(ad, ay); if (yer !== ad) return; sy = x.error ? { ad, hata: x.error } : x; syAy = x.ay || ''; ciz1(); }
   function sekmeler() {
-    const l = [...(r.graf ? [['', 'Grafikler']] : []), ...r.sheets.map(a => [a, a])]; if (!l.length || (l.length < 2 && r.graf)) return null;
-    return el('div', { className: 'stb', role: 'tablist' }, ...l.map(([k, t]) => el('button', { role: 'tab', 'aria-selected': String(k === yer), className: k === yer ? 'on' : '', onclick: () => { yer = k; sy = null; ciz1(); if (k) sayfaAc(k); } }, t)));
+    const l = [...(r.graf ? [['', 'Grafikler']] : []), ...(r.is ? [['#is', 'Yapılacaklar']] : []), ...r.sheets.map(a => [a, a])]; if (!l.length || (l.length < 2 && r.graf)) return null;
+    return el('div', { className: 'stb', role: 'tablist' }, ...l.map(([k, t]) => el('button', { role: 'tab', 'aria-selected': String(k === yer), className: k === yer ? 'on' : '', onclick: () => { yer = k; sy = null; ciz1(); if (k && k !== '#is') sayfaAc(k); } }, t)));
   }
   function sayfaCiz() {
     if (!sy || sy.ad !== yer) return [el('div', { className: 'empty' }, 'Sayfa açılıyor…')]; if (sy.hata) return [el('div', { className: 'ru' }, sy.hata)];
@@ -92,9 +125,10 @@ const Rapor = (() => {
     if (!r) return box.replaceChildren(el('div', { className: 'empty' }, 'Rapor hazırlanıyor…'));
     const alt = r.admin ? ayar() : null, d = r.data;
     if (!r.name) return box.replaceChildren(el('div', { className: 'empty' }, D.mobile ? 'Raporun kendiliğinden yenilenmesi için telefonu bilgisayara bağlayın. İsterseniz Excel dosyasını elle de seçebilirsiniz.' : 'Gelir gider Excel dosyanızı bir kez seçin. Dosya her kaydedildiğinde rapor kendiliğinden yenilenir.'), alt);
-    if (yer ? !r.sheets.includes(yer) : !r.graf) { yer = r.graf ? '' : r.sheets[0] || ''; sy = null; if (yer) sayfaAc(yer); }
+    if (yer === '#is' ? !r.is : yer ? !r.sheets.includes(yer) : !r.graf) { yer = r.graf ? '' : r.is ? '#is' : r.sheets[0] || ''; sy = null; if (yer && yer !== '#is') sayfaAc(yer); }
     const tb = sekmeler();
     const uy = r.warn ? el('div', { className: 'ru' }, r.warn) : null;
+    if (yer === '#is') return box.replaceChildren(...[tb, uy, ...isCiz(), alt].filter(Boolean));
     if (!r.graf && !r.sheets.length) return box.replaceChildren(el('div', { className: 'empty' }, 'Kendiniz için gösterilecek sayfa seçilmemiş.'), alt ?? '');
     if (yer) { const k = $('.syk'), sol = k?.scrollLeft || 0, ust = k?.scrollTop || 0; box.replaceChildren(...[tb, uy, ...sayfaCiz(), alt].filter(Boolean)); const y = $('.syk'); if (y) { y.scrollLeft = sol; y.scrollTop = ust; } return; }
     if (!d) return box.replaceChildren(...[tb, uy, alt].filter(Boolean));
@@ -122,7 +156,7 @@ const Rapor = (() => {
         d.akis.length ? el('section', { className: 'rk wide' }, el('div', { className: 'rh' }, el('div', {}, el('h3', {}, 'Önümüzdeki aylar'), el('p', {}, 'Depo ödemeleri dahil değildir.'))), el('div', { className: 'rt' }, el('table', {}, el('thead', {}, el('tr', {}, ...['Ay', 'Beklenen SGK', 'Kart taksitleri'].map(x => el('th', {}, x)))), el('tbody', {}, ...d.akis.map(x => el('tr', {}, el('th', {}, AY[+x.ay.slice(5) - 1] + ' ' + x.ay.slice(0, 4)), el('td', {}, tl(x.sgk)), el('td', {}, tl(x.kart)))))))) : null), alt ?? '');
   }
   return {
-    async yukle(zorla) { if (busy || !D?.report) return; busy = true; let x; try { x = await api.reportGet(); } finally { busy = false; } if (!D?.report) return; if (x.error) { r = null; return; } const ayni = r && r.at === x.at && String(r.sheets) === String(x.sheets) && r.warn === x.warn && r.name === x.name && !!r.data === !!x.data; const yeni = r && r.at !== x.at; r = x; if (!ayni || zorla) ciz1(); if (yer && (yeni || !sy)) sayfaAc(yer, syAy); },
-    ciz: ciz1, izinler: sayfaSec, temizle() { r = null; sec = null; yer = ''; sy = null; syAy = ''; tablo.clear(); }
+    async yukle(zorla) { if (busy || !D?.report) return; busy = true; let x; try { x = await api.reportGet(); } finally { busy = false; } if (!D?.report) return; if (x.error) { r = null; return; } const ayni = r && r.at === x.at && String(r.sheets) === String(x.sheets) && r.warn === x.warn && r.name === x.name && !!r.data === !!x.data && JSON.stringify(r.is?.duzenli) === JSON.stringify(x.is?.duzenli) && gun0 === dayKey(); gun0 = dayKey(); const yeni = r && r.at !== x.at; r = x; if (!ayni || zorla) { ciz1(); Defter.ozetCiz(); } if (yer && yer !== '#is' && cur === 'report' && (yeni || !sy)) sayfaAc(yer, syAy); },
+    ciz: ciz1, ozet, isAc() { yer = '#is'; sy = null; }, izinler: sayfaSec, temizle() { r = null; isAy = ''; sec = null; yer = ''; sy = null; syAy = ''; tablo.clear(); }
   };
 })();

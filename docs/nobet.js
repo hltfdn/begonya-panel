@@ -18,29 +18,30 @@ function parse(html, date) {
   if (!out.length && !/<h4 class="red">/.test(html)) throw new Error('Nöbet listesi boş geldi.');
   return out.sort((a, b) => a.ilce.localeCompare(b.ilce, 'tr'));
 }
-// Dün (sabaha kadar süren nöbet için) ile sonraki 7 gün.
-async function collect(fetcher) {
-  const gunler = {};
-  for (let k = -1; k <= 7; k++) {
+const pazartesi = d => (new Date(d + 'T12:00:00Z').getUTCDay() + 6) % 7;
+// Kısa liste: dün (sabaha kadar süren nöbet için) ile sonraki 7 gün. Uzun liste: geçen haftanın pazartesisinden başlayarak 5 hafta.
+async function collect(fetcher, uzun) {
+  const gunler = {}, ilk = uzun ? -pazartesi(today()) - 7 : -1, son = uzun ? ilk + 34 : 7;
+  for (let k = ilk; k <= son; k++) try {
     const d = today(k), r = await fetcher(SITE, { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ tarih1: d, ilce: '', gnr: 'NÖBET GÖSTER' }).toString(), signal: AbortSignal.timeout(25000) });
     if (!r.ok) throw new Error('Oda sitesi yanıt vermedi (' + r.status + ').'); gunler[d] = parse(await r.text(), d);
-  }
+  } catch (e) { if (k >= -1 && k <= 7) throw e; }
   return { alindi: new Date().toISOString(), gunler };
 }
 // Dışarıdan veya diskten gelen veriyi doğrular.
 function clean(x) {
   if (!x || !x.gunler || isNaN(Date.parse(x.alindi))) return null; const gunler = {};
-  for (const [d, l] of Object.entries(x.gunler).slice(0, 20)) if (/^\d{4}-\d\d-\d\d$/.test(d) && Array.isArray(l)) gunler[d] = l.slice(0, 10).filter(e => e && [e.bas, e.bit].every(t => /^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(t))).map(e => ({
+  for (const [d, l] of Object.entries(x.gunler).slice(-45)) if (/^\d{4}-\d\d-\d\d$/.test(d) && Array.isArray(l)) gunler[d] = l.slice(0, 10).filter(e => e && [e.bas, e.bit].every(t => /^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(t))).map(e => ({
     ad: text(e.ad, 80), ilce: text(e.ilce, 30), adres: text(e.adres), tel: text(e.tel, 60), harita: /^https:\/\/www\.google\.com\/maps\?q=[\d.]+,[\d.]+$/.test(e.harita) ? e.harita : '', bas: e.bas, bit: e.bit }));
   return Object.keys(gunler).length ? { alindi: x.alindi, gunler } : null;
 }
-// disk: { read, write }; direct: siteden doğrudan okuma (telefonda yok). Siteye ulaşılamazsa GitHub'daki kopya, o da yoksa son liste kullanılır.
+// disk: { read, write }; direct: siteden doğrudan okuma (telefonda yok). Önce GitHub'daki 5 haftalık liste, eskiyse ya da yoksa site, o da yoksa son liste kullanılır.
 function create({ read, write, fetcher, direct }) {
   let d = null, tried = 0, run = null; try { d = clean(read()); } catch {}
-  const fresh = () => d && d.gunler[today(6)] && Date.now() - Date.parse(d.alindi) < 3 * 3600e3;
+  const fresh = () => d && d.gunler[today(6)] && Date.now() - Date.parse(d.alindi) < 7 * 3600e3;
   const pull = async () => {
-    for (const f of [direct && (() => collect(fetcher)), async () => { const r = await fetcher(VERI + '?t=' + Math.floor(Date.now() / 6e5), { cache: 'no-store', signal: AbortSignal.timeout(20000) }); if (!r.ok) throw new Error('Veri yok'); return r.json(); }]) {
-      if (!f) continue; try { const n = clean(await f()); if (n && (!d || n.alindi > d.alindi)) { d = n; try { write(d); } catch {} } if (n) return; } catch (e) { console.warn('nöbet:', e.message); }
+    for (const f of [async () => { const r = await fetcher(VERI + '?t=' + Math.floor(Date.now() / 6e5), { cache: 'no-store', signal: AbortSignal.timeout(20000) }); if (!r.ok) throw new Error('Veri yok'); return r.json(); }, direct && (() => collect(fetcher))]) {
+      if (!f) continue; try { const n = clean(await f()); if (n && (!d || n.alindi > d.alindi)) { const ilk = today(-15); d = clean({ alindi: n.alindi, gunler: Object.fromEntries(Object.entries({ ...d?.gunler, ...n.gunler }).filter(([g]) => g > ilk).sort((a, b) => a[0] < b[0] ? -1 : 1)) }); try { write(d); } catch {} } if (n && Date.now() - Date.parse(n.alindi) < 13 * 3600e3) return; } catch (e) { console.warn('nöbet:', e.message); }
     }
   };
   return async () => { if (!fresh() && Date.now() - tried > 10 * 60e3) { tried = Date.now(); run = pull().finally(() => { run = null; }); } if (run) await run; return { duty: d }; };

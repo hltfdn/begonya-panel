@@ -74,7 +74,23 @@ function report(get) {
     kart: t('N61'), sgk: t('N62')
   };
 }
-module.exports = { load, from, report, text, attr, runs, col };
+// Yapılacaklar ekranı: ödemeler, tahsilatlar, boş kasa günleri, hedefler. Bir sayfa yoksa o bölüm boş kalır.
+function isler(get) {
+  const o = { odeme: [], bos: [], kasa: [], hedef: {} }, tar = v => typeof v === 'number' && v > 36526 && v < 73050 ? day(v) : '', dene = f => { try { f(); } catch {} };
+  const bas = (s, r) => { const h = {}; for (let i = 0; i < 60; i++) { const x = s.get(col(i) + r); if (typeof x === 'string') { const k = x.replace(/^✎\s*/, '').trim(); h[k] ??= col(i); } } return h; };
+  const say = (ad, gerek, f) => dene(() => { const s = get.book(ad), h = bas(s, 4); if (gerek.some(g => !h[g])) return; for (let r = 5; r < 6000; r++) f(k => s.get(h[k] + r)); });
+  say('GİDER', ['Tutar', 'Ödeme Tarihi', 'Durum'], c => { const t = tar(c('Ödeme Tarihi')); if (t && num(c('Tutar')) && String(c('Durum') || '').trim() === 'Bekliyor') o.odeme.push({ t, ad: String(c('Kalem / Firma') || c('Kategori') || 'Ödeme').trim(), v: num(c('Tutar')) }); });
+  say('TAKSİT PLANI', ['Taksit Tutarı', 'İlk Taksit', 'Taksit Adedi'], c => { const t = tar(c('İlk Taksit')), n = Math.min(240, num(c('Taksit Adedi'))), v = num(c('Taksit Tutarı')); if (!t || !v) return; const [y, m, g] = t.split('-').map(Number);
+    for (let i = 0; i < n; i++) { const a = new Date(Date.UTC(y, m - 1 + i, 1)), sg = new Date(Date.UTC(y, m + i, 0)).getUTCDate(); a.setUTCDate(Math.min(g, sg)); o.odeme.push({ t: a.toISOString().slice(0, 10), ad: [c('Firma'), c('Kredi Kartı')].filter(Boolean).join(', ') + ' taksiti', v, oto: 1 }); } });
+  const sgk = {}; say('SGK FATURA', ['Tahsilat Tarihi', 'Tahsil Edilecek Tutar', 'Durum'], c => { const t = tar(c('Tahsilat Tarihi')), v = num(c('Tahsil Edilecek Tutar')); if (t && v && c('Durum') === 'Bekliyor') sgk[t] = (sgk[t] || 0) + v; });
+  for (const [t, v] of Object.entries(sgk)) o.odeme.push({ t, ad: 'SGK tahsilatı', v, gelir: 1 });
+  say('GÜNLÜK KASA', ['Tarih', 'Günlük Toplam Ciro'], c => { const t = tar(c('Tarih')); if (!t) return; const v = num(c('Günlük Toplam Ciro')); if (v) return o.kasa.push([t, v]); o.bos.push([t, String(c('Kontrol') || c('Gün Durumu') || '').trim()]); });
+  // Boş günler yalnızca ilk kasa kaydından sonra ve kapalı, tatil ya da birleşik kayıt değilse sayılır.
+  const ilk = o.kasa.length ? o.kasa.map(k => k[0]).sort()[0] : '9999'; o.bos = o.bos.filter(([t, s]) => t > ilk && (!s || /EKSİK|Nöbetçi/.test(s))).map(x => x[0]);
+  dene(() => { const a = get.book('AYARLAR'); if (a.get('F19') === 'Kullanılan Hedef') for (let r = 20; r < 80; r++) { const t = tar(a.get('B' + r)); if (t && num(a.get('F' + r))) o.hedef[t.slice(0, 7)] = num(a.get('F' + r)); } });
+  return o;
+}
+module.exports = { load, from, isler, report, text, attr, runs, col };
 
 return module.exports})();
 m['./sayfa']=(()=>{const module={};
@@ -185,45 +201,115 @@ m['./bulut']=(()=>{const module={};
 // Bilgisayardaki raporu telefona taşır. Veri gönderilmeden önce şifrelenir; anahtar yalnızca bağlantı kodundadır.
 const excel = require('./excel'), sayfa = require('./sayfa');
 const HOST = /^https:\/\/[a-z0-9-]+(\.firebaseio\.com|\.[a-z0-9-]+\.firebasedatabase\.app)$/;
-const KURAL = JSON.stringify({ rules: { rapor: { $id: { '.read': true, '.write': true, '.validate': "$id.length === 64 && newData.hasChildren(['v', 'd'])", v: { '.validate': 'newData.isNumber()' }, d: { '.validate': 'newData.isString() && newData.val().length < 8000000' }, $diger: { '.validate': false } } } } }, null, 2);
+const yerK = ek => ({ $id: { '.read': true, '.write': true, '.validate': "$id.length === 64 && newData.hasChildren(['v', 'd'])" + ek, v: { '.validate': 'newData.isNumber()' }, d: { '.validate': 'newData.isString() && newData.val().length < 8000000' }, $diger: { '.validate': false } } });
+// Defterde sürüm yalnızca birer artabilir; iki cihaz aynı anda yazarsa ikincisi reddedilir ve yeniden birleştirir.
+const KURAL = JSON.stringify({ rules: { rapor: yerK(''), defter: yerK(" && newData.child('v').val() === (data.exists() ? data.child('v').val() : 0) + 1") } }, null, 2);
 const C = () => globalThis.crypto, hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
 const b64 = u => { let s = ''; for (let i = 0; i < u.length; i += 32768) s += String.fromCharCode(...u.subarray(i, i + 32768)); return btoa(s); }, un64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
 const boru = async (u, t) => new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(t)).arrayBuffer());
 function adres(s) { const m = String(s || '').trim().match(/https:\/\/[^\s"'\/]+/i), u = m ? m[0].toLowerCase() : ''; if (!HOST.test(u)) throw new Error('Veritabanı adresi doğru görünmüyor. “https://” ile başlayıp “firebaseio.com” ya da “firebasedatabase.app” ile bitmeli.'); return u; }
 const kodYap = url => 'BEGONYA1|' + adres(url) + '|' + b64(C().getRandomValues(new Uint8Array(32)));
-function kodOku(s) { const p = String(s || '').trim().split('|'); if (p[0] !== 'BEGONYA1' || p.length !== 3 || !/^[A-Za-z0-9+/]{43}=$/.test(p[2])) throw new Error('Bağlantı kodu geçersiz.'); return { url: adres(p[1]), k: un64(p[2]) }; }
-async function turet(kod, is) { const { url, k } = kodOku(kod), h = await C().subtle.importKey('raw', k, 'HKDF', false, ['deriveBits']), al = i => C().subtle.deriveBits({ name: 'HKDF', hash: 'SHA-256', salt: new Uint8Array(32), info: new TextEncoder().encode('begonya-' + i) }, h, 256);
-  return { yol: url + '/rapor/' + hex(await al('yer')), key: await C().subtle.importKey('raw', await al('sifre'), 'AES-GCM', false, [is]) }; }
+function kodOku(s, tur) { const p = String(s || '').trim().split('|'); if (tur === 'BEGONYA1' && p[0] === 'BEGONYA2') throw new Error('Bu kod yalnızca defterler için. Rapor için Telefon bağlantısı ekranındaki kodu kullanın.'); if (!['BEGONYA1', 'BEGONYA2'].includes(p[0]) || tur && p[0] !== tur || p.length !== 3 || !/^[A-Za-z0-9+/]{43}=$/.test(p[2])) throw new Error('Bağlantı kodu geçersiz.'); return { url: adres(p[1]), k: un64(p[2]), yer: p[0] === 'BEGONYA2' ? '/defter/' : '/rapor/' }; }
+const cek = async k => { const h = await C().subtle.importKey('raw', k, 'HKDF', false, ['deriveBits']); return i => C().subtle.deriveBits({ name: 'HKDF', hash: 'SHA-256', salt: new Uint8Array(32), info: new TextEncoder().encode('begonya-' + i) }, h, 256); };
+// Defter kodu rapor kodundan tek yönlü türetilir: defteri açan cihaz raporu açamaz.
+async function defterKod(kod) { const { url, k } = kodOku(kod, 'BEGONYA1'); return 'BEGONYA2|' + url + '|' + b64(new Uint8Array(await (await cek(k))('defter'))); }
+async function turet(kod, is) { const { url, k, yer } = kodOku(kod), al = await cek(k);
+  return { yol: url + yer + hex(await al('yer')), key: await C().subtle.importKey('raw', await al('sifre'), 'AES-GCM', false, [is]) }; }
 async function iste(f, u, o) {
   let r; try { r = await f(u, { cache: 'no-store', ...o }); } catch { const e = new Error('İnternet bağlantısı yok.'); e.ag = true; throw e; }
-  if (r.status === 401 || r.status === 403) throw new Error('Firebase izin vermedi. Kurallar bölümünü kontrol edin.'); if (r.status === 404) throw new Error('Veritabanı bulunamadı. Adresi kontrol edin.'); if (!r.ok) throw new Error('Firebase yanıt vermedi (' + r.status + ').');
+  if (r.status === 401 || r.status === 403) throw Object.assign(new Error('Firebase izin vermedi. Kurallar bölümünü kontrol edin.'), { izin: true }); if (r.status === 404) throw new Error('Veritabanı bulunamadı. Adresi kontrol edin.'); if (!r.ok) throw new Error('Firebase yanıt vermedi (' + r.status + ').');
   return r.json();
 }
 const ad = v => new TextEncoder().encode('v' + v);
-async function gonder(f, kod, nesne) {
-  const { yol, key } = await turet(kod, 'encrypt'), v = Date.now(), iv = C().getRandomValues(new Uint8Array(12)), ham = await boru(new TextEncoder().encode(JSON.stringify(nesne)), new CompressionStream('gzip'));
+async function gonder(f, kod, nesne, v = Date.now()) {
+  const { yol, key } = await turet(kod, 'encrypt'), iv = C().getRandomValues(new Uint8Array(12)), ham = await boru(new TextEncoder().encode(JSON.stringify(nesne)), new CompressionStream('gzip'));
   const s = new Uint8Array(await C().subtle.encrypt({ name: 'AES-GCM', iv, additionalData: ad(v) }, key, ham)), t = new Uint8Array(12 + s.length); t.set(iv); t.set(s, 12);
   await iste(f, yol + '.json?print=silent', { method: 'PUT', body: JSON.stringify({ v, d: b64(t) }) }).catch(e => { if (e instanceof SyntaxError) return; throw e; }); return v;
 }
 const surum = async (f, kod) => iste(f, (await turet(kod, 'decrypt')).yol + '/v.json');
 const indir = async (f, kod) => iste(f, (await turet(kod, 'decrypt')).yol + '.json');
 async function coz(kod, p) {
-  const { key } = await turet(kod, 'decrypt'), t = un64(p.d); let a; try { a = await C().subtle.decrypt({ name: 'AES-GCM', iv: t.subarray(0, 12), additionalData: ad(p.v) }, key, t.subarray(12)); } catch { throw new Error('Rapor açılamadı. Telefonu yeniden bağlayın.'); }
+  const { key } = await turet(kod, 'decrypt'), t = un64(p.d); let a; try { a = await C().subtle.decrypt({ name: 'AES-GCM', iv: t.subarray(0, 12), additionalData: ad(p.v) }, key, t.subarray(12)); } catch { throw new Error('Veri açılamadı. Cihazı yeniden bağlayın.'); }
   return JSON.parse(new TextDecoder().decode(await boru(new Uint8Array(a), new DecompressionStream('gzip'))));
 }
 const sil = async (f, kod) => iste(f, (await turet(kod, 'decrypt')).yol + '.json', { method: 'DELETE' });
 // Yalnızca seçilen sayfaları içeren küçük bir paket. Diğer sayfaların yazıları pakete girmez.
-function paketle(get, adlar, rapor, at) {
+function paketle(get, adlar, rapor, at, isler) {
   const var_ = adlar.filter(a => get.book.names.includes(a)), dosya = {}, kac = s => s.replace(/[&<>"]/g, c => '&#' + c.charCodeAt(0) + ';'), kul = new Set(), sekil = sayfa.list(get).filter(s => s.sekil && var_.includes(s.ad)).map(s => s.ad);
   var_.forEach((a, i) => { const x = get(get.book.pathOf(a)); dosya['xl/worksheets/s' + i + '.xml'] = x.replace(/<f(?:\s[^>]*?)?(?:\/>|>[\s\S]*?<\/f>)/g, ''); for (const m of x.matchAll(/<c\s[^>]*t="s"[^>]*>[\s\S]*?<v>(\d+)<\/v>/g)) kul.add(+m[1]); });
   dosya['xl/workbook.xml'] = '<workbook><sheets>' + var_.map((a, i) => `<sheet name="${kac(a)}" r:id="r${i}"/>`).join('') + '</sheets></workbook>';
   dosya['xl/_rels/workbook.xml.rels'] = var_.map((a, i) => `<Relationship Id="r${i}" Target="worksheets/s${i}.xml"/>`).join('');
   dosya['xl/sharedStrings.xml'] = get.book.shared.map((s, i) => '<si><t>' + (kul.has(i) ? kac(s) : '') + '</t></si>').join('');
   if (var_.length) dosya['xl/styles.xml'] = get('xl/styles.xml');
-  return { at, rapor: adlar.includes('') ? rapor : null, sekil, dosya };
+  return { at, isler, rapor: adlar.includes('') ? rapor : null, sekil, dosya };
 }
-function ac(p) { const get = excel.from(p.dosya); get.rapor = p.rapor; get.sekil = p.sekil; return get; }
-module.exports = { KURAL, adres, kodYap, kodOku, gonder, surum, indir, coz, sil, paketle, ac };
+function ac(p) { const get = excel.from(p.dosya); get.rapor = p.rapor; get.isler = p.isler || null; get.sekil = p.sekil; return get; }
+module.exports = { KURAL, defterKod, adres, kodYap, kodOku, gonder, surum, indir, coz, sil, paketle, ac };
+
+return module.exports})();
+m['./defter']=(()=>{const module={};
+// Ortak defterler: kayıtlar cihazda durur; bağlantı kurulduysa şifreli olarak bütün cihazlarda eşitlenir.
+const bulut = require('./bulut');
+// Her defterin alanları: [ad, en çok uzunluk] ya da izin verilen değerler.
+const TUR = {
+  eksik: { ad: 100, barkod: 20, adet: 10, depo: ['', 'BEK', 'Selçuk'], durum: ['', 'verildi'], not: 200 },
+  miat: { ad: 100, barkod: 20, adet: 10, tarih: 'ay', not: 200 },
+  not: { ad: 1000 },
+  gorev: { ad: 200, kisi: 60, tarih: 'gun', durum: ['', 'tamam'] },
+  izin: { ad: 60, tur: ['İzin', 'Nöbet', 'Rapor'], tarih: 'gun', bitis: 'gun', not: 200 },
+  emanet: { ad: 100, adet: 10, tur: ['Verdik', 'Aldık', 'Depoya iade'], kisi: 100, tarih: 'gun', durum: ['', 'tamam'], not: 200 },
+  rehber: { ad: 100, tel: 30, not: 200 },
+  site: { ad: 100, adres: 1000 }
+};
+const SAKLA = 180 * 864e5, metin = (v, n) => typeof v === 'string' ? v.replace(/[\u0000-\u0009\u000b-\u001f]/g, ' ').trim().slice(0, n) : '';
+function temiz(r) {
+  if (!r || typeof r !== 'object' || !/^[\w-]{8,64}$/.test(r.id) || !Object.hasOwn(TUR, r.k) || !Number.isFinite(r.u)) return null;
+  const o = { id: r.id, k: r.k, u: r.u, kim: metin(r.kim, 80), ilk: Number.isFinite(r.ilk) ? r.ilk : r.u }; if (r.x) return { ...o, x: 1 };
+  for (const [a, t] of Object.entries(TUR[r.k])) { const v = r[a];
+    o[a] = Array.isArray(t) ? (t.includes(v) ? v : t[0]) : t === 'gun' ? (/^\d{4}-\d\d-\d\d$/.test(v) ? v : '') : t === 'ay' ? (/^\d{4}-\d\d$/.test(v) ? v : '') : metin(v, t); }
+  return o;
+}
+const imza = l => JSON.stringify([...l].sort((a, b) => a.id < b.id ? -1 : 1));
+// Aynı kaydın son değiştirileni kalır.
+function birlestir(a, b) {
+  const m = new Map(), eski = Date.now() - SAKLA;
+  for (const h of [...a, ...b]) { const r = temiz(h); if (!r || r.x && r.u < eski) continue; const v = m.get(r.id); if (!v || r.u > v.u || r.u === v.u && JSON.stringify(r) > JSON.stringify(v)) m.set(r.id, r); }
+  return [...m.values()].slice(0, 5000);
+}
+// disk: {read, write}  kod: {get, set}  f: ağ çağrısı
+function create({ disk, kod, f, user }) {
+  let d = { kayit: [], v: 0 }, kirli = true, n = 0, son = 0, hata = '', is = null;
+  try { const x = disk.read(); if (x && Array.isArray(x.kayit)) d = { kayit: birlestir(x.kayit, []), v: Number.isInteger(x.v) ? x.v : 0 }; } catch {}
+  const yazDisk = () => disk.write(d), degis = () => { n++; kirli = true; yazDisk(); esitle(); };
+  async function tur() {
+    for (let i = 0; i < 5; i++) {
+      const k = kod.get(); if (!k) return; const v = await bulut.surum(f, k); if (kod.get() !== k) return;
+      if (v === null && d.v) { kod.set(''); d.v = 0; kirli = true; yazDisk(); throw new Error('Ortak bağlantı kesilmiş. Kayıtlar bu cihazda duruyor.'); }
+      if (v !== null && v !== d.v) { const p = await bulut.indir(f, k); if (!p) continue; const uzak = birlestir((await bulut.coz(k, p)).kayit || [], []); if (kod.get() !== k) return; d = { kayit: birlestir(d.kayit, uzak), v: p.v }; kirli = imza(d.kayit) !== imza(uzak); yazDisk(); }
+      if (!kirli) { son = Date.now(); hata = ''; return; }
+      const s = n, y = d.v + 1;
+      // Başka bir cihaz araya girdiyse veritabanı kuralı yazmayı reddeder; yeniden okunup birleştirilir.
+      try { await bulut.gonder(f, k, { kayit: d.kayit }, y); } catch (e) { if (e.izin && i < 4 && await bulut.surum(f, k) !== (d.v || null)) continue; throw e; }
+      if (kod.get() !== k) return; d.v = y; kirli = n !== s; yazDisk(); if (!kirli) { son = Date.now(); hata = ''; return; }
+    }
+  }
+  function esitle() { return is ||= tur().catch(e => { hata = e.message; }).finally(() => { is = null; }); }
+  const giris = () => { const u = user(); if (!u) throw new Error('Önce giriş yapın.'); return u; }, yon = () => { if (!giris().admin) throw new Error('Bu işlem için yetkiniz yok.'); };
+  const durum = () => ({ kayit: d.kayit.filter(r => !r.x), bagli: !!kod.get(), son, hata });
+  async function bagla(k) {
+    await is; const eski = [kod.get(), d.v]; kod.set(k); d.v = 0; kirli = true; hata = ''; await esitle(); if (hata) { const h = hata; kod.set(eski[0]); d.v = eski[1]; hata = ''; throw new Error(h); } yazDisk();
+  }
+  return {
+    esitle, bagla, get: () => { giris(); return durum(); }, bul: id => d.kayit.find(r => r.id === id && !r.x),
+    yaz(r) { const u = giris(), e = d.kayit.find(x => x.id === r?.id), t = temiz({ ...r, k: e ? e.k : r?.k, u: Math.max(Date.now(), (e?.u || 0) + 1), ilk: e?.ilk || Date.now(), kim: e?.kim || u.full || (u.admin ? 'Yönetici' : u.name), x: 0 }); if (!t || !(t.ad || t.barkod)) throw new Error('Kayıt boş olamaz.');
+      if (!e && d.kayit.length >= 5000) throw new Error('Defter dolu. Eski kayıtları silin.'); d.kayit = [...d.kayit.filter(x => x.id !== t.id), t]; degis(); return durum(); },
+    sil(id) { giris(); const e = d.kayit.find(x => x.id === id); if (e) { d.kayit = [...d.kayit.filter(x => x !== e), { id: e.id, k: e.k, u: Math.max(Date.now(), e.u + 1), ilk: e.ilk, kim: e.kim, x: 1 }]; degis(); } return durum(); },
+    async katil(k) { yon(); k = String(k || '').trim(); bulut.kodOku(k, 'BEGONYA2'); if (await bulut.surum(f, k) === null) throw new Error('Bu kodla kurulmuş bir bağlantı bulunamadı.'); await bagla(k); return durum(); },
+    kodu() { yon(); return kod.get(); },
+    async birak(sil) { await is; const k = kod.get(); if (sil && k) await bulut.sil(f, k); kod.set(''); d.v = 0; kirli = true; hata = ''; yazDisk(); return durum(); }
+  };
+}
+module.exports = { create, birlestir, temiz, TUR };
 
 return module.exports})();
 m['./raporlar']=(()=>{const module={};
@@ -234,35 +320,37 @@ const excel = require('./excel'), sayfa = require('./sayfa'), bulut = require('.
 function create({ disk, user, source }) {
   const cfg = () => { let c = {}; try { c = disk.read() || {}; } catch {} const izin = {}, temiz = a => [...new Set(a.filter(x => typeof x === 'string'))].slice(0, 100);
     if (c.izin && typeof c.izin === 'object') { for (const [k, a] of Object.entries(c.izin)) if (Array.isArray(a)) izin[k] = temiz(a); } else if (c.all === true) izin['*'] = [''];
-    return { path: typeof c.path === 'string' ? c.path : '', izin, sahip: typeof c.sahip === 'string' ? c.sahip : '' }; };
+    return { path: typeof c.path === 'string' ? c.path : '', izin, duzenli: (Array.isArray(c.duzenli) ? c.duzenli : []).filter(x => x && typeof x.ad === 'string' && x.ad.trim() && x.gun >= 1 && x.gun <= 31).slice(0, 100).map(x => ({ ad: x.ad.trim().slice(0, 80), gun: Math.round(x.gun), v: Number.isFinite(x.v) && x.v > 0 ? x.v : 0 })), sahip: typeof c.sahip === 'string' ? c.sahip : '' }; };
   const admin = () => !!user()?.admin, need = ok => { if (!ok) throw new Error('Bu işlem için yetkiniz yok.'); };
   // Yöneticinin kendi listesi yoksa yalnızca grafikler açılır.
-  const seen = c => { const u = user(); return u ? c.izin[u.id] || (u.admin ? [''] : c.izin['*'] || []) : []; }, can = () => { const c = cfg(); return admin() || (!!c.path && seen(c).length > 0); };
+  const seen = c => { const u = user(); const l = u ? c.izin[u.id] || (u.admin ? [''] : c.izin['*'] || []) : []; return u?.admin && !l.includes('#is') ? ['#is', ...l] : l; }, can = () => { const c = cfg(); return admin() || (!!c.path && seen(c).length > 0); };
   let last = null;
   async function scan(path) {
     const s = await source(path); if (last?.key === s.key) return;
-    const get = await s.read(), n = { key: s.key, path, at: s.at, get, data: null, err: '' }; if (get.rapor !== undefined) n.data = get.rapor; else try { n.data = excel.report(get); } catch (e) { n.err = e.message; } last = n;
+    const get = await s.read(), n = { key: s.key, path, at: s.at, get, data: null, err: '' }; if (get.rapor !== undefined) n.data = get.rapor; else try { n.data = excel.report(get); } catch (e) { n.err = e.message; } n.is = get.isler !== undefined ? get.isler : { ...excel.isler(get) }; last = n;
   }
   async function fresh(c) {
     let e = null; try { await scan(c.path); } catch (x) { e = x; if (x.kesik) last = null; } const l = last?.path === c.path ? last : null; if (!e) return [l, ''];
     return [l, (e.code === 'ENOENT' ? 'Excel dosyası yerinde bulunamadı. Taşındıysa ya da adı değiştiyse yeniden seçilmesi gerekir.' : e.code ? 'Excel dosyasına şu an ulaşılamıyor, yeniden denenecek.' : e.message) + (l ? ' Gösterilen rakamlar son okunanlardır.' : '')];
   }
   async function get() {
-    need(can()); const c = cfg(), graf = seen(c).includes(''), out = { admin: admin(), graf, name: c.path ? c.path.split(/[\\/]/).pop() : '', at: 0, data: null, warn: '', sheets: seen(c).filter(Boolean) }; if (!c.path) return out;
+    need(can()); const c = cfg(), graf = seen(c).includes(''), out = { admin: admin(), graf, name: c.path ? c.path.split(/[\\/]/).pop() : '', at: 0, data: null, warn: '', sheets: seen(c).filter(x => x && x !== '#is'), is: null, isv: seen(c).includes('#is') }; if (!c.path) return out;
     // Excel o an kaydediyorsa ya da dosyaya ulaşılamıyorsa son okunan rakamlar ekranda kalır.
-    const [l, w] = await fresh(c); out.warn = w; if (l) { out.at = l.at; if (graf) { out.data = l.data; if (!w && !l.data) out.warn = l.err; } } return out;
+    const [l, w] = await fresh(c); out.warn = w; if (l) { out.at = l.at; if (out.isv && l.is) out.is = { duzenli: c.duzenli, ...l.is }; if (graf) { out.data = l.data; if (!w && !l.data) out.warn = l.err; } } return out;
   }
   return {
     can, get,
     async setFile(path) { need(admin()); await scan(path); disk.write({ ...cfg(), path, sahip: user().id }); return get(); },
     // Telefona gidecek içerik: yöneticinin kendisi için seçtiği sayfalar.
-    async paket() { const c = cfg(), [l, w] = await fresh(c); if (!l || w) return null; const adlar = c.izin[c.sahip] || ['']; return { key: l.key + JSON.stringify(adlar), yap: () => bulut.paketle(l.get, adlar, l.data, l.at) }; },
+    async paket() { const c = cfg(), [l, w] = await fresh(c); if (!l || w) return null; const adlar = c.izin[c.sahip] || ['']; return { key: l.key + JSON.stringify([adlar, c.duzenli]), yap: () => bulut.paketle(l.get, adlar, l.data, l.at, { ...l.is, duzenli: c.duzenli }) }; },
+    // Kira, vergi gibi her ay aynı gün yinelenen ödemeler.
+    async duzen(l) { need(admin()); disk.write({ ...cfg(), duzenli: l }); disk.write(cfg()); return get(); },
     birak() { need(admin()); last = null; disk.write({ ...cfg(), path: '' }); },
     async list() { need(admin()); const c = cfg(), [l, w] = await fresh(c); if (!l) throw new Error(w || 'Önce Raporlar sekmesinden Excel dosyasını seçin.'); return { izin: c.izin, ben: user().id, sheets: sayfa.list(l.get) }; },
-    async choose(izin) { need(admin()); disk.write({ path: cfg().path, sahip: user().id, izin: izin && typeof izin === 'object' ? izin : {} }); disk.write(cfg()); return get(); },
-    async page(ad, ay) { const c = cfg(); need(ad && can() && seen(c).includes(ad)); const [l, w] = await fresh(c); if (!l) throw new Error(w); return { ...sayfa.page(l.get, ad, ay), at: l.at }; }
+    async choose(izin) { need(admin()); disk.write({ ...cfg(), sahip: user().id, izin: izin && typeof izin === 'object' ? izin : {} }); disk.write(cfg()); return get(); },
+    async page(ad, ay) { const c = cfg(); need(ad && ad !== '#is' && can() && seen(c).includes(ad)); const [l, w] = await fresh(c); if (!l) throw new Error(w); return { ...sayfa.page(l.get, ad, ay), at: l.at }; }
   };
 }
 module.exports = { create };
 
-return module.exports})();window.BegonyaExcel=m['./excel'];window.BegonyaBulut=m['./bulut'];window.BegonyaRaporlar=m['./raporlar']})();
+return module.exports})();window.BegonyaExcel=m['./excel'];window.BegonyaBulut=m['./bulut'];window.BegonyaDefter=m['./defter'];window.BegonyaRaporlar=m['./raporlar']})();

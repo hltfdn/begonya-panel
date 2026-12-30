@@ -31,11 +31,19 @@
   }
   const yon = () => { if (!au.view()?.admin) throw new Error('Bu işlem için yetkiniz yok.'); };
   const rget = async p => ({ ...await p, bulut: !!get(BK) });
-  async function bagla(kod) { yon(); kod = String(kod).trim(); bulut.kodOku(kod); const eski = get(BK); localStorage.setItem(BK, kod); paket = null; bakis = 0; try { await idb(s => s.delete('bulut')); const r = await rep.setFile('Bilgisayar'); await idb(s => s.delete('dosya')); eldeki = null;
+  async function bagla(kod) { yon(); kod = String(kod).trim(); bulut.kodOku(kod, 'BEGONYA1'); const eski = get(BK); localStorage.setItem(BK, kod); paket = null; bakis = 0; try { await idb(s => s.delete('bulut')); const r = await rep.setFile('Bilgisayar'); await idb(s => s.delete('dosya')); eldeki = null; await df.bagla(await bulut.defterKod(kod)).catch(() => {});
       const l = await rep.list(); return await rget(rep.choose({ ...l.izin, [l.ben]: ['', ...l.sheets.map(s => s.ad)] })); } catch (e) { if (eski) localStorage.setItem(BK, eski); else localStorage.removeItem(BK); paket = null; throw e.kesik ? new Error('Bu kodla gönderilmiş rapor bulunamadı.') : e; } }
+  const dkod = { get: () => get('begonya-defter-kod') || '', set: k => k ? localStorage.setItem('begonya-defter-kod', k) : localStorage.removeItem('begonya-defter-kod') };
+  const df = window.BegonyaDefter.create({ disk: { read: () => JSON.parse(get('begonya-defter')), write: d => { try { localStorage.setItem('begonya-defter', JSON.stringify(d)); } catch { throw new Error('Telefonda yer yok.'); } } }, kod: dkod, f: bf, user: () => au.view() });
+  setInterval(() => { if (!document.hidden && au.active()) df.esitle(); }, 15000); document.addEventListener('visibilitychange', () => { if (!document.hidden && au.active()) df.esitle(); });
+  const paylas = async (f, m) => { if (navigator.canShare?.({ files: [f] })) { try { await navigator.share({ files: [f] }); return {}; } catch (e) { return e.name === 'AbortError' ? {} : { error: m }; } } const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); return {}; };
   const raw = {
+    defterGet: async () => df.get(), defterYaz: async r => df.yaz(r), defterSil: async id => df.sil(id), defterKatil: k => df.katil(k), defterKodu: async () => ({ kod: df.kodu() }), defterAyril: async () => { yon(); return df.birak(false); },
+    defterAc: async id => { const r = df.bul(id), u = r?.k === 'site' && store.safeUrl(r.adres); if (!u) throw new Error('Kayıt bulunamadı.'); go(u); return {}; }, reportDuzen: l => rget(rep.duzen(l)),
+    kopyala: async t => { try { await navigator.clipboard.writeText(String(t)); return {}; } catch { return { error: 'Kopyalanamadı.' }; } },
+    afis: async (c, ad) => paylas(new File([await new Promise(k => c.toBlob(k, 'image/png'))], ad + '.png', { type: 'image/png' }), 'Paylaşılamadı.'),
     reportGet: () => rget(rep.get()), reportList: () => rep.list(), reportChoose: v => rget(rep.choose(v)), reportPage: (a, b) => rep.page(a, b),
-    bulutBagla: bagla, bulutBirak: async () => { yon(); localStorage.removeItem(BK); paket = null; await idb(s => s.delete('bulut')); rep.birak(); return rget(rep.get()); },
+    bulutBagla: bagla, bulutBirak: async () => { yon(); localStorage.removeItem(BK); paket = null; await idb(s => s.delete('bulut')); rep.birak(); await df.birak(false); return rget(rep.get()); },
     bulutFoto: async () => {
       yon(); const f = await pick('image/*', true); if (!f) return { canceled: true }; const u = URL.createObjectURL(f), im = new Image(); im.src = u; try { await im.decode(); } catch { return { error: 'Fotoğraf açılamadı.' }; } finally { URL.revokeObjectURL(u); }
       if (!window.jsQR) await new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'jsqr.js'; s.onload = ok; s.onerror = () => no(new Error('İnternet bağlantısı yok.')); document.head.append(s); });
@@ -79,7 +87,7 @@
     }
   };
   // Giriş yapılmadan yalnızca bu çağrılar çalışır.
-  const open = ['status', 'login', 'logout', 'upCheck', 'pathOf', 'guest', 'open', 'duty', 'map']; window.api = {};
+  const open = ['status', 'login', 'logout', 'upCheck', 'pathOf', 'guest', 'open', 'duty', 'map', 'afis']; window.api = {};
   for (const [n, f] of Object.entries(raw)) window.api[n] = n === 'pathOf' ? f : async (...a) => { try { if (!open.includes(n) && !au.active()) throw new Error('Önce giriş yapın.'); return await f(...a); } catch (e) { return { error: e.message }; } };
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
   // Uygulamaya geri dönülünce yeni sürüm varsa (ve giriş yapılmamışsa) sayfa yenilenir.

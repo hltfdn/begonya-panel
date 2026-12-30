@@ -73,4 +73,20 @@ function report(get) {
     kart: t('N61'), sgk: t('N62')
   };
 }
-module.exports = { load, from, report, text, attr, runs, col };
+// Yapılacaklar ekranı: ödemeler, tahsilatlar, boş kasa günleri, hedefler. Bir sayfa yoksa o bölüm boş kalır.
+function isler(get) {
+  const o = { odeme: [], bos: [], kasa: [], hedef: {} }, tar = v => typeof v === 'number' && v > 36526 && v < 73050 ? day(v) : '', dene = f => { try { f(); } catch {} };
+  const bas = (s, r) => { const h = {}; for (let i = 0; i < 60; i++) { const x = s.get(col(i) + r); if (typeof x === 'string') { const k = x.replace(/^✎\s*/, '').trim(); h[k] ??= col(i); } } return h; };
+  const say = (ad, gerek, f) => dene(() => { const s = get.book(ad), h = bas(s, 4); if (gerek.some(g => !h[g])) return; for (let r = 5; r < 6000; r++) f(k => s.get(h[k] + r)); });
+  say('GİDER', ['Tutar', 'Ödeme Tarihi', 'Durum'], c => { const t = tar(c('Ödeme Tarihi')); if (t && num(c('Tutar')) && String(c('Durum') || '').trim() === 'Bekliyor') o.odeme.push({ t, ad: String(c('Kalem / Firma') || c('Kategori') || 'Ödeme').trim(), v: num(c('Tutar')) }); });
+  say('TAKSİT PLANI', ['Taksit Tutarı', 'İlk Taksit', 'Taksit Adedi'], c => { const t = tar(c('İlk Taksit')), n = Math.min(240, num(c('Taksit Adedi'))), v = num(c('Taksit Tutarı')); if (!t || !v) return; const [y, m, g] = t.split('-').map(Number);
+    for (let i = 0; i < n; i++) { const a = new Date(Date.UTC(y, m - 1 + i, 1)), sg = new Date(Date.UTC(y, m + i, 0)).getUTCDate(); a.setUTCDate(Math.min(g, sg)); o.odeme.push({ t: a.toISOString().slice(0, 10), ad: [c('Firma'), c('Kredi Kartı')].filter(Boolean).join(', ') + ' taksiti', v, oto: 1 }); } });
+  const sgk = {}; say('SGK FATURA', ['Tahsilat Tarihi', 'Tahsil Edilecek Tutar', 'Durum'], c => { const t = tar(c('Tahsilat Tarihi')), v = num(c('Tahsil Edilecek Tutar')); if (t && v && c('Durum') === 'Bekliyor') sgk[t] = (sgk[t] || 0) + v; });
+  for (const [t, v] of Object.entries(sgk)) o.odeme.push({ t, ad: 'SGK tahsilatı', v, gelir: 1 });
+  say('GÜNLÜK KASA', ['Tarih', 'Günlük Toplam Ciro'], c => { const t = tar(c('Tarih')); if (!t) return; const v = num(c('Günlük Toplam Ciro')); if (v) return o.kasa.push([t, v]); o.bos.push([t, String(c('Kontrol') || c('Gün Durumu') || '').trim()]); });
+  // Boş günler yalnızca ilk kasa kaydından sonra ve kapalı, tatil ya da birleşik kayıt değilse sayılır.
+  const ilk = o.kasa.length ? o.kasa.map(k => k[0]).sort()[0] : '9999'; o.bos = o.bos.filter(([t, s]) => t > ilk && (!s || /EKSİK|Nöbetçi/.test(s))).map(x => x[0]);
+  dene(() => { const a = get.book('AYARLAR'); if (a.get('F19') === 'Kullanılan Hedef') for (let r = 20; r < 80; r++) { const t = tar(a.get('B' + r)); if (t && num(a.get('F' + r))) o.hedef[t.slice(0, 7)] = num(a.get('F' + r)); } });
+  return o;
+}
+module.exports = { load, from, isler, report, text, attr, runs, col };

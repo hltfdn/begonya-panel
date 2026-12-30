@@ -2,7 +2,7 @@ const { app, BrowserWindow, ipcMain, dialog, shell, Menu, net, safeStorage, clip
 const fs = require('fs'), path = require('path'), os = require('os');
 const store = require('./store'), { pathToFileURL } = require('url');
 const up = require('./updater');
-const auth = require('./auth'), nobet = require('./nobet'), chrome = require('./chrome'), excel = require('./excel'), raporlar = require('./raporlar'), bulut = require('./bulut'), qrcode = require('./qrcode'), zlib = require('zlib');
+const auth = require('./auth'), nobet = require('./nobet'), chrome = require('./chrome'), excel = require('./excel'), raporlar = require('./raporlar'), bulut = require('./bulut'), defter = require('./defter'), qrcode = require('./qrcode'), zlib = require('zlib');
 let win, state, au, duty;
 const file = () => path.join(app.getPath('userData'), 'ayarlar.json');
 const pc = os.hostname();
@@ -75,16 +75,31 @@ async function bGonder() {
   try { const p = await rep.paket(); if (p && p.key !== bk) { await bulut.gonder(bfetch, kod, p.yap()); if (bKod() === kod) { bk = p.key; bs = { son: Date.now(), hata: '' }; } else await bulut.sil(bfetch, kod); } else if (p) bs.hata = ''; } catch (e) { bs.hata = e.message; } finally { bg = false; }
 }
 setInterval(bGonder, 15000);
+// Ortak defterler: kodu ayrıdır, raporu açmaz.
+const gizli = ad => { const p = () => path.join(app.getPath('userData'), ad); let v = null; return { get() { if (v === null) { v = ''; try { const j = JSON.parse(fs.readFileSync(p(), 'utf8')); v = j.g ? safeStorage.decryptString(Buffer.from(j.g, 'base64')) : j.a || ''; } catch {} } return v; }, set(k) { v = k; if (!k) return fs.rmSync(p(), { force: true }); fs.writeFileSync(p(), JSON.stringify(safeStorage.isEncryptionAvailable() ? { g: safeStorage.encryptString(k).toString('base64') } : { a: k })); } }; };
+let df = null; const dff = () => path.join(app.getPath('userData'), 'defter.json');
+const dfr = () => df ||= defter.create({ disk: { read: () => { for (const f of [dff(), dff() + '.yedek']) try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch {} return null; }, write: d => { fs.writeFileSync(dff() + '.tmp', JSON.stringify(d)); try { fs.copyFileSync(dff(), dff() + '.yedek'); } catch {} fs.renameSync(dff() + '.tmp', dff()); } }, kod: gizli('defter-kod.json'), f: bfetch, user: () => au.view() });
+app.whenReady().then(() => { dfr().esitle(); setInterval(() => dfr().esitle(), 15000); });
+handle('defterGet', () => dfr().get());
+handle('defterYaz', r => dfr().yaz(r));
+handle('defterSil', id => dfr().sil(id));
+handle('defterAc', id => { const r = dfr().bul(id), u = r?.k === 'site' && store.safeUrl(r.adres); if (!u) throw new Error('Kayıt bulunamadı.'); return chrome.open(u); });
+handle('defterKatil', k => dfr().katil(k));
+handle('defterKodu', () => ({ kod: dfr().kodu() }));
+handle('defterAyril', () => { yon(); return dfr().birak(false); });
+handle('reportDuzen', l => rep.duzen(l));
 const yon = () => { if (!au.view()?.admin) throw new Error('Bu işlem için yetkiniz yok.'); };
 const bDurum = () => { const kod = bKod(); if (!kod) return { bagli: false, kural: bulut.KURAL }; const q = qrcode(0, 'M'); q.addData(kod); q.make(); const n = q.getModuleCount(); return { bagli: true, kod, qr: Array.from({ length: n }, (_, y) => Array.from({ length: n }, (_, x) => q.isDark(y, x) ? 1 : 0).join('')), ...bs }; };
 handle('bulut', () => { yon(); return bDurum(); });
 handle('bulutKur', async url => {
   yon(); if (bKod()) throw new Error('Telefon bağlantısı zaten kurulu.'); const kod = bulut.kodYap(url), p = await rep.paket(); if (!p) throw new Error('Önce Excel dosyasını seçin.');
-  await bulut.gonder(bfetch, kod, p.yap()); await bulut.coz(kod, await bulut.indir(bfetch, kod)); bYaz(kod); bk = p.key; bs = { son: Date.now(), hata: '' }; return bDurum();
+  await bulut.gonder(bfetch, kod, p.yap()); await bulut.coz(kod, await bulut.indir(bfetch, kod));
+  try { await dfr().bagla(await bulut.defterKod(kod)); } catch (e) { await bulut.sil(bfetch, kod).catch(() => {}); throw e; } bYaz(kod); bk = p.key; bs = { son: Date.now(), hata: '' }; return bDurum();
 });
-handle('bulutKes', async () => { yon(); const kod = bKod(); if (kod) await bulut.sil(bfetch, kod); bYaz(''); bk = ''; bs = { son: 0, hata: '' }; return bDurum(); });
+handle('bulutKes', async () => { yon(); const kod = bKod(); if (kod) { await bulut.sil(bfetch, kod); if (dfr().kodu() === await bulut.defterKod(kod)) await dfr().birak(true); } bYaz(''); bk = ''; bs = { son: 0, hata: '' }; return bDurum(); });
 handle('firebase', () => { yon(); return chrome.open('https://console.firebase.google.com/'); });
-handle('kopyala', t => { clipboard.writeText(String(t).slice(0, 5000)); return {}; });
+handle('kopyala', t => { clipboard.writeText(String(t).slice(0, 50000)); return {}; });
+handle('yazdir', yatay => new Promise(ok => win.webContents.print({ printBackground: true, landscape: !!yatay, pageSize: 'A4', margins: { marginType: 'none' } }, (t, n) => ok(t || /cancel/i.test(n || '') ? {} : { error: 'Yazdırılamadı. Yazıcının açık ve bağlı olduğunu kontrol edin.' }))), true);
 handle('reportGet', () => rep.get());
 handle('reportList', () => rep.list());
 handle('reportChoose', v => rep.choose(v));
