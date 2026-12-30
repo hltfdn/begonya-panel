@@ -14,7 +14,7 @@ async function yazdir(c) {
   document.getElementById('baski')?.remove(); const yan = c.width > c.height, k = document.createElement('canvas'), g = k.getContext('2d'); k.width = yan ? c.height : c.width; k.height = yan ? c.width : c.height; if (yan) { g.translate(k.width, 0); g.rotate(Math.PI / 2); } g.drawImage(c, 0, 0);
   const b = el('div', { id: 'baski' }, k); document.body.append(b); const q = await api.yazdir(); b.remove(); if (q.error) toast(q.error);
 }
-const pdfDugme = (al, ad, c) => el('button', { type: 'button', className: c, onclick: () => pdfAl(al(), ad) }, D.mobile ? 'Kaydet, paylaş, yazdır' : 'PDF indir');
+const pdfDugme = (al, ad, c) => el('button', { type: 'button', className: c, onclick: () => pdfAl(al(), ad) }, 'PDF kaydet');
 const baskiDugme = (al, ad) => [el('button', { type: 'button', className: 'btn pri', onclick: () => onizle(al(), ad) }, D.mobile ? 'Önizle' : 'Önizle ve yazdır'), pdfDugme(al, ad, 'btn')];
 // Basılacak sayfanın önizlemesi. Resme basınca büyür.
 function onizle(c, ad) {
@@ -23,12 +23,17 @@ function onizle(c, ad) {
     el('div', { className: 'row end' }, el('button', { type: 'button', className: 'btn', onclick: () => d.close() }, 'Kapat'), pdfDugme(() => k, ad, D.mobile ? 'btn pri' : 'btn'), D.mobile ? null : el('button', { type: 'button', className: 'btn pri', onclick: () => yazdir(k) }, 'Yazdır')));
   d.onclose = () => d.remove(); document.body.append(d); d.showModal();
 }
-// Vitrin görünümünde yatay A4 sayfa: bordo zemin, logo, başlık ve eczane rafı. İçerik çağıran tarafından çizilir.
-function vitrinSayfa(baslik, alt) {
-  const c = el('canvas', { className: 'czg', role: 'img' }), W = c.width = 2480, H = c.height = 1754, x = c.getContext('2d'), SANS = '"Segoe UI",system-ui,sans-serif', SERIF = '"Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif', B = '#82252e', YE = '#3d5a4d', AL = '#d9a35b', KR = '#fffaf2';
-  c.setAttribute('aria-label', baslik + ', ' + alt); const oval = (r, a, b, w, h, k) => { x.fillStyle = r; x.beginPath(); x.roundRect(a, b, w, h, k); x.fill(); };
+// Boş tuval ve ortak yazı yardımcıları.
+function tuval(en, boyu) {
+  const c = el('canvas', { className: 'czg', role: 'img' }), W = c.width = en, H = c.height = boyu, x = c.getContext('2d'), SANS = '"Segoe UI",system-ui,sans-serif', SERIF = '"Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif';
+  const oval = (r, a, b, w, h, k) => { x.fillStyle = r; x.beginPath(); x.roundRect(a, b, w, h, k); x.fill(); };
   // Metni alana sığana kadar küçültür. hiza: left, center, right.
   const yaz = (s, a, b, w, h, boy, renk, o = {}) => { s = String(s); x.textAlign = o.hiza || 'center'; x.textBaseline = 'middle'; for (let q = boy; q >= 14; q -= 2) { x.font = (o.kalin || 700) + ' ' + q + 'px ' + (o.serif ? SERIF : SANS); const l = []; let z = ''; for (const k of s.split(/\s+/)) { const t = z ? z + ' ' + k : k; if (z && x.measureText(t).width > w) { l.push(z); z = k; } else z = t; } l.push(z); if (q > 14 && (l.length * q * 1.2 > h || l.some(t => x.measureText(t).width > w))) continue; x.fillStyle = renk; l.forEach((t, i) => x.fillText(t, a, b + (i - (l.length - 1) / 2) * q * 1.2)); return; } };
+  return { c, x, W, H, yaz, oval };
+}
+// Vitrin görünümünde yatay A4 sayfa: bordo zemin, logo, başlık ve eczane rafı. İçerik çağıran tarafından çizilir.
+function vitrinSayfa(baslik, alt) {
+  const { c, x, W, H, yaz, oval } = tuval(2480, 1754), B = '#82252e', YE = '#3d5a4d', AL = '#d9a35b', KR = '#fffaf2'; c.setAttribute('aria-label', baslik + ', ' + alt);
   const z = x.createLinearGradient(0, 0, W, H); z.addColorStop(0, '#5c1420'); z.addColorStop(.55, '#8a2331'); z.addColorStop(1, '#6a1825'); x.fillStyle = z; x.fillRect(0, 0, W, H);
   [['kavanoz', 1846, 1.42], ['damla', 1990, 1.3], ['havan', 2164, 1.35], ['sise', 2340, 1.4]].forEach(([n, a, k]) => { const [g, i] = RAF[n]; x.save(); x.translate(a, 336); x.scale(k, k); x.lineCap = x.lineJoin = 'round'; x.fillStyle = 'rgba(255,243,226,.1)'; x.strokeStyle = '#f3cf9d'; x.lineWidth = 4 / k; const p = new Path2D(g); x.fill(p); x.stroke(p); x.lineWidth = 2.8 / k; x.stroke(new Path2D(i)); x.restore(); }); x.fillStyle = AL; x.fillRect(1740, 337, W - 1800, 5);
   oval(KR, 60, 44, 390, 296, 48); x.strokeStyle = AL; x.lineWidth = 4; x.beginPath(); x.roundRect(73, 57, 364, 270, 37); x.stroke(); if (logoR.complete && logoR.naturalWidth) { const w = 216 * logoR.naturalWidth / logoR.naturalHeight; x.drawImage(logoR, 255 - w / 2, 84, w, 216); }
@@ -93,7 +98,7 @@ const Arac = (() => {
   }
   function ciz() {
     const box = $('#arac'); if (!box) return; const s = (k, t) => el('button', { role: 'tab', 'aria-selected': String(k === sec), className: k === sec ? 'on' : '', onclick: () => { sec = k; ciz(); } }, t);
-    box.replaceChildren(el('div', { className: 'stb', role: 'tablist' }, s('hesap', 'Hesaplayıcı'), s('mesaj', 'Mesajlar'), s('afis', 'Afiş')), sec === 'mesaj' ? mesaj() : sec === 'afis' ? afis() : el('div', { className: 'rg hg' },
+    box.replaceChildren(el('div', { className: 'stb', role: 'tablist' }, s('hesap', 'Hesaplayıcı'), s('mesaj', 'Mesajlar'), s('ims', 'İmsakiye'), s('afis', 'Afiş')), sec === 'ims' ? Imsakiye.ekran(() => { if (sec === 'ims') ciz(); }) : sec === 'mesaj' ? mesaj() : sec === 'afis' ? afis() : el('div', { className: 'rg hg' },
       kart('mf', 'Mal fazlası', 'Örnek: 10 alana 1 bedava', [['Depo fiyatı (bir kutu)'], ['Alınan adet'], ['Bedava adet']]), kart('kar', 'Kâr', 'Satış fiyatını ya da istediğiniz kâr oranını yazın.', [['Alış fiyatı'], ['Satış fiyatı'], ['ya da kâr oranı (%)']]), kart('kdv', 'KDV', 'Tutarın KDV’li ve KDV’siz hâli', [['Tutar'], ['KDV oranı', [['1', '%1'], ['10', '%10'], ['20', '%20']]], ['Yazdığınız tutar', [['dahil', 'KDV dahil'], ['haric', 'KDV hariç']]]])));
     if (sec === 'afis') boya();
   }

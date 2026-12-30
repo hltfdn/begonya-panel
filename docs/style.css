@@ -100,3 +100,4 @@ a.btn.pri{color:#fff}
 .nk{display:flex;align-items:center;gap:14px;background:var(--panel);border-radius:14px;box-shadow:var(--shadow);padding:13px 17px;margin-top:16px}.nk>div{flex:1;min-width:0}.nk b,.nk span{display:block}.nk span{color:var(--mut)}.nk svg{color:#236b4e;flex:none}.nk.yk{background:#f8d692;color:#4a2f06}.nk.yk :is(span,svg){color:#4a2f06}
 .mes{max-width:640px}
 #nobu .nk{margin:0 0 14px;border-left:6px solid var(--red)}
+.ims .rk{margin-bottom:14px}.ims select{max-width:420px}

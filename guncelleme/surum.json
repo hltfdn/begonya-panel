@@ -1,13 +1,9 @@
 {
-  "version": "1.10.0",
-  "sha256": "cd3a68ce9b533de031e64fee6ad872b25c1f5bc9e1a16d0ea9a854859ad9dc9c",
+  "version": "1.10.1",
+  "sha256": "096d4082103694f1a4f8cbac1a42aad543cb3dd8a18fcbbd33dc220ddeb5cac8",
   "motor": 45,
   "notlar": [
-    "Nöbetinize 1 hafta kala ana ekranda uyarı ve hazırlık listesi",
-    "Yeni defterler: kasa kapanışı, buzdolabı sıcaklığı, çalışma saatleri, işlem geçmişi",
-    "Siparişlerde aşama: alınacak, sipariş verildi, yolda, geldi",
-    "Bütün ayın nöbet çizelgesi ve aylık özet sayfası",
-    "WhatsApp için hazır mesajlar",
-    "Geniş satırlar şablonu kaldırıldı"
+    "2027 Ramazan imsakiyesi: 4 şablon, önizleme, yazdırma ve PDF",
+    "PDF düğmesinin adı artık PDF kaydet"
   ]
 }
