@@ -13,6 +13,8 @@ function kodOku(s, tur) { const p = String(s || '').trim().split('|'); if (tur =
 const cek = async k => { const h = await C().subtle.importKey('raw', k, 'HKDF', false, ['deriveBits']); return i => C().subtle.deriveBits({ name: 'HKDF', hash: 'SHA-256', salt: new Uint8Array(32), info: new TextEncoder().encode('begonya-' + i) }, h, 256); };
 // Defter kodu rapor kodundan tek yönlü türetilir: defteri açan cihaz raporu açamaz.
 async function defterKod(kod) { const { url, k } = kodOku(kod, 'BEGONYA1'); return 'BEGONYA2|' + url + '|' + b64(new Uint8Array(await (await cek(k))('defter'))); }
+// Her ortak sayımın yeri ve anahtarı defter kodundan ayrı ayrı türetilir.
+async function sayimKod(kod, id) { const { url, k } = kodOku(kod, 'BEGONYA2'); return 'BEGONYA2|' + url + '|' + b64(new Uint8Array(await (await cek(k))('sayim-' + id))); }
 async function turet(kod, is) { const { url, k, yer } = kodOku(kod), al = await cek(k);
   return { yol: url + yer + hex(await al('yer')), key: await C().subtle.importKey('raw', await al('sifre'), 'AES-GCM', false, [is]) }; }
 async function iste(f, u, o) {
@@ -44,4 +46,4 @@ function paketle(get, adlar, rapor, at, isler) {
   return { at, isler, rapor: adlar.includes('') ? rapor : null, sekil, dosya };
 }
 function ac(p) { const get = excel.from(p.dosya); get.rapor = p.rapor; get.isler = p.isler || null; get.sekil = p.sekil; return get; }
-module.exports = { KURAL, defterKod, adres, kodYap, kodOku, gonder, surum, indir, coz, sil, paketle, ac };
+module.exports = { KURAL, defterKod, sayimKod, adres, kodYap, kodOku, gonder, surum, indir, coz, sil, paketle, ac };

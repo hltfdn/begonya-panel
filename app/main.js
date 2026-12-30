@@ -92,6 +92,9 @@ app.whenReady().then(() => { dfr().esitle(); setInterval(() => dfr().esitle(), 1
 handle('defterGet', () => dfr().get());
 handle('defterYaz', r => dfr().yaz(r));
 handle('defterSil', id => dfr().sil(id));
+handle('sayimAl', (id, v) => dfr().sayimAl(id, v));
+handle('sayimVer', (id, d, v) => dfr().sayimVer(id, d, v));
+handle('sayimSil', id => dfr().sayimSil(id));
 handle('defterAc', id => { const r = dfr().bul(id), u = r?.k === 'site' && store.safeUrl(r.adres); if (!u) throw new Error('Kayıt bulunamadı.'); return chrome.open(u); });
 handle('defterKatil', k => dfr().katil(k));
 handle('defterKodu', () => ({ kod: dfr().kodu() }));

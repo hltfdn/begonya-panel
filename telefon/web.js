@@ -38,6 +38,7 @@
   setInterval(() => { if (!document.hidden && au.active()) df.esitle(); }, 15000); document.addEventListener('visibilitychange', () => { if (!document.hidden) df.esitle(); });
   const paylas = async (f, m) => { if (navigator.canShare?.({ files: [f] })) { try { await navigator.share({ files: [f] }); return {}; } catch (e) { return e.name === 'AbortError' ? {} : { error: m }; } } const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); return {}; };
   const raw = {
+    sayimAl: (id, v) => df.sayimAl(id, v), sayimVer: (id, d, v) => df.sayimVer(id, d, v), sayimSil: id => df.sayimSil(id),
     defterGet: async () => df.get(), defterYaz: async r => df.yaz(r), defterSil: async id => df.sil(id), defterKatil: k => df.katil(k), defterKodu: async () => ({ kod: df.kodu() }), defterAyril: async () => { yon(); return df.birak(false); },
     defterAc: async id => { const r = df.bul(id), u = r?.k === 'site' && store.safeUrl(r.adres); if (!u) throw new Error('Kayıt bulunamadı.'); go(u); return {}; }, reportDuzen: l => rget(rep.duzen(l)),
     wa: async (t, m) => { window.open(store.waAdres(t, m), '_blank', 'noopener'); return {}; },

@@ -218,6 +218,8 @@ function kodOku(s, tur) { const p = String(s || '').trim().split('|'); if (tur =
 const cek = async k => { const h = await C().subtle.importKey('raw', k, 'HKDF', false, ['deriveBits']); return i => C().subtle.deriveBits({ name: 'HKDF', hash: 'SHA-256', salt: new Uint8Array(32), info: new TextEncoder().encode('begonya-' + i) }, h, 256); };
 // Defter kodu rapor kodundan tek yönlü türetilir: defteri açan cihaz raporu açamaz.
 async function defterKod(kod) { const { url, k } = kodOku(kod, 'BEGONYA1'); return 'BEGONYA2|' + url + '|' + b64(new Uint8Array(await (await cek(k))('defter'))); }
+// Her ortak sayımın yeri ve anahtarı defter kodundan ayrı ayrı türetilir.
+async function sayimKod(kod, id) { const { url, k } = kodOku(kod, 'BEGONYA2'); return 'BEGONYA2|' + url + '|' + b64(new Uint8Array(await (await cek(k))('sayim-' + id))); }
 async function turet(kod, is) { const { url, k, yer } = kodOku(kod), al = await cek(k);
   return { yol: url + yer + hex(await al('yer')), key: await C().subtle.importKey('raw', await al('sifre'), 'AES-GCM', false, [is]) }; }
 async function iste(f, u, o) {
@@ -249,7 +251,7 @@ function paketle(get, adlar, rapor, at, isler) {
   return { at, isler, rapor: adlar.includes('') ? rapor : null, sekil, dosya };
 }
 function ac(p) { const get = excel.from(p.dosya); get.rapor = p.rapor; get.isler = p.isler || null; get.sekil = p.sekil; return get; }
-module.exports = { KURAL, defterKod, adres, kodYap, kodOku, gonder, surum, indir, coz, sil, paketle, ac };
+module.exports = { KURAL, defterKod, sayimKod, adres, kodYap, kodOku, gonder, surum, indir, coz, sil, paketle, ac };
 
 return module.exports})();
 m['./defter']=(()=>{const module={};
@@ -274,6 +276,8 @@ const TUR = {
   iade: { ad: 100, barkod: 20, adet: 10, depo: ['', 'BEK', 'Selçuk'], neden: ['Miat', 'Hasarlı', 'Fazla ürün', 'Geri çekme', 'Yanlış ürün'], tarih: 'ay', gon: 'gun', durum: ['', 'gonderildi', 'kabul', 'red'], not: 200 },
   belge: { ad: 100, kurum: 100, tarih: 'gun', not: 200 },
   cihaz: { ad: 100, son: 'gun', ay: 4, firma: 100, not: 200 },
+  kilavuz: { ad: 100, konu: ['Diğer', 'Depo ve ürün', 'Reçete', 'Kasa', 'Nöbet', 'Programlar'], adim: 4000, gizli: ['', '1'] },
+  osayim: { ad: 60, tarih: 'gun' },
   duzen: { ad: 40, metin: 400 },
   iz: { ad: 160, defter: 12, tur: ['Ekledi', 'Değiştirdi', 'Sildi'] }
 };
@@ -314,6 +318,7 @@ function create({ disk, kod, f, user, hesap }) {
     }
   }
   function esitle() { return is ||= tur().catch(e => { hata = e.message; }).finally(() => { is = null; }); }
+  const sk = id => { giris(); const k = kod.get(); if (!k) throw new Error('Cihazlar henüz bağlanmamış.'); if (!/^[\w-]{8,60}$/.test(id)) throw new Error('Sayım bulunamadı.'); return bulut.sayimKod(k, id); };
   const giris = () => { const u = user(); if (!u) throw new Error('Önce giriş yapın.'); return u; }, yon = () => { if (!giris().admin) throw new Error('Bu işlem için yetkiniz yok.'); };
   // İşlem geçmişini ve geçmiş kasa kayıtlarını yalnızca yetkili kişi görür.
   const gizle = r => r.k === 'iz' || r.k === 'kasa' && r.tarih < bugun(-1), gor = () => { const l = d.kayit.filter(r => !r.x), u = user(); return u?.admin ? l : l.filter(r => !gizle(r)).map(r => r.kim === 'Yönetici' ? { ...r, kim: 'Eczane' } : r); };
@@ -327,6 +332,10 @@ function create({ disk, kod, f, user, hesap }) {
   // Girişten önce kısa süre beklenir; başka cihazda değişen şifre burada da geçerli olsun.
   const tazele = () => kod.get() ? Promise.race([(async () => { await is; await esitle(); })(), new Promise(r => setTimeout(r, 6000))]) : null;
   return {
+    // Ortak sayımlar: v, cihazın bildiği son sürümdür. Araya başka cihaz girdiyse yazma reddedilir.
+    async sayimAl(id, v) { const k = await sk(id), s = await bulut.surum(f, k); if (s === null) return { v: 0 }; if (s === v) return { v, ayni: true }; const p = await bulut.indir(f, k); return p ? { v: p.v, d: await bulut.coz(k, p) } : { v: 0 }; },
+    async sayimVer(id, nesne, v) { const k = await sk(id); try { await bulut.gonder(f, k, nesne, v + 1); return { v: v + 1 }; } catch (e) { if (e.izin && await bulut.surum(f, k) !== (v || null)) return { cakisma: true }; throw e; } },
+    async sayimSil(id) { await bulut.sil(f, await sk(id)); return {}; },
     esitle, hesapGonder, tazele, bagla, get: () => { giris(); return durum(); }, bul: id => d.kayit.find(r => r.id === id && !r.x),
     yaz(r) { const u = giris(), e = d.kayit.find(x => x.id === r?.id), t = temiz({ ...r, k: e ? e.k : r?.k, u: Math.max(Date.now(), (e?.u || 0) + 1), ilk: e?.ilk || Date.now(), kim: e && !e.x && e.kim || adi(u), x: 0 }); if (t?.k === 'iz') throw new Error('Geçmiş değiştirilemez.'); if (t?.k === 'duzen' && !u.admin) throw new Error('Bu işlem için yetkiniz yok.'); if (!t || !(t.ad || t.barkod)) throw new Error('Kayıt boş olamaz.');
       if (!u.admin && (gizle(t) || e && !e.x && gizle(e))) throw new Error('Yalnızca bugünün ve dünün kasası yazılabilir.');

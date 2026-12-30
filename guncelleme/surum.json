@@ -1,10 +1,9 @@
 {
-  "version": "1.14.0",
-  "sha256": "23ca78dbacc31b3a5caae233cad3f7fa1e8332039927c360f9833a8868d42fd9",
+  "version": "1.15.0",
+  "sha256": "9f0ea88f65080784e45d62097f0b15b39b0a186f3ab6f14d983144dab8c6f04b",
   "motor": 45,
   "notlar": [
-    "Mesajlar yenilendi: logolu dört resim şablonu, önizleme ve Resim / Yazı seçimi",
-    "Son seçtiğiniz şablon hatırlanır ve en başta durur",
-    "Hazır yazılar WhatsApp’ta kalın başlıklı, daha düzenli görünür"
+    "Nasıl yapılır: sık yapılan 12 işin adımları, işaretlenebilir ve yazdırılabilir",
+    "Birlikte sayım: cihazlar bağlanınca birkaç telefon aynı anda sayar, aynı karekod bir kez sayılır"
   ]
 }

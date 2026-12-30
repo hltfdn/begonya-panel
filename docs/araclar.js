@@ -93,5 +93,5 @@ const Arac = (() => {
       kart('mf', 'Mal fazlası', 'Örnek: 10 alana 1 bedava', [['Depo fiyatı (bir kutu)'], ['Alınan adet'], ['Bedava adet']]), kart('kar', 'Kâr', 'Satış fiyatını ya da istediğiniz kâr oranını yazın.', [['Alış fiyatı'], ['Satış fiyatı'], ['ya da kâr oranı (%)']]), kart('kdv', 'KDV', 'Tutarın KDV’li ve KDV’siz hâli', [['Tutar'], ['KDV oranı', [['1', '%1'], ['10', '%10'], ['20', '%20']]], ['Yazdığınız tutar', [['dahil', 'KDV dahil'], ['haric', 'KDV hariç']]]])));
     if (sec === 'afis') boya();
   }
-  return { ciz, oku, HES, temizle() { sec = 'hesap'; Mesaj.temizle(); baslik = null; tur = 'nobet'; for (const [k, v] of Object.entries({ kdv: ['', '10', 'dahil'], kar: ['', '', ''], mf: ['', '', ''] })) h[k] = v; } };
+  return { ciz, oku, HES, ac(k) { sec = k; }, temizle() { sec = 'hesap'; Mesaj.temizle(); baslik = null; tur = 'nobet'; for (const [k, v] of Object.entries({ kdv: ['', '10', 'dahil'], kar: ['', '', ''], mf: ['', '', ''] })) h[k] = v; } };
 })();
