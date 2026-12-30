@@ -2,7 +2,7 @@ const { ClipboardItem, app, BrowserWindow, ipcMain, dialog, shell, Menu, net, sa
 const fs = require('fs'), path = require('path'), os = require('os');
 const store = require('./store'), { pathToFileURL } = require('url');
 const up = require('./updater');
-const auth = require('./auth'), nobet = require('./nobet'), chrome = require('./chrome'), excel = require('./excel'), raporlar = require('./raporlar'), bulut = require('./bulut'), defter = require('./defter'), qrcode = require('./qrcode'), zlib = require('zlib');
+const auth = require('./auth'), nobet = require('./nobet'), kurlar = require('./kur'), chrome = require('./chrome'), excel = require('./excel'), raporlar = require('./raporlar'), bulut = require('./bulut'), defter = require('./defter'), qrcode = require('./qrcode'), zlib = require('zlib');
 let win, state, au, duty;
 const file = () => path.join(app.getPath('userData'), 'ayarlar.json');
 const pc = os.hostname();
@@ -20,6 +20,8 @@ const pc = os.hostname();
     au = auth.create({ read: () => JSON.parse(fs.readFileSync(hf, 'utf8')), write: d => { fs.writeFileSync(hf + '.tmp', JSON.stringify(d)); fs.renameSync(hf + '.tmp', hf); } });
     const nf = path.join(app.getPath('userData'), 'nobet.json');
     duty = nobet.create({ read: () => JSON.parse(fs.readFileSync(nf, 'utf8')), write: d => fs.writeFileSync(nf, JSON.stringify(d)), fetcher: (u, o) => net.fetch(u, o), direct: true });
+    const kf = path.join(app.getPath('userData'), 'kur.json');
+    kur = kurlar.create({ read: () => JSON.parse(fs.readFileSync(kf, 'utf8')), write: d => fs.writeFileSync(kf, JSON.stringify(d)), fetcher: (u, o) => net.fetch(u, o), direct: true });
     win = new BrowserWindow({ width: 1280, height: 820, minWidth: 820, minHeight: 560, title: 'Begonya Eczanesi', icon: path.join(__dirname, 'icon.png'),
       backgroundColor: state.settings.theme === 'dark' ? '#1b1918' : '#f6f6f5', titleBarStyle: 'hidden', titleBarOverlay: overlay(), webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, sandbox: true, nodeIntegration: false } });
     win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
@@ -59,7 +61,8 @@ handle('upCheck', async () => ({ update: await up.check() }), true);
 handle('upInstall', async () => { await up.install(); return {}; }, true);
 handle('upRestart', () => { setTimeout(() => { app.relaunch(); app.quit(); }, 600); return {}; }, true);
 handle('duty', () => { if (!au.active() && !state.settings.pubDuty) throw new Error('Önce giriş yapın.'); return duty(); }, true);
-handle('map', async u => { if (!/^https:\/\/www\.google\.com\/maps\?q=[\d.]+,[\d.]+$/.test(u) && u !== 'https://www.beo.org.tr/nobetci-eczaneler') throw new Error('Geçersiz adres.'); return chrome.open(u); }, true);
+let kur = null; handle('kur', z => kur(z));
+handle('map', async u => { if (!/^https:\/\/www\.google\.com\/maps\?q=[\d.]+,[\d.]+$/.test(u) && !['https://www.beo.org.tr/nobetci-eczaneler', 'https://www.haremaltin.com/', 'http://ygckiymetlimadenler.com/'].includes(u)) throw new Error('Geçersiz adres.'); return chrome.open(u); }, true);
 // Raporlar
 const rf = () => path.join(app.getPath('userData'), 'rapor.json');
 const rep = raporlar.create({

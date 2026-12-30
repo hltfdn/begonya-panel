@@ -1,0 +1,24 @@
+name: Döviz kurları
+on:
+  schedule:
+    - cron: '7,37 5-17 * * *'
+    - cron: '7 18-20 * * *'
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/kur.yml', 'kur-guncelle.js', 'app/kur.js']
+permissions:
+  contents: write
+concurrency: kur
+jobs:
+  guncelle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: node kur-guncelle.js "$RUNNER_TEMP/kur.json" || (sleep 60 && node kur-guncelle.js "$RUNNER_TEMP/kur.json")
+      - name: Veri dalına yaz
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout --orphan yeni && git rm -rfq . && cp "$RUNNER_TEMP/kur.json" kur.json
+          git add kur.json && git commit -qm "Kurlar" && git push -f origin HEAD:kur

@@ -9,6 +9,7 @@
   const photo = () => state.settings.photo ? get(F) || '' : '';
   const HK = 'begonya-hesap', au = window.BegonyaAuth.create({ read: () => JSON.parse(get(HK)), write: d => localStorage.setItem(HK, JSON.stringify(d)) });
   const duty = window.BegonyaNobet.create({ read: () => JSON.parse(get('begonya-nobet')), write: d => localStorage.setItem('begonya-nobet', JSON.stringify(d)), fetcher: (u, o) => fetch(u, o), direct: false });
+  const kur = window.BegonyaKur.create({ read: () => JSON.parse(get('begonya-kur')), write: d => localStorage.setItem('begonya-kur', JSON.stringify(d)), fetcher: (u, o) => fetch(u, o), direct: false });
   // iPhone'da Chrome kendi adres önekiyle açılır.
   const go = u => { if (state.settings.chrome && /iPhone|iPad|iPod/.test(navigator.userAgent)) location.href = u.replace(/^http/i, 'googlechrome'); else window.open(u, '_blank', 'noopener'); };
   // Elle seçilen rapor dosyası yalnızca bu telefonda durur, hiçbir yere gönderilmez.
@@ -69,7 +70,7 @@
     normUrl: async v => store.safeUrl(v),
     open: async id => { const x = (au.active() ? state : store.guest(state)).items.find(i => i.id === id); if (!x) return { error: 'Kayıt bulunamadı.' }; if (x.type === 'file') return { error: 'Bu dosya eczane bilgisayarında, telefondan açılmaz.' }; go(x.target); return {}; },
     guest: async () => ({ state: store.guest(state), photo: photo(), colors: store.COLORS, version: window.BEGONYA_SURUM, mobile: true }),
-    duty: async () => { if (!au.active() && !state.settings.pubDuty) throw new Error('Önce giriş yapın.'); return duty(); }, upRestart: async () => ({}), map: async u => { go(u); return {}; },
+    duty: async () => { if (!au.active() && !state.settings.pubDuty) throw new Error('Önce giriş yapın.'); return duty(); }, kur: async z => kur(z), upRestart: async () => ({}), map: async u => { go(u); return {}; },
     reveal: async () => ({}), missing: async () => [], pick: async () => [], autostart: async () => false, upCheck: async () => ({ update: null }), upInstall: async () => ({}), pathOf: () => '',
     photo: async () => {
       const f = await pick('image/*'); if (!f) return { canceled: true };

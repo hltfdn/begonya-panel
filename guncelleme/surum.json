@@ -1,10 +1,9 @@
 {
-  "version": "1.20.0",
-  "sha256": "315390c7d0f3c39f99455d352e12275dee6a75d5540d2c178df77551d3860812",
+  "version": "1.21.0",
+  "sha256": "b4788bd21fa286d363cc53337630f0d58025a25a2a694abba1e7c19a3abf0a34",
   "motor": 45,
   "notlar": [
-    "Yeni ana sayfa: renkli kartlar ve Dikkat kutusu",
-    "Bildirimler: okunmamış uyarı sayısı tek yerde",
-    "Tek arama: defterler, sayımlar ve siteler birlikte"
+    "Yeni Kurlar sayfası: Dünya Katılım döviz kurları, altın ve çevirici",
+    "Ana sayfada dolar, euro, gram ve çeyrek altın"
   ]
 }
