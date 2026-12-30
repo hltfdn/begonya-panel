@@ -1,6 +1,6 @@
 // Defterler sekmesi: ortak listeler. Kurallar ve eşitleme defter.js'tedir.
 const Defter = (() => {
-  let r = null, sec = 'eksik', ayK = '', hepsi = false, haftaV = 0, dolapS = ''; const gun = (t, o = { day: 'numeric', month: 'long' }) => new Date(t + 'T12:00:00Z').toLocaleDateString('tr-TR', o), ayAd = a => new Date(a + '-15T12:00:00Z').toLocaleDateString('tr-TR', { month: 'long', year: 'numeric' });
+  let r = null, sec = 'eksik', acik = false, ayK = '', hepsi = false, haftaV = 0, dolapS = ''; const gun = (t, o = { day: 'numeric', month: 'long' }) => new Date(t + 'T12:00:00Z').toLocaleDateString('tr-TR', o), ayAd = a => new Date(a + '-15T12:00:00Z').toLocaleDateString('tr-TR', { month: 'long', year: 'numeric' });
   const HASTA = 'Hasta adı veya T.C. kimlik numarası yazmayın.';
   const F = {
     ad: t => ({ a: 'ad', t }), barkod: { a: 'barkod', t: 'Barkod veya karekod', y: 'Okuyucuyla okutabilirsiniz' }, adet: { a: 'adet', t: 'Adet' }, not: { a: 'not', t: 'Not (isteğe bağlı)' }
@@ -177,16 +177,46 @@ const Defter = (() => {
     if (sec === 'izin') { ayK ||= dayKey().slice(0, 7); const nb = bizde(), c = { İzin: 'ti', Nöbet: 'tn', Rapor: 'tr' }; const son = x => x.bitis || x.tarih; ust = takvim(ayK, t => [...(nb.includes(t) ? [{ t: 'Nöbet bizde', c: 'tn' }] : []), ...liste('izin').filter(x => x.tarih <= t && t <= son(x)).map(x => ({ t: x.ad, c: c[x.tur] }))], a => { ayK = a; ciz(); }); l = l.filter(x => x.tarih.slice(0, 7) <= ayK && son(x).slice(0, 7) >= ayK); }
     if (sec === 'kasa' || sec === 'isi') { ayK ||= dayKey().slice(0, 7); if (sec === 'isi' || D.user.admin) l = l.filter(x => x.tarih.startsWith(ayK)); ust = sec === 'kasa' ? kasaUst(l) : isiUst(l); if (sec === 'isi') l = l.filter(x => x.ad === dolapS); }
     if (q) l = l.filter(x => low(Object.values(x).join(' ')).includes(q));
-    const say = k => k === 'musteri' ? liste(k).filter(x => x.durum === 'geldi' || TUR.musteri.uyari(x)).length : k === 'oneri' ? Oneri.sayi() : k === 'gorev' || k === 'eksik' || k === 'emanet' ? liste(k).filter(x => !x.durum).length : k === 'miat' ? liste(k).filter(miatDurum).length : k === 'iade' ? liste(k).filter(x => !bitti(x)).length : k === 'belge' || k === 'cihaz' ? liste(k).filter(x => TUR[k].uyari(x)?.[1]).length : 0, sb = $('.stb.alt'), sol = sb?.scrollLeft || 0;
-    const gr = GRUP.find(q => q[1].includes(sec)), git2 = k => { sec = k; hepsi = false; ayK = ''; ciz(); };
-    box.replaceChildren(el('div', { className: 'stb grp', role: 'group', 'aria-label': 'Defter grupları' }, ...GRUP.map(q => { const n = q[1].reduce((a, k) => a + say(k), 0); return el('button', { type: 'button', 'aria-pressed': String(q === gr), className: q === gr ? 'on' : '', onclick: () => { if (q !== gr) git2(q[1][0]); } }, q[0], n ? el('small', {}, String(n)) : null); })), el('div', { className: 'stb alt', role: 'tablist' }, ...gr[1].map(k => [k, TUR[k]]).filter(([, t]) => !t.gizli || D.user.admin).map(([k, t]) => el('button', { role: 'tab', 'aria-selected': String(k === sec), className: k === sec ? 'on' : '', onclick: () => git2(k) }, t.ad, say(k) ? el('small', {}, String(say(k))) : null))),
-      ...(sec === 'oneri' ? Oneri.ciz(q, { acik: liste('eksik').filter(x => !bitti(x)), ciz, ekle: async l => { let n = 0; for (const x of l) { const z = await api.defterYaz({ id: uid(), k: 'eksik', not: 'Sipariş önerisi', ...x }); if (z.error) { toast(z.error); break; } r = z; n++; } return n; } }) : sec === 'kilavuz' ? [...Kilavuz.ciz(liste('kilavuz'), q, { yaz: v => yap('defterYaz', { ...v, k: 'kilavuz' }), sil: id => yap('defterSil', id), ciz, git: k => { if (TUR[k]) return git2(k); $('#q').value = ''; cur = k === 'mesaj' ? 'arac' : k; if (k === 'mesaj') Arac.ac('mesaj'); render(); } }), bagCubugu()] : sec === 'vardiya' ? [...vardiyaCiz(), bagCubugu()] : sec === 'iz' ? [izCiz(), bagCubugu()] : sec === 'veresiye' ? [...veresiyeCiz(q), bagCubugu()] : [el('div', { className: 'ra du' }, el('button', { className: 'btn pri', onclick: () => form(sec) }, icon('plus'), T.tek + (sec === 'kasa' || sec === 'isi' ? ' yaz' : ' ekle')), sec === 'eksik' && l.some(x => !x.durum) ? el('button', { className: 'btn', onclick: siparis }, 'Sipariş listesini kopyala') : null, kapali.length ? el('button', { className: 'lnk', onclick: () => { hepsi = !hepsi; ciz(); } }, hepsi ? 'Bitenleri gizle' : 'Bitenleri göster (' + kapali.length + ')') : null), ust ?? '',
-      l.length ? el('div', { className: 'dl' }, ...l.map(x => satir(sec, x))) : el('div', { className: 'empty' }, q ? 'Aramanıza uyan kayıt yok.' : T.bos), bagCubugu()])); const y = $('.stb.alt'); if (y) y.scrollLeft = sol;
+    const say = k => k === 'musteri' ? liste(k).filter(x => x.durum === 'geldi' || TUR.musteri.uyari(x)).length : k === 'oneri' ? Oneri.sayi() : k === 'gorev' || k === 'eksik' || k === 'emanet' ? liste(k).filter(x => !x.durum).length : k === 'miat' ? liste(k).filter(miatDurum).length : k === 'iade' ? liste(k).filter(x => !bitti(x)).length : k === 'belge' || k === 'cihaz' ? liste(k).filter(x => TUR[k].uyari(x)?.[1]).length : 0;
+    const gi = GRUP.findIndex(q => q[1].includes(sec)), git2 = k => { sec = k; acik = true; hepsi = false; ayK = ''; ciz(); Kapi.basa(); }, gor = k => !TUR[k].gizli || D.user.admin;
+    if (!acik) { Kapi.ust({}); const kr = (k, g, alt) => ({ k, ad: TUR[k].ad, alt: alt || durum(k), n: say(k), renk: g, git: () => git2(k) }); let kl;
+      // Kartlar ekranında arama bütün defterlere bakar.
+      if (q) kl = GRUP.flatMap(([, l], g) => l.filter(gor).map(k => { const n = ['oneri', 'kilavuz'].includes(k) ? 0 : liste(k).filter(x => low(Object.values(x).join(' ')).includes(q)).length; return n || low(TUR[k].ad).includes(q) ? { ...kr(k, g, n ? n + ' kayıt bulundu' : ''), n: 0, git: () => { if (!n) $('#q').value = ''; git2(k); } } : null; }).filter(Boolean));
+      else kl = GRUP[gi][1].filter(gor).map(k => kr(k, gi));
+      return box.replaceChildren(Kapi.bas('Defterler', 'Ekibin ortak listeleri', GRUP.map((g, i) => ({ k: g[1][0], ad: g[0], n: g[1].filter(gor).reduce((a, k) => a + say(k), 0), renk: i, on: !q && i === gi, git: () => { $('#q').value = ''; sec = g[1][0]; ciz(); } }))), kl.length ? Kapi.kartlar(kl) : el('div', { className: 'empty' }, 'Aramanıza uyan kayıt yok.'), bagCubugu()); }
+    Kapi.ust({ k: sec, renk: gi, ad: T.ad, alt: durum(sec), nereye: 'Defterlere dön', geri: () => { acik = false; $('#q').value = ''; ciz(); Kapi.basa(); } });
+    box.replaceChildren(...(sec === 'oneri' ? Oneri.ciz(q, { acik: liste('eksik').filter(x => !bitti(x)), ciz, ekle: async l => { let n = 0; for (const x of l) { const z = await api.defterYaz({ id: uid(), k: 'eksik', not: 'Sipariş önerisi', ...x }); if (z.error) { toast(z.error); break; } r = z; n++; } return n; } }) : sec === 'kilavuz' ? [...Kilavuz.ciz(liste('kilavuz'), q, { yaz: v => yap('defterYaz', { ...v, k: 'kilavuz' }), sil: id => yap('defterSil', id), ciz, git: k => { if (TUR[k]) return git2(k); $('#q').value = ''; cur = k === 'mesaj' ? 'arac' : k; if (k === 'mesaj') Arac.ac('mesaj'); render(); } }), bagCubugu()] : sec === 'vardiya' ? [...vardiyaCiz(), bagCubugu()] : sec === 'iz' ? [izCiz(), bagCubugu()] : sec === 'veresiye' ? [...veresiyeCiz(q), bagCubugu()] : [el('div', { className: 'ra du' }, el('button', { className: 'btn pri', onclick: () => form(sec) }, icon('plus'), T.tek + (sec === 'kasa' || sec === 'isi' ? ' yaz' : ' ekle')), sec === 'eksik' && l.some(x => !x.durum) ? el('button', { className: 'btn', onclick: siparis }, 'Sipariş listesini kopyala') : null, kapali.length ? el('button', { className: 'lnk', onclick: () => { hepsi = !hepsi; ciz(); } }, hepsi ? 'Bitenleri gizle' : 'Bitenleri göster (' + kapali.length + ')') : null), ust ?? '',
+      l.length ? el('div', { className: 'dl' }, ...l.map(x => satir(sec, x))) : el('div', { className: 'empty' }, q ? 'Aramanıza uyan kayıt yok.' : T.bos), bagCubugu()]));
+  }
+  // Karttaki kısa durum yazısı.
+  function durum(k) {
+    const l = r ? liste(k) : [], a = l.filter(x => !x.durum).length, b = dayKey(), v = (n, s, y) => n ? n + ' ' + s : y, u = l.filter(x => TUR[k].uyari?.(x)?.[1]).length;
+    switch (k) {
+      case 'eksik': return v(a, 'ürün alınacak', 'Eksik ürün yok');
+      case 'musteri': { const g = l.filter(x => x.durum === 'geldi').length; return g ? g + ' kişiye haber verin' : v(l.filter(x => !bitti(x)).length, 'sipariş açık', 'Bekleyen yok'); }
+      case 'oneri': return v(Oneri.sayi(), 'ürün bitiyor', 'Bitmek üzere olanlar');
+      case 'miat': return v(l.filter(miatDurum).length, 'ürün yaklaşıyor', 'Yaklaşan miat yok');
+      case 'iade': return v(l.filter(x => !bitti(x)).length, 'açık iade', 'Açık iade yok');
+      case 'emanet': return v(a, 'açık emanet', 'Açık emanet yok');
+      case 'kasa': return l.some(x => x.tarih === b) ? 'Bugün yazıldı' : l.some(x => x.tarih === dayKey(-1)) ? 'Dün yazıldı' : 'Günlük kapanış';
+      case 'veresiye': return 'Borç ve ödemeler';
+      case 'gorev': return v(a, 'görev bekliyor', 'Bekleyen görev yok');
+      case 'not': return v(l.length, 'not', 'Henüz not yok');
+      case 'izin': { const n = l.filter(x => x.tur !== 'Nöbet' && x.tarih <= b && b <= (x.bitis || x.tarih)).length; return n ? 'Bugün ' + n + ' kişi yok' : 'Aylık takvim'; }
+      case 'vardiya': return 'Haftalık çizelge';
+      case 'kilavuz': return 'Adım adım rehber';
+      case 'isi': return l.some(x => x.tarih === b) ? 'Bugün yazıldı' : l.length ? 'Bugün yazılmadı' : 'Sabah ve akşam';
+      case 'belge': return u ? u + ' belge için az kaldı' : v(l.length, 'belge', 'Ruhsat, sigorta');
+      case 'cihaz': return u ? u + ' bakım yaklaştı' : v(l.length, 'cihaz', 'Bakım tarihleri');
+      case 'rehber': return v(l.length, 'numara', 'Depo, servis, banka');
+      case 'site': return v(l.length, 'site', 'Bütün cihazlarda');
+      default: return 'Son değişiklikler';
+    }
   }
   // Ana sayfadaki "Yapılacaklar" özeti.
   function ozetCiz() {
     $('#nobu')?.replaceChildren(nobetKutu(7));
-    const box = $('#ozet'); if (!box) return; const b = dayKey(), y = dayKey(1), l = [], git = k => () => { sec = k; cur = 'defter'; $('#q').value = ''; render(); }, ek = (t, u, f) => l.push(el('button', { className: 'oz' + (u ? ' ac' : ''), onclick: f }, el('i'), el('span', {}, t)));
+    const box = $('#ozet'); if (!box) return; const b = dayKey(), y = dayKey(1), l = [], git = k => () => { sec = k; acik = true; cur = 'defter'; $('#q').value = ''; render(); }, ek = (t, u, f) => l.push(el('button', { className: 'oz' + (u ? ' ac' : ''), onclick: f }, el('i'), el('span', {}, t)));
     for (const [t, u] of Rapor.ozet()) ek(t, u, () => { Rapor.isAc(); cur = 'report'; render(); });
     if (r) { const g = liste('gorev').filter(x => !x.durum && (!x.tarih || x.tarih <= y)), e = liste('eksik').filter(x => !x.durum), m = liste('miat').filter(x => x.tarih && ayFark(x.tarih) <= 3), iz = liste('izin').filter(x => x.tur !== 'Nöbet' && x.tarih <= b && b <= (x.bitis || x.tarih));
       for (const x of g.slice(0, 3)) ek(x.ad + (x.kisi ? ' (' + x.kisi + ')' : ''), x.tarih && x.tarih < b, git('gorev')); if (g.length > 3) ek(g.length - 3 + ' görev daha', 0, git('gorev'));
@@ -205,6 +235,6 @@ const Defter = (() => {
   let ist = 0;
   // Nöbet şablonlarının sırası: yetkili kişi belirler, ortak kayıtla herkese gider. Giriş yapılmadan da geçerli olsun diye cihazda da saklanır.
   function sablonSira() { const x = r?.kayit.find(q => q.id === 'duzen-sablonlar'); try { if (r) { if (x) localStorage.setItem('begonya-sira', x.metin); else localStorage.removeItem('begonya-sira'); } return (localStorage.getItem('begonya-sira') || '').split(','); } catch { return (x?.metin || '').split(','); } }
-  return { urunAd, bagli: () => !!r?.bagli, sablonSira, siraYaz: l => yap('defterYaz', { id: 'duzen-sablonlar', k: 'duzen', ad: 'Şablon sırası', metin: l.join(',') }), nobetKutu, ortakSayimlar: () => r ? liste('osayim') : [], sayimYaz: v => yap('defterYaz', { ...v, k: 'osayim' }), mesajlar: () => r ? liste('mesaj') : [], mesajYaz: v => yap('defterYaz', { ...v, k: 'mesaj' }), mesajSil: id => yap('defterSil', id), ciz, ozetCiz, siteCiz, takvim, karekod, bizde, temizle() { Kilavuz.temizle(); Oneri.temizle(); ist++; r = null; sec = 'eksik'; hepsi = false; ayK = ''; haftaV = 0; dolapS = ''; },
+  return { urunAd, bagli: () => !!r?.bagli, sablonSira, siraYaz: l => yap('defterYaz', { id: 'duzen-sablonlar', k: 'duzen', ad: 'Şablon sırası', metin: l.join(',') }), nobetKutu, ortakSayimlar: () => r ? liste('osayim') : [], sayimYaz: v => yap('defterYaz', { ...v, k: 'osayim' }), mesajlar: () => r ? liste('mesaj') : [], mesajYaz: v => yap('defterYaz', { ...v, k: 'mesaj' }), mesajSil: id => yap('defterSil', id), ciz, kapat() { acik = false; }, ozetCiz, siteCiz, takvim, karekod, bizde, temizle() { Kilavuz.temizle(); Oneri.temizle(); ist++; r = null; sec = 'eksik'; acik = false; hepsi = false; ayK = ''; haftaV = 0; dolapS = ''; },
     async yukle(zorla) { if (!D || D.guest) return; const s = ist, x = await api.defterGet(); if (s !== ist || !D || D.guest || x.error) return; const ayni = r && JSON.stringify([r.kayit, r.bagli, r.hata]) === JSON.stringify([x.kayit, x.bagli, x.hata]); r = x; if (!ayni || zorla) tazele(); } };
 })();

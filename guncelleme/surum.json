@@ -1,9 +1,9 @@
 {
-  "version": "1.16.0",
-  "sha256": "7057225823ad86345cc40f193b4fc560207aaaf7af2c51b21d7ffed1268ff692",
+  "version": "1.17.0",
+  "sha256": "aedb043fdf5bcad3e5a264420416386dc1f69dc6306a0fea76a4b27cb867a7ef",
   "motor": 45,
   "notlar": [
-    "Sipariş önerisi: Tria satış listesinden bitmek üzere olan ürünleri bulur, eksik listesine ekler",
-    "Müşteri siparişi: ürün gelince uyarır, haber mesajını hazırlar"
+    "Defterler ve Araçlar yenilendi: renkli kartlar, simgeler ve kısa durum yazıları",
+    "Bilgisayarda bütün defterlerde birden arama"
   ]
 }

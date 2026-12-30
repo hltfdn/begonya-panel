@@ -56,13 +56,13 @@ function render() {
   if (!fav.length && !D.guest) $('#quick').append(el('span', { className: 'qh' }, 'Sık kullandıklarınızı yıldızlayın, burada tek tıkla açılsın.'));
   if (!VIEWS[cur] && !s.groups.some(g => g.id === cur)) cur = 'all'; if (cur === 'report' && !D.report || D.guest && ['defter', 'sayim', 'arac'].includes(cur)) cur = 'all';
   document.body.dataset.view = VIEWS[cur] ? cur : 'grup';
-  const nav = (id, name, color) => el('button', { className: 'navb' + (cur === id ? ' on' : ''), onclick: () => { cur = id; $('#q').value = ''; render(); (D.mobile ? $('#app') : $('#view')).scrollTop = 0; } }, color ? el('i', { className: 'dot', style: 'background:' + color }) : icon(id), el('span', {}, name), D.mobile || OZEL.includes(id) ? null : el('small', {}, String(s.items.filter(x => inView(x, id)).length)));
+  const nav = (id, name, color) => el('button', { className: 'navb' + (cur === id ? ' on' : ''), onclick: () => { cur = id; Defter.kapat(); Arac.kapat(); $('#q').value = ''; render(); (D.mobile ? $('#app') : $('#view')).scrollTop = 0; } }, color ? el('i', { className: 'dot', style: 'background:' + color }) : icon(id), el('span', {}, name), D.mobile || OZEL.includes(id) ? null : el('small', {}, String(s.items.filter(x => inView(x, id)).length)));
   $('#nav').replaceChildren(...Object.entries(VIEWS).filter(([k]) => !D.guest || (!['file', 'defter', 'sayim', 'arac'].includes(k) && (k !== 'duty' || s.settings.pubDuty))).filter(([k]) => k !== 'report' || D.report).filter(([k]) => !D.mobile || k !== 'file' && (D.guest || !['fav', 'site'].includes(k))).map(([k, v]) => nav(k, D.mobile ? KISAAD[k] : v)));
   $('#groups').replaceChildren(...s.groups.map(g => { const b = nav(g.id, g.name, g.color); over(b, () => { const d = s.items.find(i => i.id === drag); if (d) { d.group = g.id; save(d.name + ' → ' + g.name); } }); return b; }));
   const q = cur === 'defter' ? '' : low($('#q').value.trim()), g0 = s.groups.find(g => g.id === cur);
   const list = s.items.filter(x => q ? low(x.name + ' ' + x.note + ' ' + x.target).includes(q) : inView(x, cur));
   $('#title').textContent = q ? 'Arama sonuçları' : g0 ? g0.name : D.mobile && cur === 'all' ? 'Kısayollar' : VIEWS[cur]; const rv = cur === 'report' && !q, dv = cur === 'duty' && !q, ev = cur === 'defter' && !q, av = cur === 'arac' && !q, yv = cur === 'sayim' && !q; $('#sub').textContent = ev ? 'Ekibin ortak listeleri' : av ? 'Hesaplayıcı, mesajlar ve afişler' : yv ? 'Karekod ve barkodla stok sayımı' : rv ? 'Gelir gider dosyanızdan' : dv ? 'Mudanya ve Güzelyalı' : list.length + ' kayıt';
-  const secs = [];
+  Kapi.ust(null); const secs = [];
   for (const g of [...s.groups, { id: '', name: 'Grupsuz', color: '#8b8178' }]) {
     const it = list.filter(x => x.group === g.id); if (!it.length && !(g.id && !q && (cur === 'all' || cur === g.id))) continue;
     const sites = it.filter(x => x.type === 'site');

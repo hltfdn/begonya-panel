@@ -51,7 +51,7 @@ function tabloSayfa(baslik, alt, bas, satir, { bol = 1, not = '' } = {}) {
 }
 // Araçlar sekmesi: hesaplayıcı, afiş ve hazır mesajlar.
 const Arac = (() => {
-  let sec = 'hesap', tur = 'nobet', baslik = null, yazi = null; const h = { kdv: ['', '10', 'dahil'], kar: ['', '', ''], mf: ['', '', ''] };
+  let sec = 'hesap', acik = false, tur = 'nobet', baslik = null, yazi = null; const h = { kdv: ['', '10', 'dahil'], kar: ['', '', ''], mf: ['', '', ''] };
   // "1.250,50", "1250.5" ve "1250,5" biçimlerini okur.
   const oku = s => { s = String(s).replace(/[\s₺]/g, ''); if (!s) return NaN; if (s.includes(',')) s = s.replace(/\./g, '').replace(',', '.'); else if (/^\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, ''); return /^\d*\.?\d+$|^\d+\.$/.test(s) ? Number(s) : NaN; };
   const tl = v => v.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ₺', yz = v => '%' + v.toLocaleString('tr-TR', { maximumFractionDigits: 1 });
@@ -87,11 +87,13 @@ const Arac = (() => {
     const t = options(tur, Object.entries(AFIS).map(([k, v]) => [k, v[0]])); t.onchange = () => { tur = t.value; baslik = null; ciz(); };
     return el('div', { className: 'af' }, el('div', { className: 'rk' }, field('Hazır yazı', t), field('Başlık', b), field('Yazı', y), el('div', { className: 'row' }, ...baskiDugme(() => $('#afis'), 'begonya-afis'))), el('canvas', { id: 'afis', role: 'img', 'aria-label': 'Afiş önizlemesi' }));
   }
+  const RENK = [0, 1, 3, 2, 4], BOLUM = [['hesap', 'Hesaplayıcı', 'KDV, kâr, mal fazlası'], ['mesaj', 'Mesajlar', 'Logolu WhatsApp mesajları'], ['kamp', 'Kampanya', 'Hazır afişler'], ['ims', 'İmsakiye', 'Ramazan çizelgesi'], ['afis', 'Afiş', 'Kendi duyurunuzu yapın']];
   function ciz() {
-    const box = $('#arac'); if (!box) return; const s = (k, t) => el('button', { role: 'tab', 'aria-selected': String(k === sec), className: k === sec ? 'on' : '', onclick: () => { sec = k; Mesaj.basla(); ciz(); } }, t);
-    box.replaceChildren(el('div', { className: 'stb', role: 'tablist' }, s('hesap', 'Hesaplayıcı'), s('mesaj', 'Mesajlar'), s('kamp', 'Kampanya'), s('ims', 'İmsakiye'), s('afis', 'Afiş')), sec === 'kamp' ? Kampanya.ekran(() => { if (sec === 'kamp') ciz(); }) : sec === 'ims' ? Imsakiye.ekran(() => { if (sec === 'ims') ciz(); }) : sec === 'mesaj' ? Mesaj.ekran(() => { if (sec === 'mesaj') ciz(); }) : sec === 'afis' ? afis() : el('div', { className: 'rg hg' },
+    const box = $('#arac'); if (!box) return; if (!acik) { Kapi.ust({}); return box.replaceChildren(Kapi.bas('Araçlar', 'Hesaplayıcı, mesajlar ve afişler'), Kapi.kartlar(BOLUM.map(([k, ad, alt], i) => ({ k, ad, alt, renk: RENK[i], git: () => { sec = k; acik = true; Mesaj.basla(); ciz(); Kapi.basa(); } })))); }
+    const bi = BOLUM.findIndex(b => b[0] === sec); Kapi.ust({ k: sec, renk: RENK[bi], ad: BOLUM[bi][1], alt: BOLUM[bi][2], nereye: 'Araçlara dön', geri: () => { acik = false; ciz(); Kapi.basa(); } });
+    box.replaceChildren(sec === 'kamp' ? Kampanya.ekran(() => { if (sec === 'kamp') ciz(); }) : sec === 'ims' ? Imsakiye.ekran(() => { if (sec === 'ims') ciz(); }) : sec === 'mesaj' ? Mesaj.ekran(() => { if (sec === 'mesaj') ciz(); }) : sec === 'afis' ? afis() : el('div', { className: 'rg hg' },
       kart('mf', 'Mal fazlası', 'Örnek: 10 alana 1 bedava', [['Depo fiyatı (bir kutu)'], ['Alınan adet'], ['Bedava adet']]), kart('kar', 'Kâr', 'Satış fiyatını ya da istediğiniz kâr oranını yazın.', [['Alış fiyatı'], ['Satış fiyatı'], ['ya da kâr oranı (%)']]), kart('kdv', 'KDV', 'Tutarın KDV’li ve KDV’siz hâli', [['Tutar'], ['KDV oranı', [['1', '%1'], ['10', '%10'], ['20', '%20']]], ['Yazdığınız tutar', [['dahil', 'KDV dahil'], ['haric', 'KDV hariç']]]])));
     if (sec === 'afis') boya();
   }
-  return { ciz, oku, HES, ac(k) { sec = k; }, temizle() { sec = 'hesap'; Mesaj.temizle(); baslik = null; tur = 'nobet'; for (const [k, v] of Object.entries({ kdv: ['', '10', 'dahil'], kar: ['', '', ''], mf: ['', '', ''] })) h[k] = v; } };
+  return { ciz, oku, HES, ac(k) { sec = k; acik = true; }, kapat() { acik = false; }, temizle() { sec = 'hesap'; acik = false; Mesaj.temizle(); baslik = null; tur = 'nobet'; for (const [k, v] of Object.entries({ kdv: ['', '10', 'dahil'], kar: ['', '', ''], mf: ['', '', ''] })) h[k] = v; } };
 })();
