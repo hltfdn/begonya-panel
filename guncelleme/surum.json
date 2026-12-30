@@ -1,11 +1,8 @@
 {
-  "version": "1.12.0",
-  "sha256": "29f9a0f8a8e6f4a90b1fd3f7a5769466135038a3fa47f1709840e31b550990e5",
+  "version": "1.12.1",
+  "sha256": "de5a2d564f321f08fc9596ede84775ab1e219853315d46a5cea649f406d24b20",
   "motor": 45,
   "notlar": [
-    "Yeni Sayım ekranı: kamera görünen bütün karekodları birlikte okur, okunamayan kutu için uyarır",
-    "Parçalı sayım, miatlı barkod girişi, Excel, Word, PDF ve TXT kaydı",
-    "Veresiye, depo iadeleri, belge ve cihaz bakımı defterleri",
-    "Araçlar içinde Kampanya: kendi afişlerinizi yükleyin"
+    "Sayım listesinde ve sayımın içinde belirgin Sil düğmesi; silinen sayım 30 gün geri alınabilir"
   ]
 }
