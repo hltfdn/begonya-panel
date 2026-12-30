@@ -24,13 +24,18 @@ const Kapi = (() => {
     kamp: 'M4 10v4h3l8 4V6l-8 4zM18 9.500a4 4 0 0 1 0 5M8 14.500l1 4.500h2',
     ims: 'M15 4a8.500 8.500 0 1 0 5 12A7 7 0 0 1 15 4ZM18 6l.7 1.500 1.500.7-1.500.7L18 10.400l-.7-1.500-1.500-.7 1.500-.7z',
     afis: 'M5 4h14v16H5zM5 15l4-4 4 4 2-2 4 4M14.500 8.500h.01',
+    sayim: 'M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M8 8.500v7M11 8.500v7M13.500 8.500v7M16 8.500v7',
+    satis: 'M5 8h14l-1 12H6zM9 8V7a3 3 0 0 1 6 0v1M9.500 14l2 2 3.500-4',
+    liste: 'M8 7h11M8 12h11M8 17h11M4.500 7h.01M4.500 12h.01M4.500 17h.01',
+    tik: 'M5 12.500l4.500 4.500L19 7.500',
+    unlem: 'M12 9v4.500M12 16.500h.01M12 4 21 19.500H3z',
     geri: 'M15 6l-6 6 6 6',
     not: 'M5 4h14v10l-6 6H5zM13 20v-6h6M8.500 8.500h7M8.500 12h4'
   };
   function simge(k, c) { const N = 'http://www.w3.org/2000/svg', s = document.createElementNS(N, 'svg'), p = document.createElementNS(N, 'path'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('class', c || 'ks'); s.setAttribute('aria-hidden', 'true'); p.setAttribute('d', YOL[k]); s.append(p); return s; }
   const rozet = n => n ? el('small', { className: 'kz' }, String(n)) : null;
   // gruplar: [{ k: simge, ad, n, on, renk, git }]
-  const bas = (ad, alt, gruplar) => el('section', { className: 'kb' + (gruplar ? '' : ' tek') }, el('h1', {}, ad), el('p', {}, alt), gruplar ? el('div', { className: 'kgr', role: 'group', 'aria-label': 'Gruplar' }, ...gruplar.map(g => el('button', { type: 'button', 'aria-pressed': String(!!g.on), className: 'r' + g.renk + (g.on ? ' on' : ''), onclick: g.git }, el('i', {}, simge(g.k)), el('span', {}, g.ad), rozet(g.n)))) : null);
+  const bas = (ad, alt, gruplar, dugme) => el('section', { className: 'kb' + (gruplar ? '' : ' tek') + (dugme ? ' dgl' : '') }, el('h1', {}, ad), el('p', {}, alt), gruplar ? el('div', { className: 'kgr', role: 'group', 'aria-label': 'Gruplar' }, ...gruplar.map(g => el('button', { type: 'button', 'aria-pressed': String(!!g.on), className: 'r' + g.renk + (g.on ? ' on' : ''), onclick: g.git }, el('i', {}, simge(g.k)), el('span', {}, g.ad), rozet(g.n)))) : null, dugme);
   const kartlar = l => el('div', { className: 'kkg' }, ...l.map(x => el('button', { type: 'button', className: 'kk r' + x.renk, onclick: x.git }, simge(x.k, 'kf'), el('i', {}, simge(x.k)), rozet(x.n), el('b', {}, x.ad), el('span', {}, x.alt))));
   // Açık bölümün başlığı üst satıra yazılır; geri düğmesi kartlara döner.
   function ust(o) {
@@ -38,5 +43,5 @@ const Kapi = (() => {
     g.title = o.nereye; g.setAttribute('aria-label', o.nereye); g.onclick = o.geri; if (!g.firstChild) g.append(simge('geri')); h.className = 'r' + o.renk; h.replaceChildren(simge(o.k)); $('#title').textContent = o.ad; $('#sub').textContent = o.alt;
   }
   const basa = () => { (D.mobile ? $('#app') : $('#view')).scrollTop = 0; };
-  return { bas, kartlar, ust, basa };
+  return { simge, bas, kartlar, ust, basa };
 })();

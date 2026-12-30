@@ -1,9 +1,9 @@
 {
-  "version": "1.17.0",
-  "sha256": "aedb043fdf5bcad3e5a264420416386dc1f69dc6306a0fea76a4b27cb867a7ef",
+  "version": "1.18.0",
+  "sha256": "ab3209c5b722b82a45bf4f0b02f3dacb52eaff94791729b15d96d744d2db40f2",
   "motor": 45,
   "notlar": [
-    "Defterler ve Araçlar yenilendi: renkli kartlar, simgeler ve kısa durum yazıları",
-    "Bilgisayarda bütün defterlerde birden arama"
+    "Sayım yenilendi: son kontrol, ikinci sayım, kutu sayısı kilidi",
+    "Şüpheli adet ve miadı geçen kutu uyarısı, geri alma, sayarken satış, değişiklik kaydı"
   ]
 }
