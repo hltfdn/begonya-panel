@@ -1,9 +1,8 @@
 {
-  "version": "1.9.2",
-  "sha256": "ff5aade1c14a948b0246211552b21cd6f5dd4c240b721b6a779c91d1aef9c477",
+  "version": "1.9.3",
+  "sha256": "59a37ec73a6e2c44e00cd10cc69420c55816459d48a5d06a7864e40696e728db",
   "motor": 45,
   "notlar": [
-    "Yazdırmadan önce önizleme",
-    "İki yeni yatay nöbet şablonu: Geniş satırlar ve Kartlar"
+    "Menüde Şifre değiştir düğmesi"
   ]
 }
