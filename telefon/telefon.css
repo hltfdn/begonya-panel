@@ -29,3 +29,4 @@ dialog{width:calc(100vw - 24px);max-width:500px;padding:20px;max-height:88dvh}di
 @media(max-width:820px){.hf b{flex:1;min-width:0;font-size:14px}.hf .pri{order:4;width:100%;min-height:44px}}
 @media(max-width:820px){.hf select{order:3;width:100%;margin:0}}
 @media(max-width:820px){.oni{width:calc(100vw - 24px);max-width:none;padding:16px}.onk{max-height:calc(88dvh - 190px)}.onk canvas{max-height:calc(88dvh - 210px)}.onk.bk canvas{width:1100px}.oni .row.end .btn{flex:1}.hf .btn:not([aria-label]){order:4;flex:1;min-height:44px}.hf .pri{width:auto}}
+html,body,button,a,select,label{touch-action:manipulation}.oni,.oni *{touch-action:pan-x pan-y}

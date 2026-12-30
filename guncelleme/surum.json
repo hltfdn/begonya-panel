@@ -1,8 +1,9 @@
 {
-  "version": "1.9.3",
-  "sha256": "59a37ec73a6e2c44e00cd10cc69420c55816459d48a5d06a7864e40696e728db",
+  "version": "1.9.4",
+  "sha256": "a200af803c9460673af9ca4cecc5c9f652863f8a3c9673eb88ec3e83d4061c78",
   "motor": 45,
   "notlar": [
-    "Menüde Şifre değiştir düğmesi"
+    "Nöbet çizelgesinde eksik günler tamamlandı",
+    "iPhone önizlemesi ekrana sığar"
   ]
 }

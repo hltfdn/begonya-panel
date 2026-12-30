@@ -38,10 +38,14 @@ function clean(x) {
 // disk: { read, write }; direct: siteden doğrudan okuma (telefonda yok). Önce GitHub'daki 5 haftalık liste, eskiyse ya da yoksa site, o da yoksa son liste kullanılır.
 function create({ read, write, fetcher, direct }) {
   let d = null, tried = 0, run = null; try { d = clean(read()); } catch {}
-  const fresh = () => d && d.gunler[today(6)] && Date.now() - Date.parse(d.alindi) < 7 * 3600e3;
+  const yeni = () => d && d.gunler[today(6)] && Date.now() - Date.parse(d.alindi) < 7 * 3600e3;
+  // Listenin bu haftanın pazartesisini ve sonraki haftaları da içermesi gerekir; eksikse yeniden alınır.
+  const fresh = () => yeni() && d.gunler[today(-pazartesi(today()))] && d.gunler[today(13)];
+  // Daha yeni alınan gün eskisinin yerine geçer, diğerinde olmayan günler korunur.
+  const kat = n => { const [e, y] = !d ? [n, n] : n.alindi >= d.alindi ? [d, n] : [n, d], ilk = today(-15); d = clean({ alindi: y.alindi, gunler: Object.fromEntries(Object.entries({ ...e.gunler, ...y.gunler }).filter(([g]) => g > ilk).sort((a, b) => a[0] < b[0] ? -1 : 1)) }) || d; try { write(d); } catch {} };
   const pull = async () => {
-    for (const f of [async () => { const r = await fetcher(VERI + '?t=' + Math.floor(Date.now() / 6e5), { cache: 'no-store', signal: AbortSignal.timeout(20000) }); if (!r.ok) throw new Error('Veri yok'); return r.json(); }, direct && (() => collect(fetcher))]) {
-      if (!f) continue; try { const n = clean(await f()); if (n && (!d || n.alindi > d.alindi)) { const ilk = today(-15); d = clean({ alindi: n.alindi, gunler: Object.fromEntries(Object.entries({ ...d?.gunler, ...n.gunler }).filter(([g]) => g > ilk).sort((a, b) => a[0] < b[0] ? -1 : 1)) }); try { write(d); } catch {} } if (n && Date.now() - Date.parse(n.alindi) < 13 * 3600e3) return; } catch (e) { console.warn('nöbet:', e.message); }
+    for (const f of [async () => { const r = await fetcher(VERI + '?t=' + Math.floor(Date.now() / 6e5), { cache: 'no-store', signal: AbortSignal.timeout(20000) }); if (!r.ok) throw new Error('Veri yok'); return r.json(); }, direct && (() => yeni() ? null : collect(fetcher))]) {
+      if (!f) continue; try { const n = clean(await f()); if (n) kat(n); if (n && Date.now() - Date.parse(n.alindi) < 13 * 3600e3) return; } catch (e) { console.warn('nöbet:', e.message); }
     }
   };
   return async () => { if (!fresh() && Date.now() - tried > 10 * 60e3) { tried = Date.now(); run = pull().finally(() => { run = null; }); } if (run) await run; return { duty: d }; };

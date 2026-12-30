@@ -1,4 +1,4 @@
-window.BEGONYA_SURUM="1.9.3";window.BegonyaStore=(()=>{const abs=p=>/^([a-z]:[\\/]|\\\\)/i.test(p);const require=n=>({fs:{},path:{win32:{isAbsolute:abs},isAbsolute:p=>p.startsWith('/')},crypto:self.crypto})[n],module={};
+window.BEGONYA_SURUM="1.9.4";window.BegonyaStore=(()=>{const abs=p=>/^([a-z]:[\\/]|\\\\)/i.test(p);const require=n=>({fs:{},path:{win32:{isAbsolute:abs},isAbsolute:p=>p.startsWith('/')},crypto:self.crypto})[n],module={};
 // Ayarların okunması, doğrulanması ve güvenli yazılması. Her bilgisayarın kendi dosyası vardır.
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
 const COLORS = ['#c23f3c', '#d3753f', '#1f7a5c', '#2563a8', '#7a4fa3', '#c2681a', '#4b5563', '#b03a72'];

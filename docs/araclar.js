@@ -19,7 +19,7 @@ const baskiDugme = (al, ad) => [el('button', { type: 'button', className: 'btn p
 // Basılacak sayfanın önizlemesi. Resme basınca büyür.
 function onizle(c, ad) {
   const k = document.createElement('canvas'); k.width = c.width; k.height = c.height; k.getContext('2d').drawImage(c, 0, 0); k.setAttribute('role', 'img'); k.setAttribute('aria-label', c.getAttribute('aria-label') || 'Sayfa önizlemesi');
-  const kut = el('div', { className: 'onk', title: 'Büyütmek için basın', onclick: () => kut.classList.toggle('bk') }, k), d = el('dialog', { className: 'oni' }, el('h2', {}, 'Önizleme'), el('p', { className: 'hint' }, (c.width > c.height ? 'A4, yatay.' : 'A4, dikey.') + ' Büyütmek için sayfaya basın.'), kut,
+  const kut = el('div', { className: 'onk', title: 'Büyütmek için basın', onclick: () => kut.classList.toggle('bk') }, k), d = el('dialog', { className: 'oni' }, el('h2', { tabIndex: -1, autofocus: true }, 'Önizleme'), el('p', { className: 'hint' }, (c.width > c.height ? 'A4, yatay.' : 'A4, dikey.') + ' Büyütmek için sayfaya basın.'), kut,
     el('div', { className: 'row end' }, el('button', { type: 'button', className: 'btn', onclick: () => d.close() }, 'Kapat'), pdfDugme(() => k, ad, D.mobile ? 'btn pri' : 'btn'), D.mobile ? null : el('button', { type: 'button', className: 'btn pri', onclick: () => yazdir(k) }, 'Yazdır')));
   d.onclose = () => d.remove(); document.body.append(d); d.showModal();
 }

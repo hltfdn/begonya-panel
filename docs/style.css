@@ -81,3 +81,4 @@ body:is([data-view=defter],[data-view=arac]) :is(#addSite,#addFile),body[data-vi
 .czg{display:block;width:100%;border-radius:14px;box-shadow:var(--shadow)}.hf{flex-wrap:wrap}.hf b{min-width:210px}.hf .pri{margin-left:auto;font-size:inherit;padding:9px 15px}.btn:disabled{opacity:.4;cursor:default}
 .czg.dik{max-width:640px;margin:0 auto}.hf select{width:auto;margin-left:auto}.hf .pri{margin-left:0}
 .oni{width:auto;max-width:min(1100px,94vw);padding:22px}.oni h2{margin:0 0 4px}.onk{overflow:auto;cursor:zoom-in;text-align:center;background:var(--hov);border-radius:10px;padding:10px;max-height:calc(92vh - 175px)}.onk canvas{display:block;margin:0 auto;max-width:100%;max-height:calc(92vh - 195px);box-shadow:var(--shadow)}.onk.bk{cursor:zoom-out}.onk.bk canvas{max-width:none;max-height:none;width:1600px}
+.oni h2:focus{outline:none}
