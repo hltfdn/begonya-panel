@@ -52,16 +52,18 @@ const VIEWS = { all: 'Tümü', duty: 'Nöbetçi eczaneler', report: 'Raporlar', 
 const KISAAD = { all: 'Ana sayfa', duty: 'Nöbetçi', report: 'Raporlar', defter: 'Defterler', sayim: 'Sayım', arac: 'Araçlar', kur: 'Kurlar', fav: 'Favoriler', site: 'Siteler' }, OZEL = ['duty', 'report', 'defter', 'sayim', 'arac', 'kur'];
 // Görünürlük: yetkili kişinin seçimi. Listeler sayfa, defter ve araç tanımlarından gelir; yeni eklenen bölüm ayar ekranına kendiliğinden düşer.
 // Yeni bölüm kullanıcılara açık, misafire kapalı başlar.
-const MISAFIR = ['duty', 'site', 'kur', 'a-hesap', 'a-ims'];
+// HASSAS: müşteri, para ya da eczane bilgisi içerenler. Misafire açılırken ayrıca sorulur.
+const HASSAS = ['report', 'file', 'd-musteri', 'd-kasa', 'd-veresiye', 'd-izin', 'd-vardiya', 'd-rehber', 'd-belge', 'd-cop'];
 function gorunur(k) {
   if (!D) return false; if (k === 'all') return true; const m = D.guest, ac = x => m ? (D.acik || []).includes(x) : !(D.gizli || []).includes(x);
-  if (k === 'arac') return (m || ac('arac')) && Arac.bolumler().some(b => ac(b[0]));
-  if (k === 'defter') return !m && ac('defter') && Defter.bolumler().some(b => ac(b[0]));
-  if (k === 'fav') return ac(m ? 'site' : 'fav'); if (k.startsWith('d-')) return !m && ac('defter') && ac(k); if (k.startsWith('a-')) return (m || ac('arac')) && ac(k); return ac(k);
+  if (k === 'arac') return ac(k) && Arac.bolumler().some(b => ac(b[0])); if (k === 'defter') return ac(k) && Defter.bolumler().some(b => ac(b[0]));
+  return ac(k) && !(k.startsWith('d-') && !ac('defter')) && !(k.startsWith('a-') && !ac('arac'));
 }
+// Ortak kayıtlar gerekiyor mu? Giriş yapılmadan yalnızca onları kullanan bir bölüm açıksa.
+const ortakMi = () => !!D && (!D.guest || gorunur('defter') || gorunur('sayim') || gorunur('a-mesaj')), misafirD = g => ({ ...g, guest: true, gizli: [], user: { id: 'misafir', name: '', full: '', admin: false } });
 // Ayar başka cihazda ya da bu ekranda değişti.
 async function gizliDegis() { const kim = D, x = await api.load(); if (D !== kim || x.error) return; D.gizli = x.gizli; D.report = x.report; if (!D.report) Rapor.temizle(); else Rapor.yukle(); render(); }
-async function misafirYenile() { if (!D?.guest) return; const kim = D, g = await api.guest(); if (D !== kim || g.error || JSON.stringify([g.acik, g.state]) === JSON.stringify([D.acik, D.state]) || document.querySelector('dialog[open]')) return; D = { ...g, guest: true }; render(); loadDuty(); }
+async function misafirYenile() { if (!D?.guest) return; const kim = D, g = await api.guest(); if (D !== kim || g.error || JSON.stringify([g.acik, g.report, g.state]) === JSON.stringify([D.acik, D.report, D.state]) || document.querySelector('dialog[open]')) return; D = misafirD(g); if (!ortakMi()) Defter.temizle(); if (!D.report) Rapor.temizle(); render(); loadDuty(); Defter.yukle(); Rapor.yukle(); }
 const inView = (x, v) => !OZEL.includes(v) && (v === 'all' || (v === 'fav' ? x.fav : v === 'site' || v === 'file' ? x.type === v : x.group === v));
 function render() {
   const s = S(), root = document.documentElement; root.dataset.theme = s.settings.theme; root.dataset.size = s.settings.size; $('#pc').textContent = s.settings.pcName; $('#who').textContent = D.user?.name || ''; $('#warn').hidden = !D.user?.initial; document.body.classList.toggle('guest', !!D.guest); clock();
@@ -72,7 +74,7 @@ function render() {
   if (!VIEWS[cur] && !s.groups.some(g => g.id === cur)) cur = 'all'; if (cur === 'report' && !D.report || !(VIEWS[cur] ? gorunur(cur) : ogeli)) cur = 'all';
   document.body.dataset.view = VIEWS[cur] ? cur : 'grup';
   const nav = (id, name, color) => el('button', { className: 'navb' + (cur === id ? ' on' : ''), onclick: () => { if (cur === id && id === 'sayim') Sayim.ana(); cur = id; Defter.kapat(); Arac.kapat(); $('#q').value = ''; render(); (D.mobile ? $('#app') : $('#view')).scrollTop = 0; } }, color ? el('i', { className: 'dot', style: 'background:' + color }) : icon(id), el('span', {}, name), D.mobile || OZEL.includes(id) ? null : el('small', {}, String(ogeler.filter(x => inView(x, id)).length)));
-  $('#nav').replaceChildren(...Object.entries(VIEWS).filter(([k]) => gorunur(k) && (k !== 'report' || D.report)).filter(([k]) => !D.mobile || k !== 'file' && (k !== 'kur' || D.guest || !gorunur('arac')) && (D.guest || !['fav', 'site'].includes(k))).map(([k, v]) => nav(k, D.mobile ? KISAAD[k] : v)));
+  $('#nav').replaceChildren(...Object.entries(VIEWS).filter(([k]) => gorunur(k) && (k !== 'report' || D.report)).filter(([k]) => !D.mobile || k !== 'file' && (k !== 'kur' || D.guest || !gorunur('arac')) && (D.guest || !['fav', 'site'].includes(k))).filter(([k], i, l) => !(D.mobile && D.guest && l.length > 6 && (['fav', 'site'].includes(k) || k === 'kur' && gorunur('arac')))).map(([k, v]) => nav(k, D.mobile ? KISAAD[k] : v)));
   $('#groups').replaceChildren(...(ogeli ? s.groups : []).map(g => { const b = nav(g.id, g.name, g.color); over(b, () => { const d = s.items.find(i => i.id === drag); if (d) { d.group = g.id; save(d.name + ' → ' + g.name); } }); return b; }));
   const q = cur === 'defter' ? '' : low($('#q').value.trim()), uyar = bulan(q), g0 = s.groups.find(g => g.id === cur);
   const list = ogeler.filter(x => q ? uyar(x.name + ' ' + x.note + ' ' + x.target) : inView(x, cur));
@@ -86,10 +88,10 @@ function render() {
       it.length ? el('div', { className: 'grid' }, ...it.map(card)) : el('div', { className: 'empty' }, D.mobile ? 'Bu grup boş.' : 'Bu grup boş. Site veya dosya ekleyin ya da bir kartı buraya sürükleyin.')));
     if (g.id) over(secs.at(-1), () => { const d = s.items.find(i => i.id === drag); if (d) { d.group = g.id; save(); } });
   }
-  const ana = !q && cur === 'all' && !D.guest, serit = !q && cur === 'all' && gorunur('kur'), os = !D.guest && !g0 && (q || cur === 'all' || cur === 'site') ? el('div', { id: 'osite', className: 'sec', hidden: true }) : null;
+  const ana = !q && cur === 'all' && (!D.guest || gorunur('defter') || D.report), serit = !q && cur === 'all' && gorunur('kur'), os = (!D.guest || gorunur('d-site')) && !g0 && (q || cur === 'all' || cur === 'site') ? el('div', { id: 'osite', className: 'sec', hidden: true }) : null;
   const db = kv ? el('div', { id: 'kur' }) : ev ? el('div', { id: 'defter' }) : av ? el('div', { id: 'arac' }) : yv ? el('div', { id: 'sayim' }) : rv ? el('div', { id: 'rapor' }) : dv ? el('div', { id: 'duty', className: 'sec' }) : !q && cur === 'all' && gorunur('duty') ? el('div', { id: 'mini', className: 'mini' }) : null;
   if (!secs.length && !dv && !rv && !ev && !av && !yv && !kv && !(D.guest && db) && (q || ogeli)) secs.push(el('div', { className: 'empty', id: 'abos' }, q ? 'Aramanıza uyan kayıt yok.' : cur === 'fav' ? 'Henüz favori yok. Bir karttaki yıldıza basın.' : 'Henüz kayıt yok. Site ekle düğmesiyle başlayın.'));
-  $('#view').replaceChildren(...(db?.id === 'mini' ? [el('div', { id: 'nobu' })] : []), ...(db ? [db] : []), ...(serit ? [el('div', { id: 'kurs', hidden: true })] : []), ...(ana ? [el('div', { id: 'ozet', hidden: true })] : []), ...(q && !D.guest ? [el('div', { id: 'gara', 'data-n': list.length })] : []), ...secs, ...(os ? [os] : [])); drawDuty(); if (q && !D.guest) Defter.araCiz(); Defter.zilYaz(); if (ev) { Defter.ciz(); Defter.yukle(); } if (av) Arac.ciz(); if (yv) Sayim.ciz(); if (kv) { Kurlar.ciz(); Kurlar.yukle(); } if (serit) { Kurlar.serit(); Kurlar.yukle(); } if (os) Defter.siteCiz(); if (ana) Defter.ozetCiz(); if (rv) { Rapor.ciz(); Rapor.yukle(); }
+  $('#view').replaceChildren(...(db?.id === 'mini' ? [el('div', { id: 'nobu' })] : []), ...(db ? [db] : []), ...(serit ? [el('div', { id: 'kurs', hidden: true })] : []), ...(ana ? [el('div', { id: 'ozet', hidden: true })] : []), ...(q && ortakMi() ? [el('div', { id: 'gara', 'data-n': list.length })] : []), ...secs, ...(os ? [os] : [])); drawDuty(); if (q && ortakMi()) Defter.araCiz(); Defter.zilYaz(); if (ev) { Defter.ciz(); Defter.yukle(); } if (av) Arac.ciz(); if (yv) Sayim.ciz(); if (kv) { Kurlar.ciz(); Kurlar.yukle(); } if (serit) { Kurlar.serit(); Kurlar.yukle(); } if (os) Defter.siteCiz(); if (ana) Defter.ozetCiz(); if (rv) { Rapor.ciz(); Rapor.yukle(); }
 }
 // Nöbetçi eczaneler
 let duty = null;
@@ -291,17 +293,21 @@ const pw = ac => el('input', { type: 'password', maxLength: 100, autocomplete: a
 const ortakYazi = r => r.ortak === 'tamam' ? ' Bütün cihazlarda geçerli.' : r.ortak === 'bekliyor' ? ' Diğer cihazlara internet gelince geçecek.' : ' Yalnızca bu cihazda geçerli.';
 function passForm() {
   const o = pw('current-password'), n = pw(), n2 = pw();
-  modal('Şifre değiştir', [field('Mevcut şifre', o), field('Yeni şifre (en az 4 karakter)', n), field('Yeni şifre, tekrar', n2)], async () => {
+  modal('Şifre değiştir', [field('Mevcut şifre', o), field('Yeni şifre (en az 4 karakter)', n), field('Yeni şifre, tekrar', n2), D.user.admin ? null : el('p', { className: 'hint' }, 'Bu şifreyi eczane yönetimi görebilir. Banka ya da e-posta gibi başka yerde kullandığınız bir şifreyi yazmayın.')], async () => {
     if (n.value !== n2.value) return 'Yeni şifreler aynı değil.'; const r = await api.passwd(o.value, n.value); if (r.error) return r.error; D.user = r.user; render(); toast('Şifreniz değiştirildi.' + ortakYazi(r)); });
 }
 async function usersForm() {
   const r = await api.users(); if (r.error) return toast(r.error);
   const d = $('#dlg'), err = el('p', { className: 'err', role: 'alert' }), n = el('input', { maxLength: 60, autocapitalize: 'none' }), p = pw(), fu = el('input', { maxLength: 80 });
-  const rows = r.users.map(u => el('div', { className: 'row' }, el('span', {}, (u.name || (u.admin ? 'Yönetici' : 'İlk kullanıcı (henüz giriş yapmadı)')) + (u.admin ? ' · yönetici' : '')),
-    !u.admin && u.name ? el('button', { type: 'button', className: 'lnk', onclick: () => { const x = pw(); modal(u.name + ' için yeni şifre', [field('Yeni şifre (en az 4 karakter)', x)], async () => { const q = await api.userReset(u.id, x.value); if (q.error) return q.error; toast(u.name + ' için şifre yenilendi.' + ortakYazi(q)); }); } }, 'Şifre ver') : null,
-    !u.admin ? el('button', { type: 'button', className: 'lnk', onclick: () => gorunumForm(u.id) }, 'Görünürlük') : null,
-    D.report && !u.admin ? el('button', { type: 'button', className: 'lnk', onclick: () => Rapor.izinler(u.id) }, 'Rapor sayfaları') : null,
-    !u.admin ? el('button', { type: 'button', className: 'lnk dan', onclick: async () => { if (!await ask((u.name || 'İlk kullanıcı') + ' silinsin mi?', 'Sil')) return; const q = await api.userDel(u.id); if (q.error) err.textContent = q.error; else usersForm(); } }, 'Sil') : null));
+  const dg = (t, f, c = '') => el('button', { type: 'button', className: 'btn ' + c, onclick: f }, t);
+  const rows = [...[...r.users].sort((a, b) => b.admin - a.admin), { id: 'misafir', name: 'Misafir', full: 'Giriş yapmadan kullanan', m: 1 }].map(u => {
+    const ad = u.name || (u.admin ? 'Yönetici' : 'İlk kullanıcı'), sf = el('b', {}, '••••••'), nt = el('p', { className: 'hint', hidden: true }, 'Bu şifre eskiden belirlendiği için görünmüyor. “Şifre ver” ile yenileyin; bundan sonra belirlenen her şifre burada görünür.');
+    const gs = el('button', { type: 'button', className: 'lnk', onclick: async () => { if (gs.textContent === 'Gizle') { sf.textContent = '••••••'; gs.textContent = 'Göster'; return; } const q = await api.userSifre(u.id); if (q.error) { err.textContent = q.error; return; } if (q.sifre) { sf.textContent = q.sifre; gs.textContent = 'Gizle'; } else nt.hidden = false; } }, 'Göster');
+    return el('section', { className: 'kul' }, el('div', { className: 'kulb' }, el('i', {}, ad.slice(0, 1).toLocaleUpperCase('tr')), el('div', {}, el('b', {}, ad), el('span', {}, u.admin ? 'Yönetici' : u.full || (u.name ? 'Kullanıcı' : 'Henüz giriş yapmadı')))),
+      u.admin || u.m || !u.name ? null : el('div', { className: 'kuls' }, el('span', {}, 'Şifre'), sf, gs), u.admin || u.m || !u.name ? null : nt,
+      u.admin ? null : el('div', { className: 'kuld' }, u.m || !u.name ? null : dg('Şifre ver', () => { const x = pw(); x.type = 'text'; x.autocapitalize = 'none'; modal(ad + ' için yeni şifre', [field('Yeni şifre (en az 4 karakter)', x)], async () => { const q = await api.userReset(u.id, x.value); if (q.error) return q.error; toast(ad + ' için şifre yenilendi.' + ortakYazi(q)); setTimeout(usersForm); }); }),
+        dg('Görünürlük', () => gorunumForm(u.id)), D.report ? dg('Rapor sayfaları', () => Rapor.izinler(u.id)) : null, u.m ? null : dg('Sil', async () => { if (!await ask(ad + ' silinsin mi?', 'Sil')) return; const q = await api.userDel(u.id); if (q.error) err.textContent = q.error; else usersForm(); }, 'dan')));
+  });
   const f = el('form', {}, el('h2', {}, 'Kullanıcılar'), el('div', { className: 'ul' }, ...rows), el('b', {}, 'Yeni kullanıcı'), el('div', { className: 'row' }, field('Kullanıcı adı', n), field('Şifre', p)), field('Ad soyad (karşılamada görünür)', fu), err,
     el('div', { className: 'row end' }, el('button', { type: 'button', className: 'btn', onclick: () => d.close() }, 'Kapat'), el('button', { className: 'btn pri' }, 'Ekle')));
   f.onsubmit = async e => { e.preventDefault(); const q = await api.userAdd(n.value, p.value, fu.value); if (q.error) err.textContent = q.error; else { toast(n.value.trim() + ' eklendi'); usersForm(); } };
@@ -312,21 +318,23 @@ async function gorunumForm(kisi) {
   const u = await api.users(); if (u.error) return toast(u.error); await Defter.yukle(true);
   const kl = [['misafir', 'Misafir (giriş yapmadan)'], ...u.users.filter(x => !x.admin).map(x => [x.id, x.name || 'İlk kullanıcı'])], s = S().settings, M = {}, ilk = {};
   // Misafir için açılanlar, kişiler için gizlenenler saklanır.
-  for (const [id] of kl) { M[id] = new Set(Defter.gorunumOku(id) || (id === 'misafir' ? [s.pubDuty && 'duty', s.pubSite && 'site'].filter(Boolean) : [])); ilk[id] = [...M[id]].sort().join(); }
+  for (const [id] of kl) { M[id] = new Set(Defter.gorunumOku(id) || (id === 'misafir' ? [s.pubDuty && 'duty', ...(s.pubSite ? ['site', 'fav'] : [])].filter(Boolean) : [])); ilk[id] = [...M[id]].sort().join(); } if ([...M.misafir].some(k => k.startsWith('a-'))) M.misafir.add('arac');
   let kim = kl.some(k => k[0] === kisi) ? kisi : (kl[1] || kl[0])[0]; const BL = [['Sayfalar', null, Object.entries(VIEWS).filter(([k]) => k !== 'all')], ['Defterler', 'defter', Defter.bolumler()], ['Araçlar', 'arac', Arac.bolumler()]], kut = el('div', { className: 'gnl' }), kis = el('div', { className: 'gnk', role: 'group', 'aria-label': 'Kişi' }), alt = el('div', {}), hep = el('input', { type: 'checkbox' }), hepL = el('label', { className: 'ck' }, hep, 'Aynısını bütün kullanıcılara uygula');
-  const mi = () => kim === 'misafir', acikMi = k => M[kim].has(k) === mi(), koy = (k, a) => { M[kim][a === mi() ? 'add' : 'delete'](k); };
+  const mi = () => kim === 'misafir', acikMi = k => M[kim].has(k) === mi(), koy = (k, a) => { M[kim][a === mi() ? 'add' : 'delete'](k); const c = BL.find(b => b[1] === k)?.[2]; if (mi() && a && c && !c.some(x => acikMi(x[0]))) for (const [x] of c) if (!HASSAS.includes(x)) M[kim].add(x); };
   function ciz() {
     kis.replaceChildren(...kl.map(([id, ad]) => el('button', { type: 'button', 'aria-pressed': String(id === kim), className: id === kim ? 'on' : '', onclick: () => { kim = id; ciz(); kut.scrollTop = 0; } }, ad)));
-    const kapali = []; kut.replaceChildren(...BL.flatMap(([ad, ust, l]) => {
-      const g = l.filter(([k]) => !mi() || MISAFIR.includes(k)); if (mi()) kapali.push(...l.filter(([k]) => !MISAFIR.includes(k) && !['arac', 'fav'].includes(k) && !k.startsWith('d-')).map(x => x[1])); if (!g.length) return []; const pasif = !mi() && ust && !acikMi(ust), hepsi = g.every(([k]) => acikMi(k));
+    kut.replaceChildren(...BL.flatMap(([ad, ust, l]) => {
+      const g = l, pasif = ust && !acikMi(ust), hepsi = g.every(([k]) => acikMi(k));
       return [el('div', { className: 'gnb' }, el('h3', {}, ad), pasif ? el('span', { className: 'hint' }, ad + ' sayfası gizli') : el('button', { type: 'button', className: 'lnk', onclick: () => { for (const [k] of g) koy(k, !hepsi); ciz(); } }, hepsi ? 'Hepsini gizle' : 'Hepsini göster')),
-        ...g.map(([k, t]) => { const c = el('input', { type: 'checkbox', checked: acikMi(k), disabled: pasif, onchange: () => { koy(k, c.checked); const y = kut.scrollTop; ciz(); kut.scrollTop = y; kut.querySelector('[data-k="' + k + '"]')?.focus(); } }); c.setAttribute('role', 'switch'); c.dataset.k = k; return el('label', { className: 'gns' + (pasif ? ' ps' : '') }, el('span', {}, t, k === 'report' ? el('small', {}, 'Hangi rapor sayfaları: Ayarlar, Kullanıcılar, Rapor sayfaları') : null), el('em', {}, c.checked && !pasif ? 'Görünür' : 'Gizli'), c); })];
+        ...g.map(([k, t]) => { const c = el('input', { type: 'checkbox', checked: acikMi(k), disabled: pasif, onchange: () => { koy(k, c.checked); const y = kut.scrollTop; ciz(); kut.scrollTop = y; kut.querySelector('[data-k="' + k + '"]')?.focus(); } }); c.setAttribute('role', 'switch'); c.dataset.k = k; return el('label', { className: 'gns' + (pasif ? ' ps' : '') }, el('span', {}, t, k === 'report' ? el('small', {}, 'Sayfaları Kullanıcılar ekranında, “Rapor sayfaları”ndan seçilir') : mi() && HASSAS.includes(k) ? el('small', {}, 'Özel bilgi içerir') : null), el('em', {}, c.checked && !pasif ? 'Görünür' : 'Gizli'), c); })];
     }));
-    hepL.hidden = mi() || kl.length < 3; alt.replaceChildren(el('p', { className: 'hint' }, mi() ? 'Şunlar müşteri, para ya da eczane bilgisi içerebildiği için giriş yapmadan açılmaz: ' + kapali.join(', ') + '.' : 'Gizlenen bölüm bu kişinin menüsünde, ana sayfasında, aramasında ve bildirimlerinde de çıkmaz. Siz her zaman hepsini görürsünüz.'), Defter.bagli() ? '' : el('p', { className: 'hint' }, 'Cihazlar henüz birbirine bağlı değil. Bu ayar şimdilik yalnızca ' + (D.mobile ? 'bu telefonda' : 'bu bilgisayarda') + ' geçerlidir; bağlantı kurulunca hepsine gider.'));
+    hepL.hidden = mi() || kl.length < 3; alt.replaceChildren(el('p', { className: 'hint' }, mi() ? 'Açtıklarınızı bu cihazın başına geçen herkes şifresiz görür ve kullanır.' : 'Gizlenen bölüm bu kişinin menüsünde, ana sayfasında, aramasında ve bildirimlerinde de çıkmaz. Siz her zaman hepsini görürsünüz.'), Defter.bagli() ? '' : el('p', { className: 'hint' }, 'Cihazlar henüz birbirine bağlı değil. Bu ayar şimdilik yalnızca ' + (D.mobile ? 'bu telefonda' : 'bu bilgisayarda') + ' geçerlidir; bağlantı kurulunca hepsine gider.'));
   }
   ciz(); modal('Kim neyi görsün?', [kis, kut, hepL, alt], async () => {
     if (hep.checked && !mi()) for (const [id] of kl) if (id !== 'misafir') M[id] = new Set(M[kim]);
-    for (const [id] of kl) { const y = [...M[id]].sort(); if (y.join() === ilk[id]) continue; const q = await Defter.gorunumYaz(id, y); if (q?.error) return q.error; ilk[id] = y.join(); } toast('Görünürlük kaydedildi'); render();
+    const mf = M.misafir; for (const [, u, l] of BL) if (u && !mf.has(u)) for (const [k] of l) mf.delete(k);
+    const oz = BL.flatMap(b => b[2]).filter(([k]) => HASSAS.includes(k) && mf.has(k) && !ilk.misafir.split(',').includes(k)); if (oz.length && !await ask('Şunlar şifresiz görünecek: ' + oz.map(x => x[1]).join(', ') + '. Bu cihazın başına geçen herkes görebilir. Açılsın mı?', 'Aç')) return 'Kaydedilmedi. İstemediklerinizi kapatıp yeniden kaydedin.'; const rp = mf.has('report') && !ilk.misafir.split(',').includes('report');
+    for (const [id] of kl) { const y = [...M[id]].sort(); if (y.join() === ilk[id]) continue; const q = await Defter.gorunumYaz(id, y); if (q?.error) return q.error; ilk[id] = y.join(); } toast('Görünürlük kaydedildi'); render(); if (rp && D.report) setTimeout(() => Rapor.izinler('misafir'));
   });
 }
 // Yedekten yükleme: hangi bölümün geleceği seçilir.
@@ -364,11 +372,11 @@ $('#zil').onclick = () => Defter.zilAc(); $('#zil').prepend(icon('zil')); $('#up
 let seen = Date.now(), timers = false; for (const n of ['pointerdown', 'pointermove', 'keydown', 'wheel', 'touchstart']) addEventListener(n, () => { seen = Date.now(); }, { passive: true });
 async function enter() {
   D = await api.load(); if (D.error) { D = null; return gate(); }
-  cur = S().settings.start; seen = Date.now(); $('#login').hidden = true; $('#app').hidden = false; $('#lp').value = ''; render(); check(); upCheck(); loadDuty(); Rapor.yukle(); Defter.yukle();
+  Defter.temizle(); Rapor.temizle(); Arac.temizle(); cur = S().settings.start; seen = Date.now(); $('#login').hidden = true; $('#app').hidden = false; $('#lp').value = ''; render(); check(); upCheck(); loadDuty(); Rapor.yukle(); Defter.yukle();
   startTimers();
 }
 function startTimers() {
-  if (!timers) { timers = true; setInterval(() => upCheck(), 20 * 60e3); setInterval(loadDuty, 60e3); setInterval(misafirYenile, 60e3); setInterval(() => { if (!document.hidden && ['all', 'kur'].includes(cur)) Kurlar.yukle(); }, 60e3); setInterval(() => { if (cur === 'report') Rapor.yukle(); if (cur === 'defter') Defter.yukle(); }, 5000); setInterval(() => { if (['all', 'duty'].includes(cur) && D && !D.guest) { Rapor.yukle(); Defter.yukle(); } }, 20000); setInterval(() => { const m = D && !D.guest && S().settings.lock; if (m && Date.now() - seen > m * 60e3) leave(); }, 5000); }
+  if (!timers) { timers = true; setInterval(() => upCheck(), 20 * 60e3); setInterval(loadDuty, 60e3); setInterval(misafirYenile, 60e3); setInterval(() => { if (!document.hidden && ['all', 'kur'].includes(cur)) Kurlar.yukle(); }, 60e3); setInterval(() => { if (cur === 'report') Rapor.yukle(); if (cur === 'defter') Defter.yukle(); }, 5000); setInterval(() => { if (['all', 'duty'].includes(cur) && ortakMi() || D?.guest && D.report) { Rapor.yukle(); Defter.yukle(); } }, 20000); setInterval(() => { const m = D && !D.guest && S().settings.lock; if (m && Date.now() - seen > m * 60e3) leave(); }, 5000); }
 }
 async function leave() { await api.logout(); Rapor.temizle(); Defter.temizle(); Arac.temizle(); Sayim.temizle(); Kurlar.temizle(); Kampanya.temizle(); $('#rtip').hidden = true; document.querySelectorAll('dialog[open]').forEach(d => d.close()); D = null; upd = null; miss = new Set(); $('#q').value = ''; for (const i of ['#view', '#nav', '#groups', '#quick', '#dlg']) $(i).replaceChildren(); $('#who').textContent = ''; gate(); }
 let canGuest = false;
@@ -382,8 +390,8 @@ function kisiler(adlar, son) {
 async function gate(form) {
   const s = await api.status(); document.documentElement.dataset.theme = s.theme; $('#bg').style.backgroundImage = bgUrl(s.bg, s.photo) || bgUrl('botanik');
   if (s.user) return enter();
-  const g = await api.guest(); canGuest = !g.error && (g.state.items.length > 0 || g.acik.some(k => k !== 'site'));
-  if (canGuest && !form) { D = { ...g, guest: true }; cur = 'all'; $('#login').hidden = true; $('#app').hidden = false; render(); loadDuty(); upCheck(); startTimers(); return; }
+  const g = await api.guest(); canGuest = !g.error && (g.state.items.length > 0 || g.acik.some(k => !['site', 'file', 'fav'].includes(k)));
+  if (canGuest && !form) { D = misafirD(g); cur = 'all'; $('#login').hidden = true; $('#app').hidden = false; render(); loadDuty(); upCheck(); Defter.yukle(); Rapor.yukle(); startTimers(); return; }
   D = null; kisiler(s.users || [], s.last); $('#lx').hidden = !canGuest; $('#app').hidden = true; $('#login').hidden = false; $('#lp').value = ''; $('#le').textContent = ''; $($('#lu').value || $('#lul').hidden ? '#lp' : '#lu').focus();
 }
 $('#login').onsubmit = async e => {

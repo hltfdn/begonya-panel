@@ -1,4 +1,4 @@
-window.BEGONYA_SURUM="1.22.0";window.BegonyaStore=(()=>{const abs=p=>/^([a-z]:[\\/]|\\\\)/i.test(p);const require=n=>({fs:{},path:{win32:{isAbsolute:abs},isAbsolute:p=>p.startsWith('/')},crypto:self.crypto})[n],module={};
+window.BEGONYA_SURUM="1.23.0";window.BegonyaStore=(()=>{const abs=p=>/^([a-z]:[\\/]|\\\\)/i.test(p);const require=n=>({fs:{},path:{win32:{isAbsolute:abs},isAbsolute:p=>p.startsWith('/')},crypto:self.crypto})[n],module={};
 // Ayarların okunması, doğrulanması ve güvenli yazılması. Her bilgisayarın kendi dosyası vardır.
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
 const COLORS = ['#c23f3c', '#d3753f', '#1f7a5c', '#2563a8', '#7a4fa3', '#c2681a', '#4b5563', '#b03a72'];
@@ -36,10 +36,14 @@ function clean(d, pc) {
   return { version: 1, settings: { pcName: str(s.pcName, 40) || pc, theme: one(s.theme, ['light', 'dark']), size: one(s.size, ['normal', 'small', 'large']), start,
     bg: one(s.bg, BGS), photo: /^arkaplan-\d+\.(jpe?g|png|webp)$/.test(s.photo) ? s.photo : '', lock: one(s.lock, [0, 5, 15, 30, 60]), pubSite: s.pubSite !== false, pubDuty: s.pubDuty !== false, chrome: s.chrome === true }, groups, items };
 }
-// Giriş yapılmadan görülebilecek kısım: yalnızca gizli olmayan siteler. Dosyalar hiç verilmez.
-const acikVar = s => [s.pubDuty && 'duty', s.pubSite && 'site'].filter(Boolean);
+// Giriş yapılmadan görülebilecek kısım: yalnızca misafire açılan türler; gizli işaretlenen siteler hiç verilmez.
+const acikVar = s => [s.pubDuty && 'duty', ...(s.pubSite ? ['site', 'fav'] : [])].filter(Boolean);
+// Misafire açılan bölümün çalışması için gereken çağrılar. Listede olmayan hiçbir çağrı giriş yapmadan çalışmaz.
+const df = ['defter', 'sayim', 'a-mesaj'], MISAFIR_API = { defterGet: df, defterYaz: df, defterSil: df, defterGeri: ['defter'], defterAc: ['d-site'], normUrl: ['defter'], sayimAl: ['sayim'], sayimVer: ['sayim'], sayimSil: ['sayim'], reportGet: ['report'], reportPage: ['report'], wa: df, kopyala: ['defter', 'sayim', 'arac', 'report'], resimKopyala: ['arac'], dosya: ['sayim', 'arac', 'defter'], tabloOku: ['sayim', 'd-oneri'] };
+const misafirApi = (n, acik) => Object.hasOwn(MISAFIR_API, n) && MISAFIR_API[n].some(k => acik.includes(k));
+const misafirKisi = acik => acik.length ? { id: 'misafir', name: 'Misafir', full: 'Misafir', admin: false, misafir: true, acik } : null;
 function guest(d, acik = acikVar(d.settings)) {
-  const items = acik.includes('site') ? d.items.filter(x => x.type === 'site' && !x.gizli) : [], g = new Set(items.map(x => x.group)), { theme, size, bg } = d.settings;
+  const items = d.items.filter(x => acik.includes(x.type) && !x.gizli), g = new Set(items.map(x => x.group)), { theme, size, bg } = d.settings;
   return { version: 1, settings: { pcName: '', start: 'all', theme, size, bg }, groups: d.groups.filter(x => g.has(x.id)), items };
 }
 function read(file, pc) {
@@ -62,6 +66,6 @@ function yedekOku(metin, pc) {
   if (y.tur !== 'begonya-yedek') { const ayar = clean(y, pc); return ayar && { ayar, defter: [], sayim: null, zaman: 0 }; }
   return { ayar: clean(y.ayar, pc), defter: Array.isArray(y.defter) ? y.defter : [], sayim: y.sayim && Array.isArray(y.sayim.sayim) ? y.sayim : null, zaman: Number.isFinite(y.zaman) ? y.zaman : 0 };
 }
-module.exports = { yedekYap, yedekOku, waAdres, guest, acikVar, defaults, clean, read, write, safeUrl, COLORS };
+module.exports = { yedekYap, yedekOku, waAdres, guest, acikVar, misafirApi, misafirKisi, defaults, clean, read, write, safeUrl, COLORS };
 
 return module.exports})();

@@ -1,8 +1,9 @@
 {
-  "version": "1.22.0",
-  "sha256": "3d16ddabca4b2266bd72bd411fc168b558e55d8d03fe274cfd51a65dcbdd500e",
+  "version": "1.23.0",
+  "sha256": "2aa8289e0f9a77390dab21e7d60069931eeb77591ca48e0286afc668ecd240ac",
   "motor": 45,
   "notlar": [
-    "Kim neyi görsün: kişi ve misafir için bölümleri göster veya gizle"
+    "Misafire Sayım dahil her bölüm açılıp gizlenebilir",
+    "Kullanıcılar ekranı yenilendi, belirlenen şifreler görülebilir"
   ]
 }

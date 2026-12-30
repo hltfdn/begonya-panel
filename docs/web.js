@@ -16,7 +16,7 @@
   const BK = 'begonya-bulut', bulut = window.BegonyaBulut, RK = 'begonya-rapor', idb = f => new Promise((ok, no) => { const o = indexedDB.open(RK, 1); o.onupgradeneeded = () => o.result.createObjectStore('d'); o.onerror = () => no(new Error('Telefonda dosya saklanamadı.')); o.onsuccess = () => { const t = o.result.transaction('d', 'readwrite'), q = f(t.objectStore('d')); t.oncomplete = () => { o.result.close(); ok(q.result); }; t.onerror = t.onabort = () => { o.result.close(); no(new Error('Telefonda yer yok.')); }; }; });
   const inflate = async d => { if (!window.DecompressionStream) throw new Error('Bu özellik için iPhone’unuzu güncelleyin (iOS 16.4 veya üstü).'); return new Uint8Array(await new Response(new Blob([d]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer()); };
   let yeni = null, eldeki = null;
-  const rep = window.BegonyaRaporlar.create({ disk: { read: () => JSON.parse(get(RK)), write: c => localStorage.setItem(RK, JSON.stringify(c)) }, user: () => au.view(), gizli: () => df.gizli().includes('report'),
+  const rep = window.BegonyaRaporlar.create({ disk: { read: () => JSON.parse(get(RK)), write: c => localStorage.setItem(RK, JSON.stringify(c)) }, user: () => kisi(), gizli: () => { const k = kisi(); return !!k && (k.misafir ? !k.acik.includes('report') : df.gizli().includes('report')); },
     source: async p => {
       if (get(BK)) return bulutKaynak();
       const f = yeni || (eldeki ||= await idb(s => s.get('dosya'))); if (!f) throw new Error('Excel dosyasını yeniden seçin.'); return { key: p + f.at + f.bytes.byteLength, at: f.at, read: () => window.BegonyaExcel.load(new Uint8Array(f.bytes), inflate) }; } });
@@ -35,9 +35,10 @@
   async function bagla(kod) { yon(); kod = String(kod).trim(); bulut.kodOku(kod, 'BEGONYA1'); const eski = get(BK); localStorage.setItem(BK, kod); paket = null; bakis = 0; try { await idb(s => s.delete('bulut')); const r = await rep.setFile('Bilgisayar'); await idb(s => s.delete('dosya')); eldeki = null; await df.bagla(await bulut.defterKod(kod)).catch(() => {});
       const l = await rep.list(); return await rget(rep.choose({ ...l.izin, [l.ben]: ['', ...l.sheets.map(s => s.ad)] })); } catch (e) { if (eski) localStorage.setItem(BK, eski); else localStorage.removeItem(BK); paket = null; throw e.kesik ? new Error('Bu kodla gönderilmiş rapor bulunamadı.') : e; } }
   const dkod = { get: () => get('begonya-defter-kod') || '', set: k => k ? localStorage.setItem('begonya-defter-kod', k) : localStorage.removeItem('begonya-defter-kod') };
-  const df = window.BegonyaDefter.create({ disk: { read: () => JSON.parse(get('begonya-defter')), write: d => { try { localStorage.setItem('begonya-defter', JSON.stringify(d)); } catch { throw new Error('Telefonda yer yok.'); } } }, kod: dkod, f: bf, user: () => au.view(), hesap: au }), ortak = async r => ({ ...r, ortak: await df.hesapGonder() }); df.esitle();
+  const df = window.BegonyaDefter.create({ disk: { read: () => JSON.parse(get('begonya-defter')), write: d => { try { localStorage.setItem('begonya-defter', JSON.stringify(d)); } catch { throw new Error('Telefonda yer yok.'); } } }, kod: dkod, f: bf, user: () => kisi(), hesap: au }), ortak = async r => ({ ...r, ortak: await df.hesapGonder() }); df.esitle();
   setInterval(() => { if (!document.hidden && au.active()) df.esitle(); }, 15000); document.addEventListener('visibilitychange', () => { if (!document.hidden) df.esitle(); });
   const paylas = async (f, m) => { if (navigator.canShare?.({ files: [f] })) { try { await navigator.share({ files: [f] }); return {}; } catch (e) { return e.name === 'AbortError' ? {} : { error: m }; } } const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); return {}; };
+  const kisi = () => au.view() || store.misafirKisi(acik());
   const acik = () => df.misafir(store.acikVar(state.settings));
   const raw = {
     sayimAl: (id, v) => df.sayimAl(id, v), sayimVer: (id, d, v) => df.sayimVer(id, d, v), sayimSil: id => df.sayimSil(id),
@@ -65,12 +66,12 @@
     status: async () => ({ user: au.view(), last: au.last(), users: au.adlar(), theme: state.settings.theme, bg: state.settings.bg, photo: photo(), version: window.BEGONYA_SURUM }),
     login: async (n, p) => { await df.tazele(); return { user: await au.login(n, p) }; }, logout: async () => { au.logout(); return {}; }, passwd: async (o, n) => ortak({ user: await au.change(o, n) }),
     setFull: async v => { const r = { user: au.setFull(v) }; df.hesapGonder(); return r; },
-    users: async () => ({ users: au.users() }), userAdd: async (n, p, f) => { await au.add(n, p, f); return ortak({}); }, userReset: async (i, p) => { await au.reset(i, p); return ortak({}); }, userDel: async i => { au.remove(i); return ortak({}); },
+    users: async () => ({ users: au.users() }), userSifre: async i => ({ sifre: await au.sifre(i) }), userAdd: async (n, p, f) => { await au.add(n, p, f); return ortak({}); }, userReset: async (i, p) => { await au.reset(i, p); return ortak({}); }, userDel: async i => { au.remove(i); return ortak({}); },
     load: async () => ({ gizli: df.gizli(), report: rep.can(), state, photo: photo(), pc: PC, version: window.BEGONYA_SURUM, autostart: false, colors: store.COLORS, user: au.view(), mobile: true }),
     save: async d => { const c = store.clean(d, PC); if (!c) return { error: 'Ayarlar geçersiz.' }; return write(c) ? { state, photo: photo() } : { error: 'Telefonda yer yok ya da gizli sekme açık.' }; },
     normUrl: async v => store.safeUrl(v),
     open: async id => { const x = (au.active() ? state : store.guest(state, acik())).items.find(i => i.id === id); if (!x) return { error: 'Kayıt bulunamadı.' }; if (x.type === 'file') return { error: 'Bu dosya eczane bilgisayarında, telefondan açılmaz.' }; go(x.target); return {}; },
-    guest: async () => ({ acik: acik(), state: store.guest(state, acik()), photo: photo(), colors: store.COLORS, version: window.BEGONYA_SURUM, mobile: true }),
+    guest: async () => ({ acik: acik(), report: rep.can(), state: store.guest(state, acik()), photo: photo(), colors: store.COLORS, version: window.BEGONYA_SURUM, mobile: true }),
     duty: async () => { if (!au.active() && !acik().includes('duty')) throw new Error('Önce giriş yapın.'); return duty(); }, kur: async z => { if (!au.active() && !acik().includes('kur')) throw new Error('Önce giriş yapın.'); return kur(z); }, upRestart: async () => ({}), map: async u => { go(u); return {}; },
     reveal: async () => ({}), missing: async () => [], pick: async () => [], autostart: async () => false, upCheck: async () => ({ update: null }), upInstall: async () => ({}), pathOf: () => '',
     photo: async () => {
@@ -91,7 +92,7 @@
   };
   // Giriş yapılmadan yalnızca bu çağrılar çalışır.
   const open = ['status', 'login', 'logout', 'upCheck', 'pathOf', 'guest', 'open', 'duty', 'kur', 'map', 'pdf']; window.api = {};
-  for (const [n, f] of Object.entries(raw)) window.api[n] = n === 'pathOf' ? f : async (...a) => { try { if (!open.includes(n) && !au.active()) throw new Error('Önce giriş yapın.'); return await f(...a); } catch (e) { return { error: e.message }; } };
+  for (const [n, f] of Object.entries(raw)) window.api[n] = n === 'pathOf' ? f : async (...a) => { try { if (!open.includes(n) && !au.active() && !store.misafirApi(n, acik())) throw new Error('Önce giriş yapın.'); return await f(...a); } catch (e) { return { error: e.message }; } };
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
   // Uygulamaya geri dönülünce yeni sürüm varsa (ve giriş yapılmamışsa) sayfa yenilenir.
   document.addEventListener('visibilitychange', async () => {

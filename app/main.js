@@ -35,17 +35,20 @@ const overlay = () => ({ color: '#00000000', symbolColor: ['botanik', 'adacayi']
 const photo = () => { const n = state.settings.photo, p = n && path.join(app.getPath('userData'), n); return p && fs.existsSync(p) ? pathToFileURL(p).href : ''; };
 const auto = () => process.platform === 'win32' && app.isPackaged ? app.getLoginItemSettings().openAtLogin : false;
 // Giriş yapılmadan yalnızca "open" işaretli çağrılar çalışır.
-const handle = (n, f, open) => ipcMain.handle(n, async (_e, ...a) => { try { if (!open && !au.active()) throw new Error('Önce giriş yapın.'); return await f(...a); } catch (e) { return { error: e.message }; } });
+const handle = (n, f, open) => ipcMain.handle(n, async (_e, ...a) => { try { if (!open && !au.active() && !store.misafirApi(n, acik())) throw new Error('Önce giriş yapın.'); return await f(...a); } catch (e) { return { error: e.message }; } });
 
 handle('status', () => (up.healthy(), { user: au.view(), last: au.last(), users: au.adlar(), theme: state.settings.theme, bg: state.settings.bg, photo: photo(), version: up.version }), true);
 const acik = () => dfr().misafir(store.acikVar(state.settings));
-handle('guest', () => ({ acik: acik(), state: store.guest(state, acik()), photo: photo(), colors: store.COLORS, version: up.version }), true);
+// Giriş yapan kişi; yoksa bir bölüm açıldıysa misafir.
+const kisi = () => au.view() || store.misafirKisi(acik()), raporGizli = () => { const k = kisi(); return !!k && (k.misafir ? !k.acik.includes('report') : dfr().gizli().includes('report')); };
+handle('guest', () => ({ acik: acik(), report: rep.can(), state: store.guest(state, acik()), photo: photo(), colors: store.COLORS, version: up.version }), true);
 const ortak = async r => ({ ...r, ortak: await dfr().hesapGonder() });
 handle('login', async (n, p) => { await dfr().tazele(); return { user: await au.login(n, p) }; }, true);
 handle('logout', () => { au.logout(); return {}; }, true);
 handle('passwd', async (o, n) => ortak({ user: await au.change(o, n) }));
 handle('setFull', v => { const r = { user: au.setFull(v) }; dfr().hesapGonder(); return r; });
 handle('users', () => ({ users: au.users() }));
+handle('userSifre', async i => ({ sifre: await au.sifre(i) }));
 handle('userAdd', async (n, p, f) => { await au.add(n, p, f); return ortak({}); });
 handle('userReset', async (i, p) => { await au.reset(i, p); return ortak({}); });
 handle('userDel', i => { au.remove(i); return ortak({}); });
@@ -67,7 +70,7 @@ handle('map', async u => { if (!/^https:\/\/www\.google\.com\/maps\?q=[\d.]+,[\d
 // Raporlar
 const rf = () => path.join(app.getPath('userData'), 'rapor.json');
 const rep = raporlar.create({
-  disk: { read: () => JSON.parse(fs.readFileSync(rf(), 'utf8')), write: c => { fs.writeFileSync(rf() + '.tmp', JSON.stringify(c)); fs.renameSync(rf() + '.tmp', rf()); } }, user: () => au.view(), gizli: () => dfr().gizli().includes('report'),
+  disk: { read: () => JSON.parse(fs.readFileSync(rf(), 'utf8')), write: c => { fs.writeFileSync(rf() + '.tmp', JSON.stringify(c)); fs.renameSync(rf() + '.tmp', rf()); } }, user: () => kisi(), gizli: () => raporGizli(),
   source: async p => { const s = await fs.promises.stat(p); if (s.size > 60e6) throw new Error('Dosya çok büyük.'); return { key: p + '|' + s.mtimeMs + '|' + s.size, at: s.mtimeMs, read: async () => excel.load(await fs.promises.readFile(p), d => zlib.inflateRawSync(d, { maxOutputLength: 200e6 })) }; }
 });
 // Telefon bağlantısı: kod Windows'un korumalı alanında saklanır, dosya değiştikçe rapor şifreli gönderilir.
@@ -84,7 +87,7 @@ setInterval(bGonder, 15000);
 // Ortak defterler: kodu ayrıdır, raporu açmaz.
 const gizli = ad => { const p = () => path.join(app.getPath('userData'), ad); let v = null; return { get() { if (v === null) { v = ''; try { const j = JSON.parse(fs.readFileSync(p(), 'utf8')); v = j.g ? safeStorage.decryptString(Buffer.from(j.g, 'base64')) : j.a || ''; } catch {} } return v; }, set(k) { v = k; if (!k) return fs.rmSync(p(), { force: true }); fs.writeFileSync(p(), JSON.stringify(safeStorage.isEncryptionAvailable() ? { g: safeStorage.encryptString(k).toString('base64') } : { a: k })); } }; };
 let df = null; const dff = () => path.join(app.getPath('userData'), 'defter.json');
-const dfr = () => df ||= defter.create({ disk: { read: () => { for (const f of [dff(), dff() + '.yedek']) try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch {} return null; }, write: d => { fs.writeFileSync(dff() + '.tmp', JSON.stringify(d)); try { fs.copyFileSync(dff(), dff() + '.yedek'); } catch {} fs.renameSync(dff() + '.tmp', dff()); } }, kod: gizli('defter-kod.json'), f: bfetch, user: () => au.view(), hesap: au });
+const dfr = () => df ||= defter.create({ disk: { read: () => { for (const f of [dff(), dff() + '.yedek']) try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch {} return null; }, write: d => { fs.writeFileSync(dff() + '.tmp', JSON.stringify(d)); try { fs.copyFileSync(dff(), dff() + '.yedek'); } catch {} fs.renameSync(dff() + '.tmp', dff()); } }, kod: gizli('defter-kod.json'), f: bfetch, user: () => kisi(), hesap: au });
 // Nöbetten 7, 3 ve 1 gün önce ve nöbet günü Windows bildirimi. Her biri bir kez gösterilir.
 async function nobetHatirlat() {
   if (!Notification.isSupported() || !duty) return; const h = nobet.hatirlat((await duty()).duty); if (!h) return;

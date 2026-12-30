@@ -96,7 +96,7 @@ const Rapor = (() => {
   // Yönetici her kişi için görünecek sayfaları seçer.
   async function sayfaSec(kisi) {
     const [l, u] = await Promise.all([api.reportList(), api.users()]); if (l.error || u.error) return toast(l.error || u.error);
-    const kisiler = [...u.users].sort((a, b) => b.admin - a.admin), izin = {}; for (const k of kisiler) izin[k.id] = new Set(l.izin[k.id] || (k.admin ? [''] : l.izin['*'] || []));
+    const kisiler = [...[...u.users].sort((a, b) => b.admin - a.admin), { id: 'misafir', name: 'Misafir (giriş yapmadan)' }], izin = {}; for (const k of kisiler) izin[k.id] = new Set(l.izin[k.id] || (k.admin ? [''] : k.id !== 'misafir' && l.izin['*'] || []));
     const kim = options(typeof kisi === 'string' ? kisi : l.ben, kisiler.map(k => [k.id, k.id === l.ben ? 'Siz (yönetici)' : k.name || 'İlk kullanıcı (henüz giriş yapmadı)'])), liste = el('div', { className: 'ssl' });
     const satir = (k, ad) => { const s = izin[kim.value], c = el('input', { type: 'checkbox', checked: s.has(k), onchange: () => { c.checked ? s.add(k) : s.delete(k); } }); return el('label', { className: 'ssr' }, c, ad); };
     const ciz = () => { const a = l.sheets.filter(x => !x.sekil), b = l.sheets.filter(x => x.sekil); liste.replaceChildren(satir('', 'Grafikler (özet rapor)'), ...(kisiler.find(z => z.id === kim.value)?.admin ? [] : [satir('#is', 'Yapılacaklar (ödemeler ve hedef)')]), ...a.map(x => satir(x.ad, x.ad)), ...(b.length ? [el('p', { className: 'hint' }, 'Kutu ve düğmelerden oluştuğu için eksik görünen sayfalar:')] : []), ...b.map(x => satir(x.ad, x.ad))); };

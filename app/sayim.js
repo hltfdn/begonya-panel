@@ -166,14 +166,14 @@ const Sayim = (() => {
     }
   }
   async function esitle(hep) {
-    if (esG || !L || !D || D.guest || !Defter.bagli()) return; esG = true; const once = es.hata;
+    if (esG || !L || !gorunur('sayim') || !Defter.bagli()) return; esG = true; const once = es.hata;
     try { const l = Defter.ortakSayimlar(), var_ = new Set(l.map(x => x.id.slice(4)));
       for (const x of l) { const id = x.id.slice(4); if (!L.some(y => y.id === id)) { const s = { id, ad: x.ad, basla: x.ilk, bitti: 0, kim: '', say: {}, ortak: 1, bekle: 1, v: 0, o: OrtakSayim.bos() }; const q = await api.sayimAl(id, 0); if (!L) return; if (q.error) throw new Error(q.error); if (!q.d) continue; L.unshift(s); s.kirli = kat(s, q.d) ? 1 : 0; s.v = q.v; s.bekle = 0; await Yerel.yaz('sayim', s, ...L.filter(y => y.ust === id)); L.sort((a, b) => b.basla - a.basla); yumusak(); } }
       const a = L.find(y => y.id === acik), kk = a && kokS(a); for (const s of L.filter(y => y.ortak && !y.ust && var_.has(y.id))) if (hep || s === kk || s.kirli) await esitS(s); es = { son: Date.now(), hata: '' };
     } catch (e) { es.hata = e.message; } finally { esG = false; } if (es.hata !== once) yumusak(); else { const p = $('#sayim .oso'); if (p) p.textContent = ortakYazi(); }
   }
   const ortakYazi = () => es.hata ? 'Gönderilemedi: ' + es.hata + ' Okumalar bu cihazda duruyor, bağlantı gelince gönderilir.' : es.son ? 'Son eşitleme ' + new Date(es.son).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit', second: '2-digit' }) : 'Eşitleniyor…';
-  setInterval(() => { if (!D || D.guest || document.hidden || !L) return; if (cur === 'sayim') { if (cizB) yumusak(); if (tik % 2 === 0) Defter.yukle(); esitle(acik ? tik % 12 === 1 : tik % 3 === 1); tik++; } else if (L.some(s => s.ortak && s.kirli)) esitle(); }, 5000);
+  setInterval(() => { if (!gorunur('sayim') || document.hidden || !L) return; if (cur === 'sayim') { if (cizB) yumusak(); if (tik % 2 === 0) Defter.yukle(); esitle(acik ? tik % 12 === 1 : tik % 3 === 1); tik++; } else if (L.some(s => s.ortak && s.kirli)) esitle(); }, 5000);
   async function ortakYap(s) { s.ortak = 1; s.kirli = 1; s.v = 0; s.bekle = 0; for (const x of [s, ...L.filter(y => y.ust === s.id)]) { iz(x); await Yerel.yaz('sayim', x); } const q = await Defter.sayimYaz({ id: 'sym-' + s.id, ad: s.ad, tarih: dayKey() }); if (q.error) return; ciz(); esitle(); }
   const ortakKutu = s => { if (s.ust) return null; if (s.ortak) return el('div', { className: 'osk' }, el('span', { className: 'tag tyk' }, 'Birlikte sayım'), el('span', {}, kisiler2(s)), el('small', { className: 'oso', role: 'status' }, ortakYazi())); return Defter.bagli() && !s.bitti ? el('button', { className: 'btn', onclick: async () => { if (await ask('“' + s.ad + '” bütün bağlı telefon ve bilgisayarlarda açılsın mı? Herkes aynı anda sayabilir.', 'Aç')) ortakYap(s); } }, 'Birlikte sayıma aç') : null; };
   const kisiler2 = s => { const l = [...new Set([s, ...L.filter(x => x.ust === s.id)].flatMap(x => Object.values(x.o?.kim || {})).filter(Boolean))]; return l.length ? 'Sayan: ' + l.join(', ') : 'Diğer cihazlarda Sayım sayfasını açın, bu sayım kendiliğinden görünür.'; };

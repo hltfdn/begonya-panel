@@ -8,7 +8,7 @@ function create({ disk, user, source, gizli = () => false }) {
     return { path: typeof c.path === 'string' ? c.path : '', izin, duzenli: (Array.isArray(c.duzenli) ? c.duzenli : []).filter(x => x && typeof x.ad === 'string' && x.ad.trim() && x.gun >= 1 && x.gun <= 31).slice(0, 100).map(x => ({ ad: x.ad.trim().slice(0, 80), gun: Math.round(x.gun), v: Number.isFinite(x.v) && x.v > 0 ? x.v : 0 })), sahip: typeof c.sahip === 'string' ? c.sahip : '' }; };
   const admin = () => !!user()?.admin, need = ok => { if (!ok) throw new Error('Bu işlem için yetkiniz yok.'); };
   // Yöneticinin kendi listesi yoksa yalnızca grafikler açılır.
-  const seen = c => { const u = user(); if (u && !u.admin && gizli()) return []; const l = u ? c.izin[u.id] || (u.admin ? [''] : c.izin['*'] || []) : []; return u?.admin && !l.includes('#is') ? ['#is', ...l] : l; }, can = () => { const c = cfg(); return admin() || (!!c.path && seen(c).length > 0); };
+  const seen = c => { const u = user(); if (u && !u.admin && gizli()) return []; const l = u ? c.izin[u.id] || (u.admin ? [''] : !u.misafir && c.izin['*'] || []) : []; return u?.admin && !l.includes('#is') ? ['#is', ...l] : l; }, can = () => { const c = cfg(); return admin() || (!!c.path && seen(c).length > 0); };
   let last = null;
   async function scan(path) {
     const s = await source(path); if (last?.key === s.key) return;
