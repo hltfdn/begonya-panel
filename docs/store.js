@@ -1,4 +1,4 @@
-window.BEGONYA_SURUM="1.21.0";window.BegonyaStore=(()=>{const abs=p=>/^([a-z]:[\\/]|\\\\)/i.test(p);const require=n=>({fs:{},path:{win32:{isAbsolute:abs},isAbsolute:p=>p.startsWith('/')},crypto:self.crypto})[n],module={};
+window.BEGONYA_SURUM="1.22.0";window.BegonyaStore=(()=>{const abs=p=>/^([a-z]:[\\/]|\\\\)/i.test(p);const require=n=>({fs:{},path:{win32:{isAbsolute:abs},isAbsolute:p=>p.startsWith('/')},crypto:self.crypto})[n],module={};
 // Ayarların okunması, doğrulanması ve güvenli yazılması. Her bilgisayarın kendi dosyası vardır.
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
 const COLORS = ['#c23f3c', '#d3753f', '#1f7a5c', '#2563a8', '#7a4fa3', '#c2681a', '#4b5563', '#b03a72'];
@@ -37,9 +37,10 @@ function clean(d, pc) {
     bg: one(s.bg, BGS), photo: /^arkaplan-\d+\.(jpe?g|png|webp)$/.test(s.photo) ? s.photo : '', lock: one(s.lock, [0, 5, 15, 30, 60]), pubSite: s.pubSite !== false, pubDuty: s.pubDuty !== false, chrome: s.chrome === true }, groups, items };
 }
 // Giriş yapılmadan görülebilecek kısım: yalnızca gizli olmayan siteler. Dosyalar hiç verilmez.
-function guest(d) {
-  const items = d.settings.pubSite ? d.items.filter(x => x.type === 'site' && !x.gizli) : [], g = new Set(items.map(x => x.group)), { theme, size, bg, pubSite, pubDuty } = d.settings;
-  return { version: 1, settings: { pcName: '', start: 'all', theme, size, bg, pubSite, pubDuty }, groups: d.groups.filter(x => g.has(x.id)), items };
+const acikVar = s => [s.pubDuty && 'duty', s.pubSite && 'site'].filter(Boolean);
+function guest(d, acik = acikVar(d.settings)) {
+  const items = acik.includes('site') ? d.items.filter(x => x.type === 'site' && !x.gizli) : [], g = new Set(items.map(x => x.group)), { theme, size, bg } = d.settings;
+  return { version: 1, settings: { pcName: '', start: 'all', theme, size, bg }, groups: d.groups.filter(x => g.has(x.id)), items };
 }
 function read(file, pc) {
   for (const f of [file, file + '.yedek']) {
@@ -61,6 +62,6 @@ function yedekOku(metin, pc) {
   if (y.tur !== 'begonya-yedek') { const ayar = clean(y, pc); return ayar && { ayar, defter: [], sayim: null, zaman: 0 }; }
   return { ayar: clean(y.ayar, pc), defter: Array.isArray(y.defter) ? y.defter : [], sayim: y.sayim && Array.isArray(y.sayim.sayim) ? y.sayim : null, zaman: Number.isFinite(y.zaman) ? y.zaman : 0 };
 }
-module.exports = { yedekYap, yedekOku, waAdres, guest, defaults, clean, read, write, safeUrl, COLORS };
+module.exports = { yedekYap, yedekOku, waAdres, guest, acikVar, defaults, clean, read, write, safeUrl, COLORS };
 
 return module.exports})();

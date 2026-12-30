@@ -38,7 +38,8 @@ const auto = () => process.platform === 'win32' && app.isPackaged ? app.getLogin
 const handle = (n, f, open) => ipcMain.handle(n, async (_e, ...a) => { try { if (!open && !au.active()) throw new Error('Önce giriş yapın.'); return await f(...a); } catch (e) { return { error: e.message }; } });
 
 handle('status', () => (up.healthy(), { user: au.view(), last: au.last(), users: au.adlar(), theme: state.settings.theme, bg: state.settings.bg, photo: photo(), version: up.version }), true);
-handle('guest', () => ({ state: store.guest(state), photo: photo(), colors: store.COLORS, version: up.version }), true);
+const acik = () => dfr().misafir(store.acikVar(state.settings));
+handle('guest', () => ({ acik: acik(), state: store.guest(state, acik()), photo: photo(), colors: store.COLORS, version: up.version }), true);
 const ortak = async r => ({ ...r, ortak: await dfr().hesapGonder() });
 handle('login', async (n, p) => { await dfr().tazele(); return { user: await au.login(n, p) }; }, true);
 handle('logout', () => { au.logout(); return {}; }, true);
@@ -48,11 +49,11 @@ handle('users', () => ({ users: au.users() }));
 handle('userAdd', async (n, p, f) => { await au.add(n, p, f); return ortak({}); });
 handle('userReset', async (i, p) => { await au.reset(i, p); return ortak({}); });
 handle('userDel', i => { au.remove(i); return ortak({}); });
-handle('load', () => ({ report: rep.can(), state, photo: photo(), pc, version: up.version, autostart: auto(), colors: store.COLORS, user: au.view() }));
+handle('load', () => ({ gizli: dfr().gizli(), report: rep.can(), state, photo: photo(), pc, version: up.version, autostart: auto(), colors: store.COLORS, user: au.view() }));
 handle('save', d => { const c = store.clean(d, pc); if (!c) return { error: 'Ayarlar geçersiz.' }; store.write(file(), c); state = c; try { win.setTitleBarOverlay(overlay()); } catch {} return { state, photo: photo() }; });
 handle('normUrl', v => store.safeUrl(v));
 handle('open', async id => {
-  const x = (au.active() ? state : store.guest(state)).items.find(i => i.id === id); if (!x) return { error: 'Kayıt bulunamadı.' };
+  const x = (au.active() ? state : store.guest(state, acik())).items.find(i => i.id === id); if (!x) return { error: 'Kayıt bulunamadı.' };
   if (x.type === 'site') return chrome.open(x.target);
   if (!fs.existsSync(x.target)) return { error: 'Dosya bulunamadı. Taşınmış, silinmiş ya da ağ bağlantısı kapalı olabilir.' };
   const e = await shell.openPath(x.target); return e ? { error: 'Dosya açılamadı: ' + e } : {};
@@ -60,13 +61,13 @@ handle('open', async id => {
 handle('upCheck', async () => ({ update: await up.check() }), true);
 handle('upInstall', async () => { await up.install(); return {}; }, true);
 handle('upRestart', () => { setTimeout(() => { app.relaunch(); app.quit(); }, 600); return {}; }, true);
-handle('duty', () => { if (!au.active() && !state.settings.pubDuty) throw new Error('Önce giriş yapın.'); return duty(); }, true);
-let kur = null; handle('kur', z => kur(z));
+handle('duty', () => { if (!au.active() && !acik().includes('duty')) throw new Error('Önce giriş yapın.'); return duty(); }, true);
+let kur = null; handle('kur', z => { if (!au.active() && !acik().includes('kur')) throw new Error('Önce giriş yapın.'); return kur(z); }, true);
 handle('map', async u => { if (!/^https:\/\/www\.google\.com\/maps\?q=[\d.]+,[\d.]+$/.test(u) && !['https://www.beo.org.tr/nobetci-eczaneler', 'https://www.haremaltin.com/', 'http://ygckiymetlimadenler.com/'].includes(u)) throw new Error('Geçersiz adres.'); return chrome.open(u); }, true);
 // Raporlar
 const rf = () => path.join(app.getPath('userData'), 'rapor.json');
 const rep = raporlar.create({
-  disk: { read: () => JSON.parse(fs.readFileSync(rf(), 'utf8')), write: c => { fs.writeFileSync(rf() + '.tmp', JSON.stringify(c)); fs.renameSync(rf() + '.tmp', rf()); } }, user: () => au.view(),
+  disk: { read: () => JSON.parse(fs.readFileSync(rf(), 'utf8')), write: c => { fs.writeFileSync(rf() + '.tmp', JSON.stringify(c)); fs.renameSync(rf() + '.tmp', rf()); } }, user: () => au.view(), gizli: () => dfr().gizli().includes('report'),
   source: async p => { const s = await fs.promises.stat(p); if (s.size > 60e6) throw new Error('Dosya çok büyük.'); return { key: p + '|' + s.mtimeMs + '|' + s.size, at: s.mtimeMs, read: async () => excel.load(await fs.promises.readFile(p), d => zlib.inflateRawSync(d, { maxOutputLength: 200e6 })) }; }
 });
 // Telefon bağlantısı: kod Windows'un korumalı alanında saklanır, dosya değiştikçe rapor şifreli gönderilir.

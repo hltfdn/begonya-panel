@@ -1,9 +1,8 @@
 {
-  "version": "1.21.0",
-  "sha256": "b4788bd21fa286d363cc53337630f0d58025a25a2a694abba1e7c19a3abf0a34",
+  "version": "1.22.0",
+  "sha256": "3d16ddabca4b2266bd72bd411fc168b558e55d8d03fe274cfd51a65dcbdd500e",
   "motor": 45,
   "notlar": [
-    "Yeni Kurlar sayfası: Dünya Katılım döviz kurları, altın ve çevirici",
-    "Ana sayfada dolar, euro, gram ve çeyrek altın"
+    "Kim neyi görsün: kişi ve misafir için bölümleri göster veya gizle"
   ]
 }

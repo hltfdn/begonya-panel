@@ -26,6 +26,8 @@ const TUR = {
   iz: { ad: 160, defter: 12, tur: ['Ekledi', 'Değiştirdi', 'Sildi', 'Geri aldı'] }
 };
 // Silinen kayıt 30 gün çöp kutusunda bekler (s: silinme zamanı, sk: silen). Bunlar beklemeden silinir.
+// Giriş yapmadan açılabilen bölümler. Müşteri ve para bilgisi içerenler buraya hiç eklenmez.
+const MISAFIR = ['duty', 'site', 'kur', 'a-hesap', 'a-ims'];
 const COPGUN = 30 * 864e5, KALICI = ['iz', 'hazir', 'duzen', 'osayim'], mezar = (r, u) => ({ id: r.id, k: r.k, u, ilk: r.ilk, kim: r.kim, x: 1 });
 const SAKLA = 180 * 864e5, metin = (v, n) => typeof v === 'string' ? v.replace(/[\u0000-\u0009\u000b-\u001f]/g, ' ').trim().slice(0, n) : '';
 function temiz(r) {
@@ -68,11 +70,15 @@ function create({ disk, kod, f, user, hesap }) {
   function esitle() { return is ||= tur().catch(e => { hata = e.message; }).finally(() => { is = null; }); }
   const sk = id => { giris(); const k = kod.get(); if (!k) throw new Error('Cihazlar henüz bağlanmamış.'); if (!/^[\w-]{8,60}$/.test(id)) throw new Error('Sayım bulunamadı.'); return bulut.sayimKod(k, id); };
   const giris = () => { const u = user(); if (!u) throw new Error('Önce giriş yapın.'); return u; }, yon = () => { if (!giris().admin) throw new Error('Bu işlem için yetkiniz yok.'); };
+  // Görünürlük: kişi için gizlenen bölümler, misafir için açılanlar. Kayıt yoksa kişi her şeyi görür, misafir varsayılanı.
+  const gorunum = id => { const x = d.kayit.find(r => r.id === 'gorunum-' + id && !r.x); return x ? x.metin.split(',').filter(Boolean) : null; }, gizli = () => { const u = user(); return u && !u.admin && gorunum(u.id) || []; };
+  const misafir = v => (gorunum('misafir') || v).filter(k => MISAFIR.includes(k));
+  const saklimi = r => { const g = gizli(); return r.id.startsWith('gorunum-') || !KALICI.includes(r.k) && r.k !== 'mesaj' && (g.includes('defter') || g.includes('d-' + r.k)); };
   // İşlem geçmişini ve geçmiş kasa kayıtlarını yalnızca yetkili kişi görür.
-  const gizle = r => r.k === 'iz' || r.k === 'kasa' && r.tarih < bugun(-1), gor = cop => { const l = d.kayit.filter(r => !r.x && !!r.s === !!cop), u = user(); return u?.admin ? l : l.filter(r => !gizle(r)).map(r => r.kim === 'Yönetici' || r.sk === 'Yönetici' ? { ...r, kim: r.kim === 'Yönetici' ? 'Eczane' : r.kim, ...(r.s ? { sk: r.sk === 'Yönetici' ? 'Eczane' : r.sk } : {}) } : r); };
+  const gizle = r => r.k === 'iz' || r.k === 'kasa' && r.tarih < bugun(-1), gor = cop => { const l = d.kayit.filter(r => !r.x && !!r.s === !!cop), u = user(); return u?.admin ? l : l.filter(r => !gizle(r) && !saklimi(r)).map(r => r.kim === 'Yönetici' || r.sk === 'Yönetici' ? { ...r, kim: r.kim === 'Yönetici' ? 'Eczane' : r.kim, ...(r.s ? { sk: r.sk === 'Yönetici' ? 'Eczane' : r.sk } : {}) } : r); };
   const adi = u => u.full || (u.admin ? 'Yönetici' : u.name), izle = (u, tur, r) => { if (!['iz', 'hazir', 'duzen'].includes(r.k)) d.kayit = birlestir(d.kayit, [{ id: globalThis.crypto.randomUUID(), k: 'iz', u: Date.now(), kim: adi(u), ad: r.ad || r.barkod || '', defter: r.k, tur }]); };
   const canli = () => d.kayit.filter(r => !r.x && !r.s && r.k !== 'iz').length;
-  const durum = () => ({ kayit: gor(), cop: gor(true), bagli: !!kod.get(), son, hata });
+  const durum = () => ({ kayit: gor(), cop: gor(true), bagli: !!kod.get(), son, hata, gizli: gizli() });
   async function bagla(k) {
     await is; const eski = [kod.get(), d.v]; kod.set(k); d.v = 0; kirli = true; hata = ''; await esitle(); if (hata) { const h = hata; kod.set(eski[0]); d.v = eski[1]; hata = ''; throw new Error(h); } yazDisk();
   }
@@ -85,21 +91,21 @@ function create({ disk, kod, f, user, hesap }) {
     async sayimAl(id, v) { const k = await sk(id), s = await bulut.surum(f, k); if (s === null) return { v: 0 }; if (s === v) return { v, ayni: true }; const p = await bulut.indir(f, k); return p ? { v: p.v, d: await bulut.coz(k, p) } : { v: 0 }; },
     async sayimVer(id, nesne, v) { const k = await sk(id); try { await bulut.gonder(f, k, nesne, v + 1); return { v: v + 1 }; } catch (e) { if (e.izin && await bulut.surum(f, k) !== (v || null)) return { cakisma: true }; throw e; } },
     async sayimSil(id) { await bulut.sil(f, await sk(id)); return {}; },
-    esitle, hesapGonder, tazele, bagla, get: () => { giris(); return durum(); }, bul: id => d.kayit.find(r => r.id === id && !r.x && !r.s),
+    gizli, misafir, esitle, hesapGonder, tazele, bagla, get: () => { giris(); return durum(); }, bul: id => d.kayit.find(r => r.id === id && !r.x && !r.s),
     yaz(r) { const u = giris(), z = d.kayit.find(x => x.id === r?.id), e = z?.s ? mezar(z, z.u) : z, t = temiz({ ...r, k: e ? e.k : r?.k, u: Math.max(Date.now(), (e?.u || 0) + 1), ilk: e?.ilk || Date.now(), kim: e && !e.x && e.kim || adi(u), x: 0, s: 0 }); if (t?.k === 'iz') throw new Error('Geçmiş değiştirilemez.'); if (t?.k === 'duzen' && !u.admin) throw new Error('Bu işlem için yetkiniz yok.'); if (!t || !(t.ad || t.barkod)) throw new Error('Kayıt boş olamaz.');
       if (!u.admin && (gizle(t) || e && !e.x && gizle(e))) throw new Error('Yalnızca bugünün ve dünün kasası yazılabilir.');
       if ((!e || e.x) && canli() >= 5000 - IZ) throw new Error('Defter dolu. Eski kayıtları silin.'); d.kayit = [...d.kayit.filter(x => x.id !== t.id), t]; izle(u, e && !e.x ? 'Değiştirdi' : 'Ekledi', t); degis(); return durum(); },
     // Çöp kutusundaki kaydı yalnızca yetkili kişi bekletmeden silebilir. tasi: aynı kayıt başka güne yazıldı, eskisi çöpe düşmez.
-    geriAl(id) { const u = giris(), e = d.kayit.find(x => x.id === id && !x.x && x.s); if (!e || !u.admin && gizle(e)) throw new Error('Bu kayıt artık çöp kutusunda değil.'); if (canli() >= 5000 - IZ) throw new Error('Defter dolu. Eski kayıtları silin.'); const { s, sk, ...r } = e; d.kayit = [...d.kayit.filter(x => x !== e), { ...r, u: Math.max(Date.now(), e.u + 1) }]; izle(u, 'Geri aldı', e); degis(); return durum(); },
+    geriAl(id) { const u = giris(), e = d.kayit.find(x => x.id === id && !x.x && x.s); if (!e || !u.admin && (gizle(e) || saklimi(e))) throw new Error('Bu kayıt artık çöp kutusunda değil.'); if (canli() >= 5000 - IZ) throw new Error('Defter dolu. Eski kayıtları silin.'); const { s, sk, ...r } = e; d.kayit = [...d.kayit.filter(x => x !== e), { ...r, u: Math.max(Date.now(), e.u + 1) }]; izle(u, 'Geri aldı', e); degis(); return durum(); },
     copSil(id) { yon(); const e = d.kayit.find(x => x.id === id && !x.x && x.s); if (e) { d.kayit = [...d.kayit.filter(x => x !== e), mezar(e, Math.max(Date.now(), e.u + 1))]; degis(); } return durum(); },
     // Yedek: yalnızca kişinin görebildiği kayıtlar. Geri yüklerken duran kayıtlara dokunulmaz, eksik olanlar eklenir.
     yedek: () => { giris(); return gor().filter(r => !KALICI.includes(r.k)); },
     yukle(l) { const u = giris(); let n = 0; const m = new Map(d.kayit.map(r => [r.id, r])); let c = canli(); for (const h of Array.isArray(l) ? l : []) { const r = temiz(h); if (!r || r.x || r.s || KALICI.includes(r.k) || !u.admin && gizle(r)) continue; const e = m.get(r.id); if (e && !e.x && !e.s) continue; if (c >= 5000 - IZ) break; m.set(r.id, { ...r, u: Math.max(Date.now(), (e?.u || 0) + 1) }); n++; c++; }
       if (n) { d.kayit = [...m.values()]; izle(u, 'Ekledi', { k: 'yedek', ad: n + ' kayıt yedekten yüklendi' }); degis(); } return { ...durum(), n }; },
-    sil(id, tasi) { const s = giris(), e = d.kayit.find(x => x.id === id && !x.x && !x.s); if (e && !s.admin && gizle(e)) throw new Error('Kayıt bulunamadı.'); if (e?.k === 'iz') throw new Error('Geçmiş silinemez.'); if (e?.k === 'duzen' && !s.admin) throw new Error('Bu işlem için yetkiniz yok.'); if (e) { d.kayit = [...d.kayit.filter(x => x !== e), KALICI.includes(e.k) || tasi && ['kasa', 'isi'].includes(e.k) ? mezar(e, Math.max(Date.now(), e.u + 1)) : { ...e, u: Math.max(Date.now(), e.u + 1), s: Date.now(), sk: adi(s) }]; izle(s, 'Sildi', e); degis(); } return durum(); },
+    sil(id, tasi) { const s = giris(), e = d.kayit.find(x => x.id === id && !x.x && !x.s); if (e && !s.admin && (gizle(e) || saklimi(e))) throw new Error('Kayıt bulunamadı.'); if (e?.k === 'iz') throw new Error('Geçmiş silinemez.'); if (e?.k === 'duzen' && !s.admin) throw new Error('Bu işlem için yetkiniz yok.'); if (e) { d.kayit = [...d.kayit.filter(x => x !== e), KALICI.includes(e.k) || tasi && ['kasa', 'isi'].includes(e.k) ? mezar(e, Math.max(Date.now(), e.u + 1)) : { ...e, u: Math.max(Date.now(), e.u + 1), s: Date.now(), sk: adi(s) }]; izle(s, 'Sildi', e); degis(); } return durum(); },
     async katil(k) { yon(); k = String(k || '').trim(); bulut.kodOku(k, 'BEGONYA2'); if (await bulut.surum(f, k) === null) throw new Error('Bu kodla kurulmuş bir bağlantı bulunamadı.'); await bagla(k); return durum(); },
     kodu() { yon(); return kod.get(); },
     async birak(sil) { await is; const k = kod.get(); if (sil && k) await bulut.sil(f, k); kod.set(''); d.v = 0; kirli = true; hata = ''; yazDisk(); return durum(); }
   };
 }
-module.exports = { create, birlestir, temiz, TUR };
+module.exports = { create, birlestir, temiz, TUR, MISAFIR };

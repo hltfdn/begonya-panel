@@ -50,33 +50,46 @@ function over(e, fn) {
 }
 const VIEWS = { all: 'Tümü', duty: 'Nöbetçi eczaneler', report: 'Raporlar', defter: 'Defterler', sayim: 'Sayım', arac: 'Araçlar', kur: 'Kurlar', fav: 'Favoriler', site: 'Web siteleri', file: 'Dosyalar' };
 const KISAAD = { all: 'Ana sayfa', duty: 'Nöbetçi', report: 'Raporlar', defter: 'Defterler', sayim: 'Sayım', arac: 'Araçlar', kur: 'Kurlar', fav: 'Favoriler', site: 'Siteler' }, OZEL = ['duty', 'report', 'defter', 'sayim', 'arac', 'kur'];
+// Görünürlük: yetkili kişinin seçimi. Listeler sayfa, defter ve araç tanımlarından gelir; yeni eklenen bölüm ayar ekranına kendiliğinden düşer.
+// Yeni bölüm kullanıcılara açık, misafire kapalı başlar.
+const MISAFIR = ['duty', 'site', 'kur', 'a-hesap', 'a-ims'];
+function gorunur(k) {
+  if (!D) return false; if (k === 'all') return true; const m = D.guest, ac = x => m ? (D.acik || []).includes(x) : !(D.gizli || []).includes(x);
+  if (k === 'arac') return (m || ac('arac')) && Arac.bolumler().some(b => ac(b[0]));
+  if (k === 'defter') return !m && ac('defter') && Defter.bolumler().some(b => ac(b[0]));
+  if (k === 'fav') return ac(m ? 'site' : 'fav'); if (k.startsWith('d-')) return !m && ac('defter') && ac(k); if (k.startsWith('a-')) return (m || ac('arac')) && ac(k); return ac(k);
+}
+// Ayar başka cihazda ya da bu ekranda değişti.
+async function gizliDegis() { const kim = D, x = await api.load(); if (D !== kim || x.error) return; D.gizli = x.gizli; D.report = x.report; if (!D.report) Rapor.temizle(); else Rapor.yukle(); render(); }
+async function misafirYenile() { if (!D?.guest) return; const kim = D, g = await api.guest(); if (D !== kim || g.error || JSON.stringify([g.acik, g.state]) === JSON.stringify([D.acik, D.state]) || document.querySelector('dialog[open]')) return; D = { ...g, guest: true }; render(); loadDuty(); }
 const inView = (x, v) => !OZEL.includes(v) && (v === 'all' || (v === 'fav' ? x.fav : v === 'site' || v === 'file' ? x.type === v : x.group === v));
 function render() {
   const s = S(), root = document.documentElement; root.dataset.theme = s.settings.theme; root.dataset.size = s.settings.size; $('#pc').textContent = s.settings.pcName; $('#who').textContent = D.user?.name || ''; $('#warn').hidden = !D.user?.initial; document.body.classList.toggle('guest', !!D.guest); clock();
   $('#bg').style.backgroundImage = bgUrl(s.settings.bg) || bgUrl('botanik');
-  const fav = s.items.filter(x => x.fav); $('#quick').replaceChildren(...fav.map(x => { const [t, c] = look(x); return el('button', { className: 'chip', title: x.name, onclick: () => openItem(x) }, el('span', { className: 'ic', style: 'background-color:' + c }, t), el('span', {}, x.name)); }));
-  if (!fav.length && !D.guest) $('#quick').append(el('span', { className: 'qh' }, 'Sık kullandıklarınızı yıldızlayın, burada tek tıkla açılsın.'));
-  if (!VIEWS[cur] && !s.groups.some(g => g.id === cur)) cur = 'all'; if (cur === 'report' && !D.report || D.guest && ['defter', 'sayim', 'arac', 'kur'].includes(cur)) cur = 'all';
+  const ogeler = s.items.filter(x => gorunur(x.type)), ogeli = gorunur('site') || gorunur('file'); for (const [c, k] of [['nosite', 'site'], ['nofile', 'file']]) document.body.classList.toggle(c, !gorunur(k)); document.body.classList.toggle('noge', !ogeli);
+  const fav = gorunur('fav') ? ogeler.filter(x => x.fav) : []; $('#quick').replaceChildren(...fav.map(x => { const [t, c] = look(x); return el('button', { className: 'chip', title: x.name, onclick: () => openItem(x) }, el('span', { className: 'ic', style: 'background-color:' + c }, t), el('span', {}, x.name)); }));
+  if (!fav.length && !D.guest && ogeli && gorunur('fav')) $('#quick').append(el('span', { className: 'qh' }, 'Sık kullandıklarınızı yıldızlayın, burada tek tıkla açılsın.'));
+  if (!VIEWS[cur] && !s.groups.some(g => g.id === cur)) cur = 'all'; if (cur === 'report' && !D.report || !(VIEWS[cur] ? gorunur(cur) : ogeli)) cur = 'all';
   document.body.dataset.view = VIEWS[cur] ? cur : 'grup';
-  const nav = (id, name, color) => el('button', { className: 'navb' + (cur === id ? ' on' : ''), onclick: () => { if (cur === id && id === 'sayim') Sayim.ana(); cur = id; Defter.kapat(); Arac.kapat(); $('#q').value = ''; render(); (D.mobile ? $('#app') : $('#view')).scrollTop = 0; } }, color ? el('i', { className: 'dot', style: 'background:' + color }) : icon(id), el('span', {}, name), D.mobile || OZEL.includes(id) ? null : el('small', {}, String(s.items.filter(x => inView(x, id)).length)));
-  $('#nav').replaceChildren(...Object.entries(VIEWS).filter(([k]) => !D.guest || (!['file', 'defter', 'sayim', 'arac', 'kur'].includes(k) && (k !== 'duty' || s.settings.pubDuty))).filter(([k]) => k !== 'report' || D.report).filter(([k]) => !D.mobile || k !== 'file' && k !== 'kur' && (D.guest || !['fav', 'site'].includes(k))).map(([k, v]) => nav(k, D.mobile ? KISAAD[k] : v)));
-  $('#groups').replaceChildren(...s.groups.map(g => { const b = nav(g.id, g.name, g.color); over(b, () => { const d = s.items.find(i => i.id === drag); if (d) { d.group = g.id; save(d.name + ' → ' + g.name); } }); return b; }));
+  const nav = (id, name, color) => el('button', { className: 'navb' + (cur === id ? ' on' : ''), onclick: () => { if (cur === id && id === 'sayim') Sayim.ana(); cur = id; Defter.kapat(); Arac.kapat(); $('#q').value = ''; render(); (D.mobile ? $('#app') : $('#view')).scrollTop = 0; } }, color ? el('i', { className: 'dot', style: 'background:' + color }) : icon(id), el('span', {}, name), D.mobile || OZEL.includes(id) ? null : el('small', {}, String(ogeler.filter(x => inView(x, id)).length)));
+  $('#nav').replaceChildren(...Object.entries(VIEWS).filter(([k]) => gorunur(k) && (k !== 'report' || D.report)).filter(([k]) => !D.mobile || k !== 'file' && (k !== 'kur' || D.guest || !gorunur('arac')) && (D.guest || !['fav', 'site'].includes(k))).map(([k, v]) => nav(k, D.mobile ? KISAAD[k] : v)));
+  $('#groups').replaceChildren(...(ogeli ? s.groups : []).map(g => { const b = nav(g.id, g.name, g.color); over(b, () => { const d = s.items.find(i => i.id === drag); if (d) { d.group = g.id; save(d.name + ' → ' + g.name); } }); return b; }));
   const q = cur === 'defter' ? '' : low($('#q').value.trim()), uyar = bulan(q), g0 = s.groups.find(g => g.id === cur);
-  const list = s.items.filter(x => q ? uyar(x.name + ' ' + x.note + ' ' + x.target) : inView(x, cur));
+  const list = ogeler.filter(x => q ? uyar(x.name + ' ' + x.note + ' ' + x.target) : inView(x, cur));
   document.body.classList.toggle('arama', !!q); $('#title').textContent = q ? 'Arama sonuçları' : g0 ? g0.name : D.mobile && cur === 'all' ? 'Kısayollar' : VIEWS[cur]; const rv = cur === 'report' && !q, dv = cur === 'duty' && !q, ev = cur === 'defter' && !q, av = cur === 'arac' && !q, yv = cur === 'sayim' && !q, kv = cur === 'kur' && !q; $('#sub').textContent = kv ? 'Döviz ve altın' : ev ? 'Ekibin ortak listeleri' : av ? 'Hesaplayıcı, mesajlar ve afişler' : yv ? 'Karekod ve barkodla stok sayımı' : rv ? 'Gelir gider dosyanızdan' : dv ? 'Mudanya ve Güzelyalı' : list.length + ' kayıt';
   Kapi.ust(null); const secs = [];
   for (const g of [...s.groups, { id: '', name: 'Grupsuz', color: '#8b8178' }]) {
-    const it = list.filter(x => x.group === g.id); if (!it.length && !(g.id && !q && (cur === 'all' || cur === g.id))) continue;
+    const it = list.filter(x => x.group === g.id); if (!it.length && !(g.id && !q && gorunur('site') && gorunur('file') && (cur === 'all' || cur === g.id))) continue;
     const sites = it.filter(x => x.type === 'site');
     secs.push(el('div', { className: 'sec' }, el('div', { className: 'sh' }, el('i', { className: 'dot', style: 'background:' + g.color }), el('h3', {}, g.name),
       sites.length > 1 && !D.mobile ? el('button', { className: 'lnk', onclick: () => openAll(g, sites) }, 'Tüm siteleri aç') : null, g.id && !D.guest ? el('button', { className: 'lnk', onclick: () => groupForm(g) }, 'Grubu düzenle') : null),
       it.length ? el('div', { className: 'grid' }, ...it.map(card)) : el('div', { className: 'empty' }, D.mobile ? 'Bu grup boş.' : 'Bu grup boş. Site veya dosya ekleyin ya da bir kartı buraya sürükleyin.')));
     if (g.id) over(secs.at(-1), () => { const d = s.items.find(i => i.id === drag); if (d) { d.group = g.id; save(); } });
   }
-  const ana = !q && cur === 'all' && !D.guest, os = !D.guest && !g0 && (q || cur === 'all' || cur === 'site') ? el('div', { id: 'osite', className: 'sec', hidden: true }) : null;
-  const db = kv ? el('div', { id: 'kur' }) : ev ? el('div', { id: 'defter' }) : av ? el('div', { id: 'arac' }) : yv ? el('div', { id: 'sayim' }) : rv ? el('div', { id: 'rapor' }) : dv ? el('div', { id: 'duty', className: 'sec' }) : !q && cur === 'all' && (!D.guest || s.settings.pubDuty) ? el('div', { id: 'mini', className: 'mini' }) : null;
-  if (!secs.length && !dv && !rv && !ev && !av && !yv && !kv && !(D.guest && db)) secs.push(el('div', { className: 'empty', id: 'abos' }, q ? 'Aramanıza uyan kayıt yok.' : cur === 'fav' ? 'Henüz favori yok. Bir karttaki yıldıza basın.' : 'Henüz kayıt yok. Site ekle düğmesiyle başlayın.'));
-  $('#view').replaceChildren(...(db?.id === 'mini' ? [el('div', { id: 'nobu' })] : []), ...(db ? [db] : []), ...(ana ? [el('div', { id: 'kurs', hidden: true })] : []), ...(ana ? [el('div', { id: 'ozet', hidden: true })] : []), ...(q && !D.guest ? [el('div', { id: 'gara', 'data-n': list.length })] : []), ...secs, ...(os ? [os] : [])); drawDuty(); if (q && !D.guest) Defter.araCiz(); Defter.zilYaz(); if (ev) { Defter.ciz(); Defter.yukle(); } if (av) Arac.ciz(); if (yv) Sayim.ciz(); if (kv) { Kurlar.ciz(); Kurlar.yukle(); } if (ana) { Kurlar.serit(); Kurlar.yukle(); } if (os) Defter.siteCiz(); if (ana) Defter.ozetCiz(); if (rv) { Rapor.ciz(); Rapor.yukle(); }
+  const ana = !q && cur === 'all' && !D.guest, serit = !q && cur === 'all' && gorunur('kur'), os = !D.guest && !g0 && (q || cur === 'all' || cur === 'site') ? el('div', { id: 'osite', className: 'sec', hidden: true }) : null;
+  const db = kv ? el('div', { id: 'kur' }) : ev ? el('div', { id: 'defter' }) : av ? el('div', { id: 'arac' }) : yv ? el('div', { id: 'sayim' }) : rv ? el('div', { id: 'rapor' }) : dv ? el('div', { id: 'duty', className: 'sec' }) : !q && cur === 'all' && gorunur('duty') ? el('div', { id: 'mini', className: 'mini' }) : null;
+  if (!secs.length && !dv && !rv && !ev && !av && !yv && !kv && !(D.guest && db) && (q || ogeli)) secs.push(el('div', { className: 'empty', id: 'abos' }, q ? 'Aramanıza uyan kayıt yok.' : cur === 'fav' ? 'Henüz favori yok. Bir karttaki yıldıza basın.' : 'Henüz kayıt yok. Site ekle düğmesiyle başlayın.'));
+  $('#view').replaceChildren(...(db?.id === 'mini' ? [el('div', { id: 'nobu' })] : []), ...(db ? [db] : []), ...(serit ? [el('div', { id: 'kurs', hidden: true })] : []), ...(ana ? [el('div', { id: 'ozet', hidden: true })] : []), ...(q && !D.guest ? [el('div', { id: 'gara', 'data-n': list.length })] : []), ...secs, ...(os ? [os] : [])); drawDuty(); if (q && !D.guest) Defter.araCiz(); Defter.zilYaz(); if (ev) { Defter.ciz(); Defter.yukle(); } if (av) Arac.ciz(); if (yv) Sayim.ciz(); if (kv) { Kurlar.ciz(); Kurlar.yukle(); } if (serit) { Kurlar.serit(); Kurlar.yukle(); } if (os) Defter.siteCiz(); if (ana) Defter.ozetCiz(); if (rv) { Rapor.ciz(); Rapor.yukle(); }
 }
 // Nöbetçi eczaneler
 let duty = null;
@@ -286,12 +299,35 @@ async function usersForm() {
   const d = $('#dlg'), err = el('p', { className: 'err', role: 'alert' }), n = el('input', { maxLength: 60, autocapitalize: 'none' }), p = pw(), fu = el('input', { maxLength: 80 });
   const rows = r.users.map(u => el('div', { className: 'row' }, el('span', {}, (u.name || (u.admin ? 'Yönetici' : 'İlk kullanıcı (henüz giriş yapmadı)')) + (u.admin ? ' · yönetici' : '')),
     !u.admin && u.name ? el('button', { type: 'button', className: 'lnk', onclick: () => { const x = pw(); modal(u.name + ' için yeni şifre', [field('Yeni şifre (en az 4 karakter)', x)], async () => { const q = await api.userReset(u.id, x.value); if (q.error) return q.error; toast(u.name + ' için şifre yenilendi.' + ortakYazi(q)); }); } }, 'Şifre ver') : null,
+    !u.admin ? el('button', { type: 'button', className: 'lnk', onclick: () => gorunumForm(u.id) }, 'Görünürlük') : null,
     D.report && !u.admin ? el('button', { type: 'button', className: 'lnk', onclick: () => Rapor.izinler(u.id) }, 'Rapor sayfaları') : null,
     !u.admin ? el('button', { type: 'button', className: 'lnk dan', onclick: async () => { if (!await ask((u.name || 'İlk kullanıcı') + ' silinsin mi?', 'Sil')) return; const q = await api.userDel(u.id); if (q.error) err.textContent = q.error; else usersForm(); } }, 'Sil') : null));
   const f = el('form', {}, el('h2', {}, 'Kullanıcılar'), el('div', { className: 'ul' }, ...rows), el('b', {}, 'Yeni kullanıcı'), el('div', { className: 'row' }, field('Kullanıcı adı', n), field('Şifre', p)), field('Ad soyad (karşılamada görünür)', fu), err,
     el('div', { className: 'row end' }, el('button', { type: 'button', className: 'btn', onclick: () => d.close() }, 'Kapat'), el('button', { className: 'btn pri' }, 'Ekle')));
   f.onsubmit = async e => { e.preventDefault(); const q = await api.userAdd(n.value, p.value, fu.value); if (q.error) err.textContent = q.error; else { toast(n.value.trim() + ' eklendi'); usersForm(); } };
   d.replaceChildren(f); if (!d.open) d.showModal();
+}
+// Kim neyi görsün: her kişi ve giriş yapmamış misafir için göster/gizle.
+async function gorunumForm(kisi) {
+  const u = await api.users(); if (u.error) return toast(u.error); await Defter.yukle(true);
+  const kl = [['misafir', 'Misafir (giriş yapmadan)'], ...u.users.filter(x => !x.admin).map(x => [x.id, x.name || 'İlk kullanıcı'])], s = S().settings, M = {}, ilk = {};
+  // Misafir için açılanlar, kişiler için gizlenenler saklanır.
+  for (const [id] of kl) { M[id] = new Set(Defter.gorunumOku(id) || (id === 'misafir' ? [s.pubDuty && 'duty', s.pubSite && 'site'].filter(Boolean) : [])); ilk[id] = [...M[id]].sort().join(); }
+  let kim = kl.some(k => k[0] === kisi) ? kisi : (kl[1] || kl[0])[0]; const BL = [['Sayfalar', null, Object.entries(VIEWS).filter(([k]) => k !== 'all')], ['Defterler', 'defter', Defter.bolumler()], ['Araçlar', 'arac', Arac.bolumler()]], kut = el('div', { className: 'gnl' }), kis = el('div', { className: 'gnk', role: 'group', 'aria-label': 'Kişi' }), alt = el('div', {}), hep = el('input', { type: 'checkbox' }), hepL = el('label', { className: 'ck' }, hep, 'Aynısını bütün kullanıcılara uygula');
+  const mi = () => kim === 'misafir', acikMi = k => M[kim].has(k) === mi(), koy = (k, a) => { M[kim][a === mi() ? 'add' : 'delete'](k); };
+  function ciz() {
+    kis.replaceChildren(...kl.map(([id, ad]) => el('button', { type: 'button', 'aria-pressed': String(id === kim), className: id === kim ? 'on' : '', onclick: () => { kim = id; ciz(); kut.scrollTop = 0; } }, ad)));
+    const kapali = []; kut.replaceChildren(...BL.flatMap(([ad, ust, l]) => {
+      const g = l.filter(([k]) => !mi() || MISAFIR.includes(k)); if (mi()) kapali.push(...l.filter(([k]) => !MISAFIR.includes(k) && !['arac', 'fav'].includes(k) && !k.startsWith('d-')).map(x => x[1])); if (!g.length) return []; const pasif = !mi() && ust && !acikMi(ust), hepsi = g.every(([k]) => acikMi(k));
+      return [el('div', { className: 'gnb' }, el('h3', {}, ad), pasif ? el('span', { className: 'hint' }, ad + ' sayfası gizli') : el('button', { type: 'button', className: 'lnk', onclick: () => { for (const [k] of g) koy(k, !hepsi); ciz(); } }, hepsi ? 'Hepsini gizle' : 'Hepsini göster')),
+        ...g.map(([k, t]) => { const c = el('input', { type: 'checkbox', checked: acikMi(k), disabled: pasif, onchange: () => { koy(k, c.checked); const y = kut.scrollTop; ciz(); kut.scrollTop = y; kut.querySelector('[data-k="' + k + '"]')?.focus(); } }); c.setAttribute('role', 'switch'); c.dataset.k = k; return el('label', { className: 'gns' + (pasif ? ' ps' : '') }, el('span', {}, t, k === 'report' ? el('small', {}, 'Hangi rapor sayfaları: Ayarlar, Kullanıcılar, Rapor sayfaları') : null), el('em', {}, c.checked && !pasif ? 'Görünür' : 'Gizli'), c); })];
+    }));
+    hepL.hidden = mi() || kl.length < 3; alt.replaceChildren(el('p', { className: 'hint' }, mi() ? 'Şunlar müşteri, para ya da eczane bilgisi içerebildiği için giriş yapmadan açılmaz: ' + kapali.join(', ') + '.' : 'Gizlenen bölüm bu kişinin menüsünde, ana sayfasında, aramasında ve bildirimlerinde de çıkmaz. Siz her zaman hepsini görürsünüz.'), Defter.bagli() ? '' : el('p', { className: 'hint' }, 'Cihazlar henüz birbirine bağlı değil. Bu ayar şimdilik yalnızca ' + (D.mobile ? 'bu telefonda' : 'bu bilgisayarda') + ' geçerlidir; bağlantı kurulunca hepsine gider.'));
+  }
+  ciz(); modal('Kim neyi görsün?', [kis, kut, hepL, alt], async () => {
+    if (hep.checked && !mi()) for (const [id] of kl) if (id !== 'misafir') M[id] = new Set(M[kim]);
+    for (const [id] of kl) { const y = [...M[id]].sort(); if (y.join() === ilk[id]) continue; const q = await Defter.gorunumYaz(id, y); if (q?.error) return q.error; ilk[id] = y.join(); } toast('Görünürlük kaydedildi'); render();
+  });
 }
 // Yedekten yükleme: hangi bölümün geleceği seçilir.
 function yedekForm(y) {
@@ -304,16 +340,16 @@ function yedekForm(y) {
   $('#dlg .pri').textContent = 'Yükle';
 }
 function settingsForm() {
-  const s = S().settings, pc = el('input', { value: s.pcName, maxLength: 40 }), th = options(s.theme, [['light', 'Açık'], ['dark', 'Koyu']]), sz = options(s.size, [['small', 'Küçük'], ['normal', 'Normal'], ['large', 'Büyük']]), st = options(s.start, [...Object.entries(VIEWS).filter(([k]) => (k !== 'report' || D.report) && !(D.mobile && ['fav', 'site', 'file'].includes(k))), ...S().groups.map(g => [g.id, g.name])]), au = el('input', { type: 'checkbox', checked: D.autostart });
-  const lk = options(String(s.lock), [['0', 'Kapalı'], ['5', '5 dakika sonra'], ['15', '15 dakika sonra'], ['30', '30 dakika sonra'], ['60', '1 saat sonra']]); const fn = el('input', { value: D.user.full, maxLength: 80, autocomplete: 'name' }), ch = el('input', { type: 'checkbox', checked: s.chrome }), ps = el('input', { type: 'checkbox', checked: s.pubSite }), pd = el('input', { type: 'checkbox', checked: s.pubDuty }); let bg = s.bg, ph = s.photo, purl = D.photo; const bgs = el('div', { className: 'bgs' });
+  const s = S().settings, pc = el('input', { value: s.pcName, maxLength: 40 }), th = options(s.theme, [['light', 'Açık'], ['dark', 'Koyu']]), sz = options(s.size, [['small', 'Küçük'], ['normal', 'Normal'], ['large', 'Büyük']]), st = options(s.start, [...Object.entries(VIEWS).filter(([k]) => gorunur(k) && (k !== 'report' || D.report) && !(D.mobile && ['fav', 'site', 'file'].includes(k))), ...S().groups.map(g => [g.id, g.name])]), au = el('input', { type: 'checkbox', checked: D.autostart });
+  const lk = options(String(s.lock), [['0', 'Kapalı'], ['5', '5 dakika sonra'], ['15', '15 dakika sonra'], ['30', '30 dakika sonra'], ['60', '1 saat sonra']]); const fn = el('input', { value: D.user.full, maxLength: 80, autocomplete: 'name' }), ch = el('input', { type: 'checkbox', checked: s.chrome }); let bg = s.bg, ph = s.photo, purl = D.photo; const bgs = el('div', { className: 'bgs' });
   const paint = () => bgs.replaceChildren(...BG.map(([k, t]) => { const u = bgUrl(k, purl), i = el('i', {}, u ? '' : icon('plus')); i.style.backgroundImage = u;
     return el('button', { type: 'button', className: bg === k ? 'on' : '', onclick: async () => { if (k === 'foto') { const r = await api.photo(); if (r.error) return toast(r.error); if (!r.canceled) { ph = r.name; purl = r.url; } if (!ph) return; } bg = k; paint(); } }, i, t); })); paint();
   const exp = async () => { const y = await Sayim.yedekAl(); if (y.error) return toast(y.error); const r = await api.export(y); if (!r.canceled) toast(r.error || 'Yedek alındı'); };
   const imp = async () => { const r = await api.import(); if (r.canceled) return; if (r.error) return toast(r.error); yedekForm(r.yedek); };
-  modal(D.mobile ? 'Bu telefonun ayarları' : 'Bu bilgisayarın ayarları', [field('Ad soyad (karşılamada görünür)', fn), el('div', { className: 'row' }, el('button', { type: 'button', className: 'btn', onclick: passForm }, 'Şifre değiştir'), D.user.admin ? el('button', { type: 'button', className: 'btn', onclick: usersForm }, 'Kullanıcılar') : null, D.mobile ? el('button', { type: 'button', className: 'btn', onclick: () => groupForm() }, 'Yeni grup') : null), el('hr'), el('b', {}, 'Arka plan'), bgs, el('div', { className: 'row' }, D.mobile ? null : field('Bilgisayar adı', pc), field('Görünüm', th)), el('div', { className: 'row' }, field('Kart boyutu', sz), field('Açılışta göster', st)), field('Kullanılmayınca kilitle', lk), D.mobile ? el('label', { className: 'ck' }, ch, 'Siteleri Chrome’da aç (Chrome yüklü olmalı)') : null, el('b', {}, 'Giriş yapmadan görünsün'), el('label', { className: 'ck' }, pd, 'Nöbetçi eczaneler'), el('label', { className: 'ck' }, ps, 'Web siteleri (gizli işaretlediklerim hariç)'), D.mobile ? null : el('label', { className: 'ck' }, au, 'Windows açılınca uygulamayı başlat'), el('hr'),
+  modal(D.mobile ? 'Bu telefonun ayarları' : 'Bu bilgisayarın ayarları', [field('Ad soyad (karşılamada görünür)', fn), el('div', { className: 'row' }, el('button', { type: 'button', className: 'btn', onclick: passForm }, 'Şifre değiştir'), D.user.admin ? el('button', { type: 'button', className: 'btn', onclick: usersForm }, 'Kullanıcılar') : null, D.user.admin ? el('button', { type: 'button', className: 'btn', onclick: () => gorunumForm() }, 'Görünürlük') : null, D.mobile ? el('button', { type: 'button', className: 'btn', onclick: () => groupForm() }, 'Yeni grup') : null), el('hr'), el('b', {}, 'Arka plan'), bgs, el('div', { className: 'row' }, D.mobile ? null : field('Bilgisayar adı', pc), field('Görünüm', th)), el('div', { className: 'row' }, field('Kart boyutu', sz), field('Açılışta göster', st)), field('Kullanılmayınca kilitle', lk), D.mobile ? el('label', { className: 'ck' }, ch, 'Siteleri Chrome’da aç (Chrome yüklü olmalı)') : null, D.mobile ? null : el('label', { className: 'ck' }, au, 'Windows açılınca uygulamayı başlat'), el('hr'),
     el('p', { className: 'hint' }, 'Yedekte siteler, defterler ve sayımlar bulunur; şifreler, raporlar ve yüklediğiniz afişler bulunmaz. İçinde müşteri bilgisi olabilir, dosyayı kimseyle paylaşmayın.'), el('div', { className: 'row' }, el('button', { type: 'button', className: 'btn', onclick: exp }, 'Yedek al'), el('button', { type: 'button', className: 'btn', onclick: imp }, 'Yedekten yükle'), el('span', { className: 'sp' }), el('button', { type: 'button', className: 'lnk', title: 'Yeni sürüm var mı diye bak', onclick: () => upCheck(true) }, 'Sürüm ' + D.version + ' · Güncelleme denetle'))], async () => {
     if (fn.value.trim() !== D.user.full) { const r = await api.setFull(fn.value); if (r.error) return r.error; D.user = r.user; }
-    Object.assign(S().settings, { pcName: pc.value.trim(), theme: th.value, size: sz.value, start: st.value, bg, photo: ph, lock: Number(lk.value), pubSite: ps.checked, pubDuty: pd.checked, chrome: ch.checked }); if (au.checked !== D.autostart) D.autostart = (await api.autostart(au.checked)) === true; await save('Ayarlar kaydedildi'); });
+    Object.assign(S().settings, { pcName: pc.value.trim(), theme: th.value, size: sz.value, start: st.value, bg, photo: ph, lock: Number(lk.value), chrome: ch.checked }); if (au.checked !== D.autostart) D.autostart = (await api.autostart(au.checked)) === true; await save('Ayarlar kaydedildi'); });
 }
 $('#addGroup').append(icon('plus')); $('#settings').prepend(icon('gear')); $('#lock').prepend(icon('exit')); $('.find').append(icon('find')); $('#addSite').prepend(icon('site')); $('#addFile').prepend(icon('file'));
 setInterval(clock, 1000); clock();
@@ -322,7 +358,7 @@ $('#addGroup').onclick = () => groupForm(); $('#settings').onclick = settingsFor
 addEventListener('keydown', e => { if (e.ctrlKey && e.key.toLowerCase() === 'f') { e.preventDefault(); $('#q').focus(); } });
 addEventListener('dragover', e => { e.preventDefault(); if (D && !D.guest && !drag && e.dataTransfer.types.includes('Files')) document.body.classList.add('dragfile'); });
 addEventListener('dragleave', e => { if (!e.relatedTarget) document.body.classList.remove('dragfile'); });
-addEventListener('drop', e => { e.preventDefault(); document.body.classList.remove('dragfile'); if (drag || !D || D.guest) return; if (e.dataTransfer.files.length) addFiles([...e.dataTransfer.files].map(f => api.pathOf(f))); else { const u = e.dataTransfer.getData('text/uri-list').split('\n')[0]; if (u) itemForm(null, 'site', u.trim()); } });
+addEventListener('drop', e => { e.preventDefault(); document.body.classList.remove('dragfile'); if (drag || !D || D.guest || !gorunur(e.dataTransfer.files.length ? 'file' : 'site')) return; if (e.dataTransfer.files.length) addFiles([...e.dataTransfer.files].map(f => api.pathOf(f))); else { const u = e.dataTransfer.getData('text/uri-list').split('\n')[0]; if (u) itemForm(null, 'site', u.trim()); } });
 addEventListener('focus', () => { if (D) check(); });
 $('#zil').onclick = () => Defter.zilAc(); $('#zil').prepend(icon('zil')); $('#upd').onclick = upForm; $('#warnb').onclick = $('#sifre').onclick = passForm; $('#sifre').prepend(icon('key'));
 let seen = Date.now(), timers = false; for (const n of ['pointerdown', 'pointermove', 'keydown', 'wheel', 'touchstart']) addEventListener(n, () => { seen = Date.now(); }, { passive: true });
@@ -332,7 +368,7 @@ async function enter() {
   startTimers();
 }
 function startTimers() {
-  if (!timers) { timers = true; setInterval(() => upCheck(), 20 * 60e3); setInterval(loadDuty, 60e3); setInterval(() => { if (!document.hidden && ['all', 'kur'].includes(cur)) Kurlar.yukle(); }, 60e3); setInterval(() => { if (cur === 'report') Rapor.yukle(); if (cur === 'defter') Defter.yukle(); }, 5000); setInterval(() => { if (['all', 'duty'].includes(cur) && D && !D.guest) { Rapor.yukle(); Defter.yukle(); } }, 20000); setInterval(() => { const m = D && !D.guest && S().settings.lock; if (m && Date.now() - seen > m * 60e3) leave(); }, 5000); }
+  if (!timers) { timers = true; setInterval(() => upCheck(), 20 * 60e3); setInterval(loadDuty, 60e3); setInterval(misafirYenile, 60e3); setInterval(() => { if (!document.hidden && ['all', 'kur'].includes(cur)) Kurlar.yukle(); }, 60e3); setInterval(() => { if (cur === 'report') Rapor.yukle(); if (cur === 'defter') Defter.yukle(); }, 5000); setInterval(() => { if (['all', 'duty'].includes(cur) && D && !D.guest) { Rapor.yukle(); Defter.yukle(); } }, 20000); setInterval(() => { const m = D && !D.guest && S().settings.lock; if (m && Date.now() - seen > m * 60e3) leave(); }, 5000); }
 }
 async function leave() { await api.logout(); Rapor.temizle(); Defter.temizle(); Arac.temizle(); Sayim.temizle(); Kurlar.temizle(); Kampanya.temizle(); $('#rtip').hidden = true; document.querySelectorAll('dialog[open]').forEach(d => d.close()); D = null; upd = null; miss = new Set(); $('#q').value = ''; for (const i of ['#view', '#nav', '#groups', '#quick', '#dlg']) $(i).replaceChildren(); $('#who').textContent = ''; gate(); }
 let canGuest = false;
@@ -346,7 +382,7 @@ function kisiler(adlar, son) {
 async function gate(form) {
   const s = await api.status(); document.documentElement.dataset.theme = s.theme; $('#bg').style.backgroundImage = bgUrl(s.bg, s.photo) || bgUrl('botanik');
   if (s.user) return enter();
-  const g = await api.guest(); canGuest = !g.error && (g.state.items.length > 0 || g.state.settings.pubDuty);
+  const g = await api.guest(); canGuest = !g.error && (g.state.items.length > 0 || g.acik.some(k => k !== 'site'));
   if (canGuest && !form) { D = { ...g, guest: true }; cur = 'all'; $('#login').hidden = true; $('#app').hidden = false; render(); loadDuty(); upCheck(); startTimers(); return; }
   D = null; kisiler(s.users || [], s.last); $('#lx').hidden = !canGuest; $('#app').hidden = true; $('#login').hidden = false; $('#lp').value = ''; $('#le').textContent = ''; $($('#lu').value || $('#lul').hidden ? '#lp' : '#lu').focus();
 }
