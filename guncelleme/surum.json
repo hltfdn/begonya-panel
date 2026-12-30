@@ -1,8 +1,8 @@
 {
-  "version": "1.12.1",
-  "sha256": "de5a2d564f321f08fc9596ede84775ab1e219853315d46a5cea649f406d24b20",
+  "version": "1.13.0",
+  "sha256": "0554f7bb130f8b39751a0a174d6e3c4bc15833bf02b85e883e5cd8f501b441eb",
   "motor": 45,
   "notlar": [
-    "Sayım listesinde ve sayımın içinde belirgin Sil düğmesi; silinen sayım 30 gün geri alınabilir"
+    "Kampanya bölümüne 9 hazır afiş eklendi"
   ]
 }
