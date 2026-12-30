@@ -1,9 +1,9 @@
 {
-  "version": "1.10.2",
-  "sha256": "99e1d3131bd14b97441218a6fb87a51666340ad4c118fb2d1c132751291a5153",
+  "version": "1.11.0",
+  "sha256": "eafda303f685ad37c4419962f7023aa6b4e288bdf18c20db0019be2184d855ae",
   "motor": 45,
   "notlar": [
-    "Bütün ay nöbet çizelgesine 4 yeni yatay şablon: Ferah, Liste, Rehberli, Zümrüt",
-    "2027 Ramazan imsakiyesi: 4 dikey şablon"
+    "Nöbet şablonları Haftalık ve Aylık olarak gruplandı",
+    "Yönetici şablonların sırasını değiştirebilir, sıra herkeste geçerli olur"
   ]
 }

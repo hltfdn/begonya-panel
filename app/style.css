@@ -101,3 +101,5 @@ a.btn.pri{color:#fff}
 .mes{max-width:640px}
 #nobu .nk{margin:0 0 14px;border-left:6px solid var(--red)}
 .ims .rk{margin-bottom:14px}.ims select{max-width:420px}
+.sbg{align-items:center}.stb .srb{margin-left:auto;border-color:transparent;background:none;color:var(--mut)}.srl{margin-bottom:14px}.srl .btn{min-width:44px;min-height:44px;font-size:17px;padding:0}.srl .dm b{font-weight:600}
+.srl .dm{display:flex;align-items:center}

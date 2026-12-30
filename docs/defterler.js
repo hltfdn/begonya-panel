@@ -36,7 +36,7 @@ const Defter = (() => {
   function miatDurum(x) { if (!x.tarih) return null; const k = ayFark(x.tarih); return k < 0 ? ['Miadı geçti', 1] : k === 0 ? ['Bu ay doluyor', 1] : k <= 6 ? [k + ' ay kaldı', k <= 3 ? 1 : 0] : null; }
   const liste = k => (r?.kayit || []).filter(x => x.k === k).sort(TUR[k]?.sira || VSIRA);
   async function yap(f, ...a) { const x = await api[f](...a); if (x.error) { toast(x.error); return x; } r = x; tazele(); return x; }
-  const tazele = () => { if (cur === 'defter') ciz(); else if (cur === 'all' || cur === 'site') { ozetCiz(); siteCiz(); } };
+  const tazele = () => { if (cur === 'duty') drawDuty(); else if (cur === 'defter') ciz(); else if (cur === 'all' || cur === 'site') { ozetCiz(); siteCiz(); } };
   // Karekoddan barkod ve son kullanma tarihi alınır; seri numarası saklanmaz.
   function karekod(s) { s = s.replace(/^\](?:d2|C1|Q3)/, ''); const m = s.match(/^\(?01\)?(\d{14})/); if (!m) return { barkod: s.trim().slice(0, 20) }; const yil = +dayKey().slice(2, 4);
     let t = ''; for (const q of s.slice(m[0].length).matchAll(/(?=\(?17\)?(\d\d)(0[1-9]|1[0-2])([0-2]\d|3[01])(?:\u001d|\()?\(?10)/g)) if (+q[1] >= yil - 2 && +q[1] <= yil + 10) t = '20' + q[1] + '-' + q[2]; return { barkod: m[1].replace(/^0/, ''), tarih: t }; }
@@ -153,6 +153,8 @@ const Defter = (() => {
   }
   function siteCiz() { const box = $('#osite'); if (!box) return; const q = low($('#q').value.trim()), l = r ? liste('site').filter(x => !q || low(x.ad + ' ' + x.adres).includes(q)) : []; box.hidden = !l.length; box.replaceChildren(el('div', { className: 'sh' }, el('i', { className: 'dot', style: 'background:var(--acc)' }), el('h3', {}, 'Ortak siteler')), el('div', { className: 'grid' }, ...l.map(x => { const [t, c] = look({ type: 'site', name: x.ad }); return el('div', { className: 'card' }, el('button', { className: 'open', title: x.adres, onclick: () => ac(x) }, el('span', { className: 'ic', style: 'background-color:' + c }, t), el('span', { className: 'tx' }, el('b', {}, x.ad), el('i', {}, TUR.site.alt(x)[0])))); }))); }
   let ist = 0;
-  return { nobetKutu, mesajlar: () => r ? liste('mesaj') : [], mesajYaz: v => yap('defterYaz', { ...v, k: 'mesaj' }), mesajSil: id => yap('defterSil', id), ciz, ozetCiz, siteCiz, takvim, karekod, bizde, temizle() { ist++; r = null; sec = 'eksik'; hepsi = false; ayK = ''; haftaV = 0; dolapS = ''; },
+  // Nöbet şablonlarının sırası: yetkili kişi belirler, ortak kayıtla herkese gider. Giriş yapılmadan da geçerli olsun diye cihazda da saklanır.
+  function sablonSira() { const x = r?.kayit.find(q => q.id === 'duzen-sablonlar'); try { if (r) { if (x) localStorage.setItem('begonya-sira', x.metin); else localStorage.removeItem('begonya-sira'); } return (localStorage.getItem('begonya-sira') || '').split(','); } catch { return (x?.metin || '').split(','); } }
+  return { bagli: () => !!r?.bagli, sablonSira, siraYaz: l => yap('defterYaz', { id: 'duzen-sablonlar', k: 'duzen', ad: 'Şablon sırası', metin: l.join(',') }), nobetKutu, mesajlar: () => r ? liste('mesaj') : [], mesajYaz: v => yap('defterYaz', { ...v, k: 'mesaj' }), mesajSil: id => yap('defterSil', id), ciz, ozetCiz, siteCiz, takvim, karekod, bizde, temizle() { ist++; r = null; sec = 'eksik'; hepsi = false; ayK = ''; haftaV = 0; dolapS = ''; },
     async yukle(zorla) { if (!D || D.guest) return; const s = ist, x = await api.defterGet(); if (s !== ist || !D || D.guest || x.error) return; const ayni = r && JSON.stringify([r.kayit, r.bagli, r.hata]) === JSON.stringify([x.kayit, x.bagli, x.hata]); r = x; if (!ayni || zorla) tazele(); } };
 })();
