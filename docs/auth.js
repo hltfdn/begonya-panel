@@ -24,13 +24,17 @@ function create(disk) {
   let d = null, me = null, busy = false;
   try { d = disk.read(); } catch {}
   if (!d || !Array.isArray(d.users) || !d.users.every(okRec) || !d.users.some(u => u.role === 'admin')) d = { users: INITIAL.map(u => ({ ...u })), fail: 0, until: 0, last: '' };
+  // u: şifrenin, uf: ad soyadın son değiştirildiği an. İlk şifresi duran hesapta u sıfırdır ve başka cihaza gönderilmez.
+  d.sil = Array.isArray(d.sil) ? d.sil : []; for (const u of d.users) { if (!Number.isFinite(u.u)) u.u = INITIAL.some(i => i.salt === u.salt) ? 0 : 1; if (!Number.isFinite(u.uf)) u.uf = 0; }
+  const an = u => Math.max(Date.now(), (u?.u || 0) + 1), cikar = (u, z) => { d.users = d.users.filter(x => x !== u); d.sil = [...d.sil.filter(x => x.id !== u.id), { id: u.id, u: z }].slice(-200); if (d.last === u.name) d.last = ''; };
+  const aktar = () => JSON.stringify([d.users.filter(u => u.u && u.name).map(u => ({ id: u.id, name: u.name, full: u.full || '', role: u.role, salt: u.salt, hash: u.hash, initial: !!u.initial, u: u.u, uf: u.uf })), d.sil].map(l => [...l].sort((a, b) => a.id < b.id ? -1 : 1)));
   const u0 = u => typeof u.full !== 'string';
   const save = () => disk.write(d), self = () => d.users.find(u => u.id === me);
   const admin = () => { if (self()?.role !== 'admin') throw new Error('Bu işlem için yetkiniz yok.'); };
   const good = p => { if (typeof p !== 'string' || p.length < MIN || p.length > 100) throw new Error('Şifre en az ' + MIN + ' karakter olmalı.'); };
   const view = () => { const u = self(); return u ? { id: u.id, name: u.name, full: u.full || '', admin: u.role === 'admin', initial: !!u.initial } : null; };
   return {
-    active: () => !!self(), view, last: () => d.last || '',
+    active: () => !!self(), view, adlar: () => d.users.filter(u => u.role === 'user' && u.name).map(u => u.name), last: () => d.last || '',
     async login(name, pass) {
       if (busy) throw new Error('Lütfen bekleyin.');
       const w = Math.ceil((d.until - Date.now()) / 1000); if (w > 0) throw new Error('Çok fazla hatalı deneme. ' + w + ' saniye sonra yeniden deneyin.');
@@ -45,20 +49,37 @@ function create(disk) {
         d.fail = 0; d.until = 0; if (hit.role === 'user') d.last = hit.name; save(); me = hit.id; return view();
       } finally { busy = false; }
     },
-    setFull(v) { const u = self(); if (!u) throw new Error('Önce giriş yapın.'); u.full = tidy(v); save(); return view(); },
+    setFull(v) { const u = self(); if (!u) throw new Error('Önce giriş yapın.'); u.full = tidy(v); u.uf = Math.max(Date.now(), u.uf + 1); save(); return view(); },
     logout() { me = null; },
     async change(old, pass) {
       const u = self(); if (!u) throw new Error('Önce giriş yapın.'); if (await derive(u.name, String(old), u.salt) !== u.hash) throw new Error('Mevcut şifre hatalı.');
-      good(pass); if (old === pass) throw new Error('Yeni şifre eskisinden farklı olmalı.'); const s = salt(), h = await derive(u.name, pass, s); Object.assign(u, { salt: s, hash: h, initial: false }); save(); return view();
+      good(pass); if (old === pass) throw new Error('Yeni şifre eskisinden farklı olmalı.'); const s = salt(), h = await derive(u.name, pass, s); Object.assign(u, { salt: s, hash: h, initial: false, u: an(u) }); save(); return view();
     },
     users() { admin(); return d.users.map(u => ({ id: u.id, name: u.name || '', admin: u.role === 'admin', initial: !!u.initial })); },
     async add(name, pass, full) {
       admin(); name = String(name || '').trim().slice(0, 60); if (!fold(name)) throw new Error('Kullanıcı adı yazın.'); good(pass);
       if (d.users.some(u => u.name && fold(u.name) === fold(name))) throw new Error('Bu kullanıcı zaten var.');
-      const s = salt(); d.users.push({ id: globalThis.crypto.randomUUID(), name, full: tidy(full), role: 'user', salt: s, hash: await derive(name, pass, s), initial: true }); save();
+      const s = salt(); d.users.push({ id: globalThis.crypto.randomUUID(), name, full: tidy(full), role: 'user', salt: s, hash: await derive(name, pass, s), initial: true, u: Date.now(), uf: Date.now() }); save();
     },
-    async reset(id, pass) { admin(); good(pass); const u = d.users.find(x => x.id === id && x.name && x.role === 'user'); if (!u) throw new Error('Kullanıcı bulunamadı.'); const s = salt(); Object.assign(u, { hash: await derive(u.name, pass, s), salt: s, initial: true }); save(); },
-    remove(id) { admin(); const u = d.users.find(x => x.id === id); if (!u || u.role === 'admin') throw new Error('Bu kullanıcı silinemez.'); d.users = d.users.filter(x => x !== u); if (d.last === u.name) d.last = ''; save(); }
+    async reset(id, pass) { admin(); good(pass); const u = d.users.find(x => x.id === id && x.name && x.role === 'user'); if (!u) throw new Error('Kullanıcı bulunamadı.'); const s = salt(); Object.assign(u, { hash: await derive(u.name, pass, s), salt: s, initial: true, u: an(u) }); save(); },
+    remove(id) { admin(); const u = d.users.find(x => x.id === id); if (!u || u.role === 'admin') throw new Error('Bu kullanıcı silinemez.'); cikar(u, an(u)); save(); },
+    // Ortak bağlantı: hesaplar (şifrenin yalnızca özeti) diğer cihazlarla birleştirilir. Son değiştirilen geçerlidir, eşitlikte ortak kayıt.
+    aktar: () => JSON.parse(aktar()),
+    al(uzak) {
+      const once = aktar(), [ul, sl] = Array.isArray(uzak) ? uzak : [], say = n => Number.isFinite(n) && n > 0;
+      for (const s of Array.isArray(sl) ? sl.slice(0, 200) : []) { if (!s || typeof s.id !== 'string' || !say(s.u)) continue; const u = d.users.find(x => x.id === s.id), z = d.sil.find(x => x.id === s.id); if (u?.role === 'admin' || u && u.u > s.u) continue; if (u) cikar(u, s.u); else if (!z || z.u < s.u) d.sil = [...d.sil.filter(x => x !== z), { id: s.id, u: s.u }]; }
+      for (const r of Array.isArray(ul) ? ul.slice(0, 200) : []) {
+        if (!okRec(r) || !/^[\w-]{3,64}$/.test(r.id) || !/^[0-9a-f]{32}$/.test(r.salt) || !say(r.u) || typeof r.name !== 'string' || !fold(r.name)) continue;
+        const z = d.sil.find(x => x.id === r.id); if (z && z.u >= r.u) continue; let u = d.users.find(x => x.id === r.id);
+        // Yönetici hesabı dışarıdan eklenemez, bir hesabın yetkisi değişmez.
+        if (u ? u.role !== r.role : r.role !== 'user') continue; const yeni = !u; if (yeni) { u = { id: r.id, role: 'user', u: 0, uf: 0 }; d.users.push(u); d.sil = d.sil.filter(x => x !== z); }
+        if (r.u >= u.u) Object.assign(u, { name: r.name.trim().slice(0, 60), salt: r.salt, hash: r.hash, initial: !!r.initial, u: r.u });
+        const uf = say(r.uf) ? r.uf : 0; if (uf > u.uf || yeni || uf === u.uf && r.full) { u.full = tidy(r.full); u.uf = uf; }
+        // Aynı kişi iki cihazda ayrı ayrı eklenmişse son şifresi olan kalır.
+        if (u.role === 'user') for (const e of d.users.filter(x => x !== u && x.role === 'user' && x.name && fold(x.name) === fold(u.name))) { const g = e.u > u.u ? u : e; cikar(g, Math.max(g.u, 1)); if (g === u) break; }
+      }
+      const son = aktar(); if (son !== once) save(); return son !== JSON.stringify(uzak);
+    }
   };
 }
 module.exports = { seal, create, derive, salt };

@@ -1,9 +1,11 @@
 {
-  "version": "1.9.4",
-  "sha256": "a200af803c9460673af9ca4cecc5c9f652863f8a3c9673eb88ec3e83d4061c78",
+  "version": "1.9.5",
+  "sha256": "db0ba30646e4c15d9fad1835f41fba8c801071766185ed34ba6af03e293c53cb",
   "motor": 45,
   "notlar": [
-    "Nöbet çizelgesinde eksik günler tamamlandı",
-    "iPhone önizlemesi ekrana sığar"
+    "Şifre bir cihazda değişince bağlı bütün cihazlarda değişir",
+    "Yeni Vitrin nöbet şablonu",
+    "Yeni açılış ve giriş ekranı",
+    "Girişte kullanıcı seçilir"
   ]
 }

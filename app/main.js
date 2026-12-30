@@ -34,16 +34,17 @@ const auto = () => process.platform === 'win32' && app.isPackaged ? app.getLogin
 // Giriş yapılmadan yalnızca "open" işaretli çağrılar çalışır.
 const handle = (n, f, open) => ipcMain.handle(n, async (_e, ...a) => { try { if (!open && !au.active()) throw new Error('Önce giriş yapın.'); return await f(...a); } catch (e) { return { error: e.message }; } });
 
-handle('status', () => (up.healthy(), { user: au.view(), last: au.last(), theme: state.settings.theme, bg: state.settings.bg, photo: photo(), version: up.version }), true);
+handle('status', () => (up.healthy(), { user: au.view(), last: au.last(), users: au.adlar(), theme: state.settings.theme, bg: state.settings.bg, photo: photo(), version: up.version }), true);
 handle('guest', () => ({ state: store.guest(state), photo: photo(), colors: store.COLORS, version: up.version }), true);
-handle('login', async (n, p) => ({ user: await au.login(n, p) }), true);
+const ortak = async r => ({ ...r, ortak: await dfr().hesapGonder() });
+handle('login', async (n, p) => { await dfr().tazele(); return { user: await au.login(n, p) }; }, true);
 handle('logout', () => { au.logout(); return {}; }, true);
-handle('passwd', async (o, n) => ({ user: await au.change(o, n) }));
-handle('setFull', v => ({ user: au.setFull(v) }));
+handle('passwd', async (o, n) => ortak({ user: await au.change(o, n) }));
+handle('setFull', v => { const r = { user: au.setFull(v) }; dfr().hesapGonder(); return r; });
 handle('users', () => ({ users: au.users() }));
-handle('userAdd', async (n, p, f) => { await au.add(n, p, f); return {}; });
-handle('userReset', async (i, p) => { await au.reset(i, p); return {}; });
-handle('userDel', i => { au.remove(i); return {}; });
+handle('userAdd', async (n, p, f) => { await au.add(n, p, f); return ortak({}); });
+handle('userReset', async (i, p) => { await au.reset(i, p); return ortak({}); });
+handle('userDel', i => { au.remove(i); return ortak({}); });
 handle('load', () => ({ report: rep.can(), state, photo: photo(), pc, version: up.version, autostart: auto(), colors: store.COLORS, user: au.view() }));
 handle('save', d => { const c = store.clean(d, pc); if (!c) return { error: 'Ayarlar geçersiz.' }; store.write(file(), c); state = c; try { win.setTitleBarOverlay(overlay()); } catch {} return { state, photo: photo() }; });
 handle('normUrl', v => store.safeUrl(v));
@@ -78,7 +79,7 @@ setInterval(bGonder, 15000);
 // Ortak defterler: kodu ayrıdır, raporu açmaz.
 const gizli = ad => { const p = () => path.join(app.getPath('userData'), ad); let v = null; return { get() { if (v === null) { v = ''; try { const j = JSON.parse(fs.readFileSync(p(), 'utf8')); v = j.g ? safeStorage.decryptString(Buffer.from(j.g, 'base64')) : j.a || ''; } catch {} } return v; }, set(k) { v = k; if (!k) return fs.rmSync(p(), { force: true }); fs.writeFileSync(p(), JSON.stringify(safeStorage.isEncryptionAvailable() ? { g: safeStorage.encryptString(k).toString('base64') } : { a: k })); } }; };
 let df = null; const dff = () => path.join(app.getPath('userData'), 'defter.json');
-const dfr = () => df ||= defter.create({ disk: { read: () => { for (const f of [dff(), dff() + '.yedek']) try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch {} return null; }, write: d => { fs.writeFileSync(dff() + '.tmp', JSON.stringify(d)); try { fs.copyFileSync(dff(), dff() + '.yedek'); } catch {} fs.renameSync(dff() + '.tmp', dff()); } }, kod: gizli('defter-kod.json'), f: bfetch, user: () => au.view() });
+const dfr = () => df ||= defter.create({ disk: { read: () => { for (const f of [dff(), dff() + '.yedek']) try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch {} return null; }, write: d => { fs.writeFileSync(dff() + '.tmp', JSON.stringify(d)); try { fs.copyFileSync(dff(), dff() + '.yedek'); } catch {} fs.renameSync(dff() + '.tmp', dff()); } }, kod: gizli('defter-kod.json'), f: bfetch, user: () => au.view(), hesap: au });
 app.whenReady().then(() => { dfr().esitle(); setInterval(() => dfr().esitle(), 15000); });
 handle('defterGet', () => dfr().get());
 handle('defterYaz', r => dfr().yaz(r));

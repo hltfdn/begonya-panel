@@ -34,8 +34,8 @@
   async function bagla(kod) { yon(); kod = String(kod).trim(); bulut.kodOku(kod, 'BEGONYA1'); const eski = get(BK); localStorage.setItem(BK, kod); paket = null; bakis = 0; try { await idb(s => s.delete('bulut')); const r = await rep.setFile('Bilgisayar'); await idb(s => s.delete('dosya')); eldeki = null; await df.bagla(await bulut.defterKod(kod)).catch(() => {});
       const l = await rep.list(); return await rget(rep.choose({ ...l.izin, [l.ben]: ['', ...l.sheets.map(s => s.ad)] })); } catch (e) { if (eski) localStorage.setItem(BK, eski); else localStorage.removeItem(BK); paket = null; throw e.kesik ? new Error('Bu kodla gönderilmiş rapor bulunamadı.') : e; } }
   const dkod = { get: () => get('begonya-defter-kod') || '', set: k => k ? localStorage.setItem('begonya-defter-kod', k) : localStorage.removeItem('begonya-defter-kod') };
-  const df = window.BegonyaDefter.create({ disk: { read: () => JSON.parse(get('begonya-defter')), write: d => { try { localStorage.setItem('begonya-defter', JSON.stringify(d)); } catch { throw new Error('Telefonda yer yok.'); } } }, kod: dkod, f: bf, user: () => au.view() });
-  setInterval(() => { if (!document.hidden && au.active()) df.esitle(); }, 15000); document.addEventListener('visibilitychange', () => { if (!document.hidden && au.active()) df.esitle(); });
+  const df = window.BegonyaDefter.create({ disk: { read: () => JSON.parse(get('begonya-defter')), write: d => { try { localStorage.setItem('begonya-defter', JSON.stringify(d)); } catch { throw new Error('Telefonda yer yok.'); } } }, kod: dkod, f: bf, user: () => au.view(), hesap: au }), ortak = async r => ({ ...r, ortak: await df.hesapGonder() }); df.esitle();
+  setInterval(() => { if (!document.hidden && au.active()) df.esitle(); }, 15000); document.addEventListener('visibilitychange', () => { if (!document.hidden) df.esitle(); });
   const paylas = async (f, m) => { if (navigator.canShare?.({ files: [f] })) { try { await navigator.share({ files: [f] }); return {}; } catch (e) { return e.name === 'AbortError' ? {} : { error: m }; } } const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); return {}; };
   const raw = {
     defterGet: async () => df.get(), defterYaz: async r => df.yaz(r), defterSil: async id => df.sil(id), defterKatil: k => df.katil(k), defterKodu: async () => ({ kod: df.kodu() }), defterAyril: async () => { yon(); return df.birak(false); },
@@ -55,10 +55,10 @@
       const f = await pick(''); if (!f) return { canceled: true }; if (!/\.xls[xm]$/i.test(f.name)) return { error: 'xlsx veya xlsm uzantılı Excel dosyasını seçin.' }; if (f.size > 60e6) return { error: 'Dosya çok büyük.' };
       yeni = { at: f.lastModified || Date.now(), bytes: await f.arrayBuffer() }; try { const r = await rep.setFile(f.name); await idb(s => s.put(yeni, 'dosya')); eldeki = yeni; return r; } finally { yeni = null; }
     },
-    status: async () => ({ user: au.view(), last: au.last(), theme: state.settings.theme, bg: state.settings.bg, photo: photo(), version: window.BEGONYA_SURUM }),
-    login: async (n, p) => ({ user: await au.login(n, p) }), logout: async () => { au.logout(); return {}; }, passwd: async (o, n) => ({ user: await au.change(o, n) }),
-    setFull: async v => ({ user: au.setFull(v) }),
-    users: async () => ({ users: au.users() }), userAdd: async (n, p, f) => { await au.add(n, p, f); return {}; }, userReset: async (i, p) => { await au.reset(i, p); return {}; }, userDel: async i => { au.remove(i); return {}; },
+    status: async () => ({ user: au.view(), last: au.last(), users: au.adlar(), theme: state.settings.theme, bg: state.settings.bg, photo: photo(), version: window.BEGONYA_SURUM }),
+    login: async (n, p) => { await df.tazele(); return { user: await au.login(n, p) }; }, logout: async () => { au.logout(); return {}; }, passwd: async (o, n) => ortak({ user: await au.change(o, n) }),
+    setFull: async v => { const r = { user: au.setFull(v) }; df.hesapGonder(); return r; },
+    users: async () => ({ users: au.users() }), userAdd: async (n, p, f) => { await au.add(n, p, f); return ortak({}); }, userReset: async (i, p) => { await au.reset(i, p); return ortak({}); }, userDel: async i => { au.remove(i); return ortak({}); },
     load: async () => ({ report: rep.can(), state, photo: photo(), pc: PC, version: window.BEGONYA_SURUM, autostart: false, colors: store.COLORS, user: au.view(), mobile: true }),
     save: async d => { const c = store.clean(d, PC); if (!c) return { error: 'Ayarlar geçersiz.' }; return write(c) ? { state, photo: photo() } : { error: 'Telefonda yer yok ya da gizli sekme açık.' }; },
     normUrl: async v => store.safeUrl(v),

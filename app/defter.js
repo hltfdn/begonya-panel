@@ -27,7 +27,8 @@ function birlestir(a, b) {
   return [...m.values()].slice(0, 5000);
 }
 // disk: {read, write}  kod: {get, set}  f: ağ çağrısı
-function create({ disk, kod, f, user }) {
+// hesap: { aktar, al } verilirse kullanıcı hesapları da aynı şifreli pakette taşınır.
+function create({ disk, kod, f, user, hesap }) {
   let d = { kayit: [], v: 0 }, kirli = true, n = 0, son = 0, hata = '', is = null;
   try { const x = disk.read(); if (x && Array.isArray(x.kayit)) d = { kayit: birlestir(x.kayit, []), v: Number.isInteger(x.v) ? x.v : 0 }; } catch {}
   const yazDisk = () => disk.write(d), degis = () => { n++; kirli = true; yazDisk(); esitle(); };
@@ -35,11 +36,11 @@ function create({ disk, kod, f, user }) {
     for (let i = 0; i < 5; i++) {
       const k = kod.get(); if (!k) return; const v = await bulut.surum(f, k); if (kod.get() !== k) return;
       if (v === null && d.v) { kod.set(''); d.v = 0; kirli = true; yazDisk(); throw new Error('Ortak bağlantı kesilmiş. Kayıtlar bu cihazda duruyor.'); }
-      if (v !== null && v !== d.v) { const p = await bulut.indir(f, k); if (!p) continue; const uzak = birlestir((await bulut.coz(k, p)).kayit || [], []); if (kod.get() !== k) return; d = { kayit: birlestir(d.kayit, uzak), v: p.v }; kirli = imza(d.kayit) !== imza(uzak); yazDisk(); }
+      if (v !== null && v !== d.v) { const p = await bulut.indir(f, k); if (!p) continue; const pk = await bulut.coz(k, p), uzak = birlestir(pk.kayit || [], []); if (kod.get() !== k) return; d = { kayit: birlestir(d.kayit, uzak), v: p.v }; const hf = !!hesap && hesap.al(pk.hesap); kirli = hf || imza(d.kayit) !== imza(uzak); yazDisk(); }
       if (!kirli) { son = Date.now(); hata = ''; return; }
       const s = n, y = d.v + 1;
       // Başka bir cihaz araya girdiyse veritabanı kuralı yazmayı reddeder; yeniden okunup birleştirilir.
-      try { await bulut.gonder(f, k, { kayit: d.kayit }, y); } catch (e) { if (e.izin && i < 4 && await bulut.surum(f, k) !== (d.v || null)) continue; throw e; }
+      try { await bulut.gonder(f, k, { kayit: d.kayit, hesap: hesap?.aktar() }, y); } catch (e) { if (e.izin && i < 4 && await bulut.surum(f, k) !== (d.v || null)) continue; throw e; }
       if (kod.get() !== k) return; d.v = y; kirli = n !== s; yazDisk(); if (!kirli) { son = Date.now(); hata = ''; return; }
     }
   }
@@ -49,8 +50,12 @@ function create({ disk, kod, f, user }) {
   async function bagla(k) {
     await is; const eski = [kod.get(), d.v]; kod.set(k); d.v = 0; kirli = true; hata = ''; await esitle(); if (hata) { const h = hata; kod.set(eski[0]); d.v = eski[1]; hata = ''; throw new Error(h); } yazDisk();
   }
+  // Hesap değişikliğini hemen gönderir: '' bağlantı yok, 'tamam' gitti, 'bekliyor' internet gelince gidecek.
+  async function hesapGonder() { if (!kod.get()) return ''; n++; kirli = true; const is2 = (async () => { for (let i = 0; i < 3 && kirli; i++) { await esitle(); if (hata) return; } })(); await Promise.race([is2, new Promise(r => setTimeout(r, 10000))]); return !kod.get() ? '' : kirli || hata ? 'bekliyor' : 'tamam'; }
+  // Girişten önce kısa süre beklenir; başka cihazda değişen şifre burada da geçerli olsun.
+  const tazele = () => kod.get() ? Promise.race([(async () => { await is; await esitle(); })(), new Promise(r => setTimeout(r, 6000))]) : null;
   return {
-    esitle, bagla, get: () => { giris(); return durum(); }, bul: id => d.kayit.find(r => r.id === id && !r.x),
+    esitle, hesapGonder, tazele, bagla, get: () => { giris(); return durum(); }, bul: id => d.kayit.find(r => r.id === id && !r.x),
     yaz(r) { const u = giris(), e = d.kayit.find(x => x.id === r?.id), t = temiz({ ...r, k: e ? e.k : r?.k, u: Math.max(Date.now(), (e?.u || 0) + 1), ilk: e?.ilk || Date.now(), kim: e?.kim || u.full || (u.admin ? 'Yönetici' : u.name), x: 0 }); if (!t || !(t.ad || t.barkod)) throw new Error('Kayıt boş olamaz.');
       if (!e && d.kayit.length >= 5000) throw new Error('Defter dolu. Eski kayıtları silin.'); d.kayit = [...d.kayit.filter(x => x.id !== t.id), t]; degis(); return durum(); },
     sil(id) { giris(); const e = d.kayit.find(x => x.id === id); if (e) { d.kayit = [...d.kayit.filter(x => x !== e), { id: e.id, k: e.k, u: Math.max(Date.now(), e.u + 1), ilk: e.ilk, kim: e.kim, x: 1 }]; degis(); } return durum(); },
