@@ -1,4 +1,4 @@
-window.BEGONYA_SURUM="1.9.6";window.BegonyaStore=(()=>{const abs=p=>/^([a-z]:[\\/]|\\\\)/i.test(p);const require=n=>({fs:{},path:{win32:{isAbsolute:abs},isAbsolute:p=>p.startsWith('/')},crypto:self.crypto})[n],module={};
+window.BEGONYA_SURUM="1.10.0";window.BegonyaStore=(()=>{const abs=p=>/^([a-z]:[\\/]|\\\\)/i.test(p);const require=n=>({fs:{},path:{win32:{isAbsolute:abs},isAbsolute:p=>p.startsWith('/')},crypto:self.crypto})[n],module={};
 // Ayarların okunması, doğrulanması ve güvenli yazılması. Her bilgisayarın kendi dosyası vardır.
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
 const COLORS = ['#c23f3c', '#d3753f', '#1f7a5c', '#2563a8', '#7a4fa3', '#c2681a', '#4b5563', '#b03a72'];
@@ -53,6 +53,7 @@ function write(file, data) {
   try { JSON.parse(fs.readFileSync(file, 'utf8')); fs.copyFileSync(file, file + '.yedek'); } catch {}
   fs.renameSync(tmp, file);
 }
-module.exports = { guest, defaults, clean, read, write, safeUrl, COLORS };
+function waAdres(tel, metin) { let t = String(tel || '').replace(/[^\d+]/g, ''); if (t) { t = t.replace(/^(\+|00)/, ''); if (/^0?5\d{9}$/.test(t)) t = '90' + t.replace(/^0/, ''); if (!/^\d{11,15}$/.test(t)) throw new Error('Telefon numarası eksik görünüyor.'); } return 'https://wa.me/' + t + '?text=' + encodeURIComponent(String(metin || '').slice(0, 700)); }
+module.exports = { waAdres, guest, defaults, clean, read, write, safeUrl, COLORS };
 
 return module.exports})();

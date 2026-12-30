@@ -40,6 +40,7 @@
   const raw = {
     defterGet: async () => df.get(), defterYaz: async r => df.yaz(r), defterSil: async id => df.sil(id), defterKatil: k => df.katil(k), defterKodu: async () => ({ kod: df.kodu() }), defterAyril: async () => { yon(); return df.birak(false); },
     defterAc: async id => { const r = df.bul(id), u = r?.k === 'site' && store.safeUrl(r.adres); if (!u) throw new Error('Kayıt bulunamadı.'); go(u); return {}; }, reportDuzen: l => rget(rep.duzen(l)),
+    wa: async (t, m) => { window.open(store.waAdres(t, m), '_blank', 'noopener'); return {}; },
     kopyala: async t => { try { await navigator.clipboard.writeText(String(t)); return {}; } catch { return { error: 'Kopyalanamadı.' }; } },
     pdf: async (u, ad) => paylas(new File([u], ad + '.pdf', { type: 'application/pdf' }), 'PDF paylaşılamadı.'),
     reportGet: () => rget(rep.get()), reportList: () => rep.list(), reportChoose: v => rget(rep.choose(v)), reportPage: (a, b) => rep.page(a, b),

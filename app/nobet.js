@@ -20,17 +20,19 @@ function parse(html, date) {
 const pazartesi = d => (new Date(d + 'T12:00:00Z').getUTCDay() + 6) % 7;
 // Kısa liste: dün (sabaha kadar süren nöbet için) ile sonraki 7 gün. Uzun liste: geçen haftanın pazartesisinden başlayarak 5 hafta.
 async function collect(fetcher, uzun) {
-  const gunler = {}, ilk = uzun ? -pazartesi(today()) - 7 : -1, son = uzun ? ilk + 34 : 7;
-  for (let k = ilk; k <= son; k++) try {
+  const gunler = {}, ay = {}, ilk = uzun ? -pazartesi(today()) - 7 : -1, son = uzun ? ilk + 34 : 7;
+  // Aylık çizelge için bu ayın başından gelecek ayın sonuna kadar olan diğer günler ayrı tutulur (eski sürümler yalnızca "gunler"i okur).
+  const [yy, mm, gg] = today().split('-').map(Number), ayIlk = uzun ? 1 - gg : ilk, ayGun = m => new Date(Date.UTC(yy, m, 0)).getUTCDate(), aySon = uzun ? ayGun(mm) - gg + ayGun(mm + 1) : son;
+  for (let k = Math.min(ilk, ayIlk); k <= Math.max(son, aySon); k++) try {
     const d = today(k), r = await fetcher(SITE, { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ tarih1: d, ilce: '', gnr: 'NÖBET GÖSTER' }).toString(), signal: AbortSignal.timeout(25000) });
-    if (!r.ok) throw new Error('Oda sitesi yanıt vermedi (' + r.status + ').'); gunler[d] = parse(await r.text(), d);
+    if (!r.ok) throw new Error('Oda sitesi yanıt vermedi (' + r.status + ').'); (k >= ilk && k <= son ? gunler : ay)[d] = parse(await r.text(), d);
   } catch (e) { if (k >= -1 && k <= 7) throw e; }
-  return { alindi: new Date().toISOString(), gunler };
+  return { alindi: new Date().toISOString(), gunler, ...(uzun ? { ay } : {}) };
 }
 // Dışarıdan veya diskten gelen veriyi doğrular.
 function clean(x) {
   if (!x || !x.gunler || isNaN(Date.parse(x.alindi))) return null; const gunler = {};
-  for (const [d, l] of Object.entries(x.gunler).slice(-45)) if (/^\d{4}-\d\d-\d\d$/.test(d) && Array.isArray(l)) gunler[d] = l.slice(0, 10).filter(e => e && [e.bas, e.bit].every(t => /^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(t))).map(e => ({
+  for (const [d, l] of Object.entries({ ...(x.ay && typeof x.ay === 'object' ? x.ay : {}), ...x.gunler }).sort((a, b) => a[0] < b[0] ? -1 : 1).slice(-80)) if (/^\d{4}-\d\d-\d\d$/.test(d) && Array.isArray(l)) gunler[d] = l.slice(0, 10).filter(e => e && [e.bas, e.bit].every(t => /^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(t))).map(e => ({
     ad: text(e.ad, 80), ilce: text(e.ilce, 30), adres: text(e.adres), tel: text(e.tel, 60), harita: /^https:\/\/www\.google\.com\/maps\?q=[\d.]+,[\d.]+$/.test(e.harita) ? e.harita : '', bas: e.bas, bit: e.bit }));
   return Object.keys(gunler).length ? { alindi: x.alindi, gunler } : null;
 }
@@ -41,7 +43,7 @@ function create({ read, write, fetcher, direct }) {
   // Listenin bu haftanın pazartesisini ve sonraki haftaları da içermesi gerekir; eksikse yeniden alınır.
   const fresh = () => yeni() && d.gunler[today(-pazartesi(today()))] && d.gunler[today(13)];
   // Daha yeni alınan gün eskisinin yerine geçer, diğerinde olmayan günler korunur.
-  const kat = n => { const [e, y] = !d ? [n, n] : n.alindi >= d.alindi ? [d, n] : [n, d], ilk = today(-15); d = clean({ alindi: y.alindi, gunler: Object.fromEntries(Object.entries({ ...e.gunler, ...y.gunler }).filter(([g]) => g > ilk).sort((a, b) => a[0] < b[0] ? -1 : 1)) }) || d; try { write(d); } catch {} };
+  const kat = n => { const [e, y] = !d ? [n, n] : n.alindi >= d.alindi ? [d, n] : [n, d], ilk = [today(-15), today().slice(0, 8) + '00'].sort()[0]; d = clean({ alindi: y.alindi, gunler: Object.fromEntries(Object.entries({ ...e.gunler, ...y.gunler }).filter(([g]) => g > ilk).sort((a, b) => a[0] < b[0] ? -1 : 1)) }) || d; try { write(d); } catch {} };
   const pull = async () => {
     for (const f of [async () => { const r = await fetcher(VERI + '?t=' + Math.floor(Date.now() / 6e5), { cache: 'no-store', signal: AbortSignal.timeout(20000) }); if (!r.ok) throw new Error('Veri yok'); return r.json(); }, direct && (() => yeni() ? null : collect(fetcher))]) {
       if (!f) continue; try { const n = clean(await f()); if (n) kat(n); if (n && Date.now() - Date.parse(n.alindi) < 13 * 3600e3) return; } catch (e) { console.warn('nöbet:', e.message); }
@@ -49,4 +51,9 @@ function create({ read, write, fetcher, direct }) {
   };
   return async () => { if (!fresh() && Date.now() - tried > 10 * 60e3) { tried = Date.now(); run = pull().finally(() => { run = null; }); } if (run) await run; return { duty: d }; };
 }
-module.exports = { create, collect, clean, parse, today };
+// Bizim nöbetimize 7, 3 ve 1 gün kala ve nöbet günü gösterilecek hatırlatma.
+function hatirlat(d, bugun = today()) {
+  for (const k of [0, 1, 3, 7]) { const g = new Date(Date.parse(bugun + 'T12:00:00Z') + k * 864e5).toISOString().slice(0, 10); if (d?.gunler?.[g]?.some(e => /^BEGONYA\b/.test(e.ad))) return { g, k, yazi: k === 0 ? 'Bugün nöbetçisiniz.' : k === 1 ? 'Yarın nöbetçisiniz.' : k + ' gün sonra nöbetçisiniz.' }; }
+  return null;
+}
+module.exports = { hatirlat, create, collect, clean, parse, today };

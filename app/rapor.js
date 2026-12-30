@@ -119,6 +119,22 @@ const Rapor = (() => {
     })))));
     return [el('div', { className: 'rs' }, s, el('span', {}, 'Excel’in son kaydı: ' + kayit())), sy.kesik ? el('div', { className: 'ru' }, 'Sayfa çok uzun, ilk 1500 satır gösteriliyor.') : null, el('div', { className: 'syk', tabIndex: 0 }, t)];
   }
+  // Seçili ayın tek sayfalık özeti. Süren ay, geçen ayın aynı günleriyle karşılaştırılır.
+  function ozetSayfa(m) {
+    const d = r.data, g = ayBas(d, m), bu = dayKey().slice(0, 7) === d.yil + '-' + String(m + 1).padStart(2, '0'), sonG = g.length ? +g.at(-1).d.slice(8) : 31, onc = m ? bu ? top(ayBas(d, m - 1).filter(q => +q.d.slice(8) <= sonG).map(q => q.ciro)) : d.ciro[m - 1] : 0, s = vitrinSayfa('Aylık Özet', AY[m] + ' ' + d.yil + (bu ? ' (' + sonG + ' ' + AY[m] + ' itibarıyla)' : '')), { x, yaz } = s;
+    const yz = (a, b) => b ? (a >= b ? '▲' : '▼') + ' %' + Math.abs((a / b - 1) * 100).toFixed(1).replace('.', ',') : '', net = d.gelir[m] - d.gider[m], depo = d.giderler.find(q => q.ad === 'Depo Ödemeleri'), eks = depo && !depo.ay[m];
+    const kt = [['Ciro', tl(d.ciro[m]), onc ? yz(d.ciro[m], onc) + (bu ? ' geçen ayın aynı günlerine göre' : ' geçen aya göre') : '', s.B], ['Gelir', tl(d.gelir[m]), m && !bu && d.gelir[m - 1] ? yz(d.gelir[m], d.gelir[m - 1]) + ' geçen aya göre' : 'Hesaba geçen', s.YE], ['Gider', tl(d.gider[m]), eks ? 'Depo ödemesi girilmemiş' : m && !bu && d.gider[m - 1] ? yz(d.gider[m], d.gider[m - 1]) + ' geçen aya göre' : '', s.B], ['Fark', (net < 0 ? '−' : '') + tl(Math.abs(net)), eks ? 'Gerçek kâr değildir' : 'Gelir eksi gider', net < 0 ? s.B : s.YE], d.hedef[m] ? ['Hedef', '%' + Math.round(d.ciro[m] / d.hedef[m] * 100), tl(d.hedef[m]), s.YE] : ['Reçete', sayi(d.adet[m]), d.adet[m] ? 'Ortalama ' + tl(d.recete[m] / d.adet[m]) : '', s.YE]];
+    const w = (s.W - 120 - 4 * 24) / 5; kt.forEach(([a, v, t, c], i) => { const k = 60 + i * (w + 24), o = k + w / 2; s.kart(k, 392, w, 250); yaz(a, o, 440, w - 40, 50, 36, '#6b4a42', { kalin: 600 }); yaz(v, o, 520, w - 40, 90, 66, c, { serif: 1 }); yaz(t, o, 598, w - 40, 60, 27, '#4f3a35', { kalin: 500 }); });
+    // Günlük ciro sütunları
+    s.kart(60, 672, 1440, 958); yaz('Günlük ciro', 100, 724, 700, 60, 44, s.B, { hiza: 'left', serif: 1 }); const n = new Date(Date.UTC(d.yil, m + 1, 0)).getUTCDate(), mx = Math.max(1, ...g.map(q => q.ciro)), st = adim(mx), ust = Math.ceil(mx / st) * st, gx = 200, gw = 1260, gy = 1560, gh = 740;
+    for (let v = 0; v <= ust + 1e-6; v += st) { const y = gy - v / ust * gh; x.fillStyle = '#e6d6c3'; x.fillRect(gx, y, gw, 2); yaz(kisa(v), gx - 16, y, 120, 36, 26, '#6b4a42', { hiza: 'right', kalin: 500 }); }
+    for (let i = 1; i <= n; i++) { const q = g.filter(z => +z.d.slice(8) === i), v = top(q.map(z => z.ciro)), a = gx + (i - 1) * gw / n, b = v / ust * gh; if (v > 0) { x.fillStyle = q.some(z => z.nobet) ? '#d9a35b' : s.B; x.beginPath(); x.roundRect(a + 5, gy - b, gw / n - 10, b, [6, 6, 0, 0]); x.fill(); } yaz(String(i), a + gw / n / 2, gy + 28, gw / n, 34, 22, '#4f3a35', { kalin: 500 }); }
+    if (g.some(q => q.nobet)) { s.oval('#d9a35b', 1290, 712, 26, 26, 6); yaz('Nöbet', 1328, 726, 150, 40, 28, '#4f3a35', { hiza: 'left', kalin: 600 }); }
+    // Kalemler
+    [['Gelirler', d.gelirler, s.YE, 672, 330, 4], ['Giderler', d.giderler, s.B, 1026, 604, 9]].forEach(([ad, l, c, y, h, kac]) => { s.kart(1530, y, 890, h); yaz(ad, 1570, y + 48, 500, 60, 42, c, { hiza: 'left', serif: 1 }); let q = l.map(z => [z.ad, z.ay[m]]).filter(z => z[1] > 0).sort((a, b) => b[1] - a[1]); if (q.length > kac) q = [...q.slice(0, kac - 1), ['Diğer', top(q.slice(kac - 1).map(z => z[1]))]]; const sh = Math.min(64, (h - 100) / Math.max(1, q.length)); if (!q.length) yaz('Bu ay kayıt yok', 1570, y + 120, 800, 50, 32, '#6b4a42', { hiza: 'left', kalin: 500 });
+      q.forEach(([a, v], i) => { const t = y + 92 + i * sh + sh / 2; yaz(a, 1570, t, 520, sh, 32, '#2a1a1a', { hiza: 'left', kalin: 500 }); yaz(tl(v), 2380, t, 280, sh, 32, '#2a1a1a', { hiza: 'right' }); }); });
+    yaz(eks ? 'Bu ay için depo ödemesi girilmediğinden fark gerçek kârı göstermez.' : 'Gelir, paranın hesaba geçtiği aya yazılır.', s.W / 2, 1693, s.W - 200, 60, 32, s.KR, { kalin: 600 }); return s.c;
+  }
   const kayit = () => new Date(r.at).toLocaleString('tr-TR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
   function ciz1() {
     const box = $('#rapor'); if (!box) return; const tip = $('#rtip'); if (tip) tip.hidden = true;
@@ -141,7 +157,7 @@ const Rapor = (() => {
     const depo = d.giderler.find(x => x.ad === 'Depo Ödemeleri'), eksik = depo ? dolu.filter(i => !depo.ay[i]) : [];
     const gunAd = x => new Date(x + 'T12:00:00Z').toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', weekday: 'long' });
     const secim = el('select', { 'aria-label': 'Ay', onchange: () => sc(+secim.value) }, ...dolu.map(i => el('option', { value: i }, AY[i] + ' ' + d.yil))); secim.value = m;
-    box.replaceChildren(tb ?? '', uy ?? '', el('div', { className: 'rs' }, secim, el('span', {}, 'Excel’in son kaydı: ' + kayit())),
+    box.replaceChildren(tb ?? '', uy ?? '', el('div', { className: 'rs' }, secim, el('button', { className: 'btn', onclick: () => onizle(ozetSayfa(m), 'aylik-ozet') }, 'Aylık özet sayfası'), el('span', {}, 'Excel’in son kaydı: ' + kayit())),
       el('div', { className: 'kts' }, kutu(AY[m] + ' cirosu', tl(d.ciro[m]), bu ? f.replace('geçen aya', 'geçen ayın aynı günlerine') : f, fc), kutu('Reçete', sayi(d.adet[m]), 'ortalama ' + tl(or(m))),
         h ? kutu('Aylık hedef', '%' + Math.round(d.ciro[m] / h * 100), 'hedef ' + kisa(h) + ' ₺') : null, kutu(d.yil + ' cirosu', kisa(top(d.ciro)) + ' ₺', dolu.length + ' ay'), d.sgk !== null ? kutu('Bekleyen SGK', kisa(d.sgk) + ' ₺', 'tahsil tarihi gelmemiş') : null, d.kart !== null ? kutu('Kart borcu', kisa(d.kart) + ' ₺', 'kalan taksitler') : null),
       el('div', { className: 'rg' },

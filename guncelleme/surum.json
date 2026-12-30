@@ -1,8 +1,13 @@
 {
-  "version": "1.9.6",
-  "sha256": "06312c28251019e0e968fd14a3c36c1ee02f49d2bc0b5b42a6fd076a5e9dc475",
+  "version": "1.10.0",
+  "sha256": "cd3a68ce9b533de031e64fee6ad872b25c1f5bc9e1a16d0ea9a854859ad9dc9c",
   "motor": 45,
   "notlar": [
-    "Giriş ekranı düzenlendi"
+    "Nöbetinize 1 hafta kala ana ekranda uyarı ve hazırlık listesi",
+    "Yeni defterler: kasa kapanışı, buzdolabı sıcaklığı, çalışma saatleri, işlem geçmişi",
+    "Siparişlerde aşama: alınacak, sipariş verildi, yolda, geldi",
+    "Bütün ayın nöbet çizelgesi ve aylık özet sayfası",
+    "WhatsApp için hazır mesajlar",
+    "Geniş satırlar şablonu kaldırıldı"
   ]
 }

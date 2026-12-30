@@ -52,4 +52,5 @@ function write(file, data) {
   try { JSON.parse(fs.readFileSync(file, 'utf8')); fs.copyFileSync(file, file + '.yedek'); } catch {}
   fs.renameSync(tmp, file);
 }
-module.exports = { guest, defaults, clean, read, write, safeUrl, COLORS };
+function waAdres(tel, metin) { let t = String(tel || '').replace(/[^\d+]/g, ''); if (t) { t = t.replace(/^(\+|00)/, ''); if (/^0?5\d{9}$/.test(t)) t = '90' + t.replace(/^0/, ''); if (!/^\d{11,15}$/.test(t)) throw new Error('Telefon numarası eksik görünüyor.'); } return 'https://wa.me/' + t + '?text=' + encodeURIComponent(String(metin || '').slice(0, 700)); }
+module.exports = { waAdres, guest, defaults, clean, read, write, safeUrl, COLORS };

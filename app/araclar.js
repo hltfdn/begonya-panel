@@ -23,7 +23,27 @@ function onizle(c, ad) {
     el('div', { className: 'row end' }, el('button', { type: 'button', className: 'btn', onclick: () => d.close() }, 'Kapat'), pdfDugme(() => k, ad, D.mobile ? 'btn pri' : 'btn'), D.mobile ? null : el('button', { type: 'button', className: 'btn pri', onclick: () => yazdir(k) }, 'Yazdır')));
   d.onclose = () => d.remove(); document.body.append(d); d.showModal();
 }
-// Araçlar sekmesi: hesaplayıcı ve yazdırılabilir afiş.
+// Vitrin görünümünde yatay A4 sayfa: bordo zemin, logo, başlık ve eczane rafı. İçerik çağıran tarafından çizilir.
+function vitrinSayfa(baslik, alt) {
+  const c = el('canvas', { className: 'czg', role: 'img' }), W = c.width = 2480, H = c.height = 1754, x = c.getContext('2d'), SANS = '"Segoe UI",system-ui,sans-serif', SERIF = '"Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif', B = '#82252e', YE = '#3d5a4d', AL = '#d9a35b', KR = '#fffaf2';
+  c.setAttribute('aria-label', baslik + ', ' + alt); const oval = (r, a, b, w, h, k) => { x.fillStyle = r; x.beginPath(); x.roundRect(a, b, w, h, k); x.fill(); };
+  // Metni alana sığana kadar küçültür. hiza: left, center, right.
+  const yaz = (s, a, b, w, h, boy, renk, o = {}) => { s = String(s); x.textAlign = o.hiza || 'center'; x.textBaseline = 'middle'; for (let q = boy; q >= 14; q -= 2) { x.font = (o.kalin || 700) + ' ' + q + 'px ' + (o.serif ? SERIF : SANS); const l = []; let z = ''; for (const k of s.split(/\s+/)) { const t = z ? z + ' ' + k : k; if (z && x.measureText(t).width > w) { l.push(z); z = k; } else z = t; } l.push(z); if (q > 14 && (l.length * q * 1.2 > h || l.some(t => x.measureText(t).width > w))) continue; x.fillStyle = renk; l.forEach((t, i) => x.fillText(t, a, b + (i - (l.length - 1) / 2) * q * 1.2)); return; } };
+  const z = x.createLinearGradient(0, 0, W, H); z.addColorStop(0, '#5c1420'); z.addColorStop(.55, '#8a2331'); z.addColorStop(1, '#6a1825'); x.fillStyle = z; x.fillRect(0, 0, W, H);
+  [['kavanoz', 1846, 1.42], ['damla', 1990, 1.3], ['havan', 2164, 1.35], ['sise', 2340, 1.4]].forEach(([n, a, k]) => { const [g, i] = RAF[n]; x.save(); x.translate(a, 336); x.scale(k, k); x.lineCap = x.lineJoin = 'round'; x.fillStyle = 'rgba(255,243,226,.1)'; x.strokeStyle = '#f3cf9d'; x.lineWidth = 4 / k; const p = new Path2D(g); x.fill(p); x.stroke(p); x.lineWidth = 2.8 / k; x.stroke(new Path2D(i)); x.restore(); }); x.fillStyle = AL; x.fillRect(1740, 337, W - 1800, 5);
+  oval(KR, 60, 44, 390, 296, 48); x.strokeStyle = AL; x.lineWidth = 4; x.beginPath(); x.roundRect(73, 57, 364, 270, 37); x.stroke(); if (logoR.complete && logoR.naturalWidth) { const w = 216 * logoR.naturalWidth / logoR.naturalHeight; x.drawImage(logoR, 255 - w / 2, 84, w, 216); }
+  yaz(baslik, 520, 148, 1170, 170, 150, KR, { hiza: 'left', serif: 1 }); x.fillStyle = AL; x.fillRect(526, 260, 90, 6); yaz(alt, 644, 264, 1050, 76, 56, '#f3c9b4', { hiza: 'left', kalin: 600 });
+  return { c, x, W, H, yaz, oval, B, YE, AL, KR, kart(a, b, w, h, r = KR) { x.save(); x.shadowColor = 'rgba(40,5,12,.45)'; x.shadowBlur = 30; x.shadowOffsetY = 12; oval(r, a, b, w, h, 28); x.restore(); } };
+}
+// Tablo sayfası. bas: [[başlık, genişlik payı]], satir: [[metin ya da {t, r, k, z}]]. Uzun tablo yan yana iki bölüme ayrılır.
+function tabloSayfa(baslik, alt, bas, satir, { bol = 1, not = '' } = {}) {
+  const s = vitrinSayfa(baslik, alt), { x, W } = s, ara = 40, y0 = 400, h = 1230, en = (W - 120 - (bol - 1) * ara) / bol, n = Math.ceil(satir.length / bol) || 1, sh = Math.min(n < 6 ? 200 : 150, (h - 90) / n), pay = bas.reduce((t, b) => t + b[1], 0);
+  for (let p = 0; p < bol; p++) { const a = 60 + p * (en + ara), l = satir.slice(p * n, (p + 1) * n); if (!l.length) break; s.kart(a, y0, en, 90 + sh * l.length + 14); x.save(); x.beginPath(); x.roundRect(a, y0, en, 90 + sh * l.length + 14, 28); x.clip(); x.fillStyle = s.YE; x.fillRect(a, y0, en, 84);
+    l.forEach((r, i) => { const y = y0 + 90 + i * sh; if (i % 2) { x.fillStyle = '#f6ecdf'; x.fillRect(a, y, en, sh); } let q = a; r.forEach((v, j) => { const w = en * bas[j][1] / pay, o = v && typeof v === 'object' ? v : { t: v ?? '' }; if (o.z) { x.fillStyle = o.z; x.fillRect(q, y, w, sh); } s.yaz(o.t, j ? q + w / 2 : q + 26, y + sh / 2, w - (j ? 20 : 40), sh - 4, Math.min(sh > 110 ? 52 : 44, sh * .62), o.r || '#2a1a1a', { hiza: j ? 'center' : 'left', kalin: o.k || !j ? 700 : 500 }); q += w; }); });
+    let q = a; bas.forEach(([t, g], j) => { const w = en * g / pay; s.yaz(t, j ? q + w / 2 : q + 26, y0 + 43, w - 20, 70, 34, '#fff', { hiza: j ? 'center' : 'left' }); q += w; }); x.restore(); }
+  if (not) s.yaz(not, W / 2, 1693, W - 200, 60, 34, s.KR, { kalin: 600 }); return s.c;
+}
+// Araçlar sekmesi: hesaplayıcı, afiş ve hazır mesajlar.
 const Arac = (() => {
   let sec = 'hesap', tur = 'nobet', baslik = null, yazi = null; const h = { kdv: ['', '10', 'dahil'], kar: ['', '', ''], mf: ['', '', ''] };
   // "1.250,50", "1250.5" ve "1250,5" biçimlerini okur.
@@ -61,11 +81,21 @@ const Arac = (() => {
     const t = options(tur, Object.entries(AFIS).map(([k, v]) => [k, v[0]])); t.onchange = () => { tur = t.value; baslik = null; ciz(); };
     return el('div', { className: 'af' }, el('div', { className: 'rk' }, field('Hazır yazı', t), field('Başlık', b), field('Yazı', y), el('div', { className: 'row' }, ...baskiDugme(() => $('#afis'), 'begonya-afis'))), el('canvas', { id: 'afis', role: 'img', 'aria-label': 'Afiş önizlemesi' }));
   }
+  // Hazır mesajlar: metin seçilir, düzeltilir ve WhatsApp'ta açılır. Numara ve mesaj hiçbir yere kaydedilmez.
+  const MES = { geldi: ['İlacınız geldi', 'Merhaba, siparişiniz eczanemize ulaştı. Uygun olduğunuzda teslim alabilirsiniz.\n\nBegonya Eczanesi'], hazir: ['Reçeteniz hazır', 'Merhaba, reçeteniz hazırlandı. Uygun olduğunuzda teslim alabilirsiniz.\n\nBegonya Eczanesi'], yarin: ['Siparişiniz yarın gelecek', 'Merhaba, siparişinizi verdik. Yarın eczanemizde olmasını bekliyoruz, gelince haber vereceğiz.\n\nBegonya Eczanesi'], yok: ['Ürün şu an yok', 'Merhaba, sorduğunuz ürün şu anda depolarda bulunmuyor. Gelince size haber vermemizi ister misiniz?\n\nBegonya Eczanesi'], nobet: ['Bu gece nöbetçiyiz', 'Merhaba, bu gece nöbetçiyiz. Sabaha kadar açığız.\n\nBegonya Eczanesi'], rapor: ['Raporunuz bitiyor', 'Merhaba, raporunuzun süresi dolmak üzere. Yenilemek için hekiminize başvurmanızı hatırlatmak istedik.\n\nBegonya Eczanesi'] };
+  let mk = 'geldi', mm = null, mt = '';
+  function mesaj() {
+    const oz = Defter.mesajlar(), ozel = oz.find(q => q.id === mk); if (mm === null) mm = ozel ? ozel.metin : (MES[mk] ||= MES.geldi)[1];
+    const s = options(mk, [...Object.entries(MES).map(([k, v]) => [k, v[0]]), ...oz.map(q => [q.id, q.ad])]), m = el('textarea', { value: mm, rows: 7, maxLength: 700, oninput: () => { mm = m.value; } }), t = el('input', { type: 'tel', value: mt, maxLength: 20, placeholder: '05xx xxx xx xx', autocomplete: 'off', oninput: () => { mt = t.value; } }); s.onchange = () => { mk = s.value; mm = null; ciz(); };
+    return el('div', { className: 'rk mes' }, field('Hazır mesaj', s), field('Mesaj', m), field('Telefon (boş bırakırsanız kişiyi WhatsApp’ta seçersiniz)', t), el('p', { className: 'hint' }, 'Mesaja ilaç veya hastalık adı yazmayın. Numara kaydedilmez.'),
+      el('div', { className: 'row' }, el('button', { type: 'button', className: 'btn pri', onclick: async () => { if (!mm.trim()) return toast('Mesajı yazın.'); const q = await api.wa(mt, mm); toast(q.error || 'WhatsApp açılıyor'); if (!q.error) { mt = ''; t.value = ''; } } }, 'WhatsApp’ta aç'), el('button', { type: 'button', className: 'btn', onclick: async () => { const q = await api.kopyala(mm); toast(q.error || 'Mesaj kopyalandı'); } }, 'Metni kopyala')),
+      el('div', { className: 'row' }, el('button', { type: 'button', className: 'lnk', onclick: () => { const a = el('input', { maxLength: 60, value: ozel?.ad || '' }); modal('Hazır mesajlara ekle', [field('Mesajın adı', a)], async () => { if (!a.value.trim()) return 'Bir ad yazın.'; const id = ozel?.id || uid(), q = await Defter.mesajYaz({ id, ad: a.value.trim(), metin: mm }); if (q.error) return q.error; mk = id; ciz(); toast('Mesaj kaydedildi'); }); } }, ozel ? 'Değişikliği kaydet' : 'Hazır mesajlara ekle'), ozel ? el('button', { type: 'button', className: 'lnk dan', onclick: async () => { if (!await ask('“' + ozel.ad + '” silinsin mi?', 'Sil')) return; await Defter.mesajSil(ozel.id); mk = 'geldi'; mm = null; ciz(); } }, 'Sil') : null));
+  }
   function ciz() {
     const box = $('#arac'); if (!box) return; const s = (k, t) => el('button', { role: 'tab', 'aria-selected': String(k === sec), className: k === sec ? 'on' : '', onclick: () => { sec = k; ciz(); } }, t);
-    box.replaceChildren(el('div', { className: 'stb', role: 'tablist' }, s('hesap', 'Hesaplayıcı'), s('afis', 'Afiş')), sec === 'afis' ? afis() : el('div', { className: 'rg hg' },
+    box.replaceChildren(el('div', { className: 'stb', role: 'tablist' }, s('hesap', 'Hesaplayıcı'), s('mesaj', 'Mesajlar'), s('afis', 'Afiş')), sec === 'mesaj' ? mesaj() : sec === 'afis' ? afis() : el('div', { className: 'rg hg' },
       kart('mf', 'Mal fazlası', 'Örnek: 10 alana 1 bedava', [['Depo fiyatı (bir kutu)'], ['Alınan adet'], ['Bedava adet']]), kart('kar', 'Kâr', 'Satış fiyatını ya da istediğiniz kâr oranını yazın.', [['Alış fiyatı'], ['Satış fiyatı'], ['ya da kâr oranı (%)']]), kart('kdv', 'KDV', 'Tutarın KDV’li ve KDV’siz hâli', [['Tutar'], ['KDV oranı', [['1', '%1'], ['10', '%10'], ['20', '%20']]], ['Yazdığınız tutar', [['dahil', 'KDV dahil'], ['haric', 'KDV hariç']]]])));
     if (sec === 'afis') boya();
   }
-  return { ciz, oku, HES, temizle() { sec = 'hesap'; baslik = null; tur = 'nobet'; for (const [k, v] of Object.entries({ kdv: ['', '10', 'dahil'], kar: ['', '', ''], mf: ['', '', ''] })) h[k] = v; } };
+  return { ciz, oku, HES, temizle() { sec = 'hesap'; mk = 'geldi'; mm = null; mt = ''; baslik = null; tur = 'nobet'; for (const [k, v] of Object.entries({ kdv: ['', '10', 'dahil'], kar: ['', '', ''], mf: ['', '', ''] })) h[k] = v; } };
 })();

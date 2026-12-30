@@ -252,14 +252,20 @@ m['./defter']=(()=>{const module={};
 const bulut = require('./bulut');
 // Her defterin alanları: [ad, en çok uzunluk] ya da izin verilen değerler.
 const TUR = {
-  eksik: { ad: 100, barkod: 20, adet: 10, depo: ['', 'BEK', 'Selçuk'], durum: ['', 'verildi'], not: 200 },
+  eksik: { ad: 100, barkod: 20, adet: 10, depo: ['', 'BEK', 'Selçuk'], durum: ['', 'verildi', 'yolda', 'geldi'], not: 200 },
   miat: { ad: 100, barkod: 20, adet: 10, tarih: 'ay', not: 200 },
   not: { ad: 1000 },
   gorev: { ad: 200, kisi: 60, tarih: 'gun', durum: ['', 'tamam'] },
   izin: { ad: 60, tur: ['İzin', 'Nöbet', 'Rapor'], tarih: 'gun', bitis: 'gun', not: 200 },
   emanet: { ad: 100, adet: 10, tur: ['Verdik', 'Aldık', 'Depoya iade'], kisi: 100, tarih: 'gun', durum: ['', 'tamam'], not: 200 },
   rehber: { ad: 100, tel: 30, not: 200 },
-  site: { ad: 100, adres: 1000 }
+  site: { ad: 100, adres: 1000 },
+  kasa: { ad: 40, tarih: 'gun', acilis: 20, nakit: 20, pos: 20, beklenen: 20, not: 200 },
+  isi: { ad: 40, tarih: 'gun', vakit: ['Sabah', 'Akşam'], derece: 8, not: 200 },
+  vardiya: { ad: 60, tarih: 'gun', g1: 24, g2: 24, g3: 24, g4: 24, g5: 24, g6: 24, g7: 24 },
+  hazir: { ad: 120, tarih: 'gun', durum: ['', 'tamam'] },
+  mesaj: { ad: 60, metin: 700 },
+  iz: { ad: 160, defter: 12, tur: ['Ekledi', 'Değiştirdi', 'Sildi'] }
 };
 const SAKLA = 180 * 864e5, metin = (v, n) => typeof v === 'string' ? v.replace(/[\u0000-\u0009\u000b-\u001f]/g, ' ').trim().slice(0, n) : '';
 function temiz(r) {
@@ -269,12 +275,15 @@ function temiz(r) {
     o[a] = Array.isArray(t) ? (t.includes(v) ? v : t[0]) : t === 'gun' ? (/^\d{4}-\d\d-\d\d$/.test(v) ? v : '') : t === 'ay' ? (/^\d{4}-\d\d$/.test(v) ? v : '') : metin(v, t); }
   return o;
 }
+const IZ = 400, IZGUN = 120 * 864e5, bugun = (k = 0) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Istanbul' }).format(Date.now() + k * 864e5);
 const imza = l => JSON.stringify([...l].sort((a, b) => a.id < b.id ? -1 : 1));
 // Aynı kaydın son değiştirileni kalır.
 function birlestir(a, b) {
   const m = new Map(), eski = Date.now() - SAKLA;
   for (const h of [...a, ...b]) { const r = temiz(h); if (!r || r.x && r.u < eski) continue; const v = m.get(r.id); if (!v || r.u > v.u || r.u === v.u && JSON.stringify(r) > JSON.stringify(v)) m.set(r.id, r); }
-  return [...m.values()].slice(0, 5000);
+  // İşlem geçmişinin yalnızca son bölümü tutulur.
+  const hep = [...m.values()], iz = hep.filter(r => r.k === 'iz' && r.u > Date.now() - IZGUN).sort((a, b) => b.u - a.u || (a.id < b.id ? 1 : -1)).slice(0, IZ);
+  return [...hep.filter(r => r.k !== 'iz').slice(0, 5000 - IZ), ...iz];
 }
 // disk: {read, write}  kod: {get, set}  f: ağ çağrısı
 // hesap: { aktar, al } verilirse kullanıcı hesapları da aynı şifreli pakette taşınır.
@@ -296,7 +305,10 @@ function create({ disk, kod, f, user, hesap }) {
   }
   function esitle() { return is ||= tur().catch(e => { hata = e.message; }).finally(() => { is = null; }); }
   const giris = () => { const u = user(); if (!u) throw new Error('Önce giriş yapın.'); return u; }, yon = () => { if (!giris().admin) throw new Error('Bu işlem için yetkiniz yok.'); };
-  const durum = () => ({ kayit: d.kayit.filter(r => !r.x), bagli: !!kod.get(), son, hata });
+  // İşlem geçmişini ve geçmiş kasa kayıtlarını yalnızca yetkili kişi görür.
+  const gizle = r => r.k === 'iz' || r.k === 'kasa' && r.tarih < bugun(-1), gor = () => { const l = d.kayit.filter(r => !r.x), u = user(); return u?.admin ? l : l.filter(r => !gizle(r)).map(r => r.kim === 'Yönetici' ? { ...r, kim: 'Eczane' } : r); };
+  const adi = u => u.full || (u.admin ? 'Yönetici' : u.name), izle = (u, tur, r) => { if (r.k !== 'iz' && r.k !== 'hazir') d.kayit = birlestir(d.kayit, [{ id: globalThis.crypto.randomUUID(), k: 'iz', u: Date.now(), kim: adi(u), ad: r.ad || r.barkod || '', defter: r.k, tur }]); };
+  const durum = () => ({ kayit: gor(), bagli: !!kod.get(), son, hata });
   async function bagla(k) {
     await is; const eski = [kod.get(), d.v]; kod.set(k); d.v = 0; kirli = true; hata = ''; await esitle(); if (hata) { const h = hata; kod.set(eski[0]); d.v = eski[1]; hata = ''; throw new Error(h); } yazDisk();
   }
@@ -306,9 +318,10 @@ function create({ disk, kod, f, user, hesap }) {
   const tazele = () => kod.get() ? Promise.race([(async () => { await is; await esitle(); })(), new Promise(r => setTimeout(r, 6000))]) : null;
   return {
     esitle, hesapGonder, tazele, bagla, get: () => { giris(); return durum(); }, bul: id => d.kayit.find(r => r.id === id && !r.x),
-    yaz(r) { const u = giris(), e = d.kayit.find(x => x.id === r?.id), t = temiz({ ...r, k: e ? e.k : r?.k, u: Math.max(Date.now(), (e?.u || 0) + 1), ilk: e?.ilk || Date.now(), kim: e?.kim || u.full || (u.admin ? 'Yönetici' : u.name), x: 0 }); if (!t || !(t.ad || t.barkod)) throw new Error('Kayıt boş olamaz.');
-      if (!e && d.kayit.length >= 5000) throw new Error('Defter dolu. Eski kayıtları silin.'); d.kayit = [...d.kayit.filter(x => x.id !== t.id), t]; degis(); return durum(); },
-    sil(id) { giris(); const e = d.kayit.find(x => x.id === id); if (e) { d.kayit = [...d.kayit.filter(x => x !== e), { id: e.id, k: e.k, u: Math.max(Date.now(), e.u + 1), ilk: e.ilk, kim: e.kim, x: 1 }]; degis(); } return durum(); },
+    yaz(r) { const u = giris(), e = d.kayit.find(x => x.id === r?.id), t = temiz({ ...r, k: e ? e.k : r?.k, u: Math.max(Date.now(), (e?.u || 0) + 1), ilk: e?.ilk || Date.now(), kim: e && !e.x && e.kim || adi(u), x: 0 }); if (t?.k === 'iz') throw new Error('Geçmiş değiştirilemez.'); if (!t || !(t.ad || t.barkod)) throw new Error('Kayıt boş olamaz.');
+      if (!u.admin && (gizle(t) || e && !e.x && gizle(e))) throw new Error('Yalnızca bugünün ve dünün kasası yazılabilir.');
+      if (!e && d.kayit.length >= 5000 - IZ) throw new Error('Defter dolu. Eski kayıtları silin.'); d.kayit = [...d.kayit.filter(x => x.id !== t.id), t]; izle(u, e && !e.x ? 'Değiştirdi' : 'Ekledi', t); degis(); return durum(); },
+    sil(id) { const s = giris(), e = d.kayit.find(x => x.id === id && !x.x); if (e && !s.admin && gizle(e)) throw new Error('Kayıt bulunamadı.'); if (e?.k === 'iz') throw new Error('Geçmiş silinemez.'); if (e) { d.kayit = [...d.kayit.filter(x => x !== e), { id: e.id, k: e.k, u: Math.max(Date.now(), e.u + 1), ilk: e.ilk, kim: e.kim, x: 1 }]; izle(s, 'Sildi', e); degis(); } return durum(); },
     async katil(k) { yon(); k = String(k || '').trim(); bulut.kodOku(k, 'BEGONYA2'); if (await bulut.surum(f, k) === null) throw new Error('Bu kodla kurulmuş bir bağlantı bulunamadı.'); await bagla(k); return durum(); },
     kodu() { yon(); return kod.get(); },
     async birak(sil) { await is; const k = kod.get(); if (sil && k) await bulut.sil(f, k); kod.set(''); d.v = 0; kirli = true; hata = ''; yazDisk(); return durum(); }

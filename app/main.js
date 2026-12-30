@@ -1,4 +1,4 @@
-const { app, BrowserWindow, ipcMain, dialog, shell, Menu, net, safeStorage, clipboard } = require('electron');
+const { app, BrowserWindow, ipcMain, dialog, shell, Menu, net, safeStorage, clipboard, Notification } = require('electron');
 const fs = require('fs'), path = require('path'), os = require('os');
 const store = require('./store'), { pathToFileURL } = require('url');
 const up = require('./updater');
@@ -80,6 +80,13 @@ setInterval(bGonder, 15000);
 const gizli = ad => { const p = () => path.join(app.getPath('userData'), ad); let v = null; return { get() { if (v === null) { v = ''; try { const j = JSON.parse(fs.readFileSync(p(), 'utf8')); v = j.g ? safeStorage.decryptString(Buffer.from(j.g, 'base64')) : j.a || ''; } catch {} } return v; }, set(k) { v = k; if (!k) return fs.rmSync(p(), { force: true }); fs.writeFileSync(p(), JSON.stringify(safeStorage.isEncryptionAvailable() ? { g: safeStorage.encryptString(k).toString('base64') } : { a: k })); } }; };
 let df = null; const dff = () => path.join(app.getPath('userData'), 'defter.json');
 const dfr = () => df ||= defter.create({ disk: { read: () => { for (const f of [dff(), dff() + '.yedek']) try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch {} return null; }, write: d => { fs.writeFileSync(dff() + '.tmp', JSON.stringify(d)); try { fs.copyFileSync(dff(), dff() + '.yedek'); } catch {} fs.renameSync(dff() + '.tmp', dff()); } }, kod: gizli('defter-kod.json'), f: bfetch, user: () => au.view(), hesap: au });
+// Nöbetten 7, 3 ve 1 gün önce ve nöbet günü Windows bildirimi. Her biri bir kez gösterilir.
+async function nobetHatirlat() {
+  if (!Notification.isSupported() || !duty) return; const h = nobet.hatirlat((await duty()).duty); if (!h) return;
+  const p = path.join(app.getPath('userData'), 'hatirlatma.json'), a = h.g + '/' + h.k; try { if (JSON.parse(fs.readFileSync(p, 'utf8')) === a) return; } catch {} fs.writeFileSync(p, JSON.stringify(a));
+  const n = new Notification({ title: 'Begonya Eczanesi', body: h.yazi + ' Hazırlık listesi için tıklayın.', icon: path.join(__dirname, 'icon.png') }); n.on('click', () => { if (win.isMinimized()) win.restore(); win.show(); win.focus(); }); n.show();
+}
+app.whenReady().then(() => { const b = () => nobetHatirlat().catch(() => {}); setTimeout(b, 40000); setInterval(b, 1800e3); });
 app.whenReady().then(() => { dfr().esitle(); setInterval(() => dfr().esitle(), 15000); });
 handle('defterGet', () => dfr().get());
 handle('defterYaz', r => dfr().yaz(r));
@@ -99,6 +106,7 @@ handle('bulutKur', async url => {
 });
 handle('bulutKes', async () => { yon(); const kod = bKod(); if (kod) { await bulut.sil(bfetch, kod); if (dfr().kodu() === await bulut.defterKod(kod)) await dfr().birak(true); } bYaz(''); bk = ''; bs = { son: 0, hata: '' }; return bDurum(); });
 handle('firebase', () => { yon(); return chrome.open('https://console.firebase.google.com/'); });
+handle('wa', (t, m) => chrome.open(store.waAdres(t, m)));
 handle('kopyala', t => { clipboard.writeText(String(t).slice(0, 50000)); return {}; });
 handle('yazdir', () => new Promise(ok => win.webContents.print({ printBackground: true, landscape: false, pageSize: 'A4', margins: { marginType: 'none' } }, (t, n) => ok(t || /cancel/i.test(n || '') ? {} : { error: 'Yazdırılamadı. Yazıcının açık ve bağlı olduğunu kontrol edin.' }))), true);
 handle('pdf', async (u, ad) => {
