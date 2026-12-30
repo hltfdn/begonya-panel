@@ -1,9 +1,8 @@
 {
-  "version": "1.23.0",
-  "sha256": "2aa8289e0f9a77390dab21e7d60069931eeb77591ca48e0286afc668ecd240ac",
+  "version": "1.23.1",
+  "sha256": "e984bd9a5a7d17a93b85e98f00deb3e49453de6d4ab470e6f3d867f07091dff9",
   "motor": 45,
   "notlar": [
-    "Misafire Sayım dahil her bölüm açılıp gizlenebilir",
-    "Kullanıcılar ekranı yenilendi, belirlenen şifreler görülebilir"
+    "Şifre değiştirme ekranı sadeleşti"
   ]
 }

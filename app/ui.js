@@ -293,7 +293,7 @@ const pw = ac => el('input', { type: 'password', maxLength: 100, autocomplete: a
 const ortakYazi = r => r.ortak === 'tamam' ? ' Bütün cihazlarda geçerli.' : r.ortak === 'bekliyor' ? ' Diğer cihazlara internet gelince geçecek.' : ' Yalnızca bu cihazda geçerli.';
 function passForm() {
   const o = pw('current-password'), n = pw(), n2 = pw();
-  modal('Şifre değiştir', [field('Mevcut şifre', o), field('Yeni şifre (en az 4 karakter)', n), field('Yeni şifre, tekrar', n2), D.user.admin ? null : el('p', { className: 'hint' }, 'Bu şifreyi eczane yönetimi görebilir. Banka ya da e-posta gibi başka yerde kullandığınız bir şifreyi yazmayın.')], async () => {
+  modal('Şifre değiştir', [field('Mevcut şifre', o), field('Yeni şifre (en az 4 karakter)', n), field('Yeni şifre, tekrar', n2)], async () => {
     if (n.value !== n2.value) return 'Yeni şifreler aynı değil.'; const r = await api.passwd(o.value, n.value); if (r.error) return r.error; D.user = r.user; render(); toast('Şifreniz değiştirildi.' + ortakYazi(r)); });
 }
 async function usersForm() {
