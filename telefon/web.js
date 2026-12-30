@@ -5,20 +5,43 @@
   let state = null; try { state = store.clean(JSON.parse(get(K)), PC); } catch {}
   const write = d => { try { localStorage.setItem(K, JSON.stringify(d)); state = d; return true; } catch { return false; } };
   if (!state) { const d = store.defaults(PC); write(d); state = d; }
-  const pick = accept => new Promise(res => { const i = document.createElement('input'); i.type = 'file'; i.accept = accept; i.style.display = 'none'; i.onchange = () => { res(i.files[0] || null); i.remove(); }; i.oncancel = () => { res(null); i.remove(); }; document.body.append(i); i.click(); });
+  const pick = (accept, kamera) => new Promise(res => { const i = document.createElement('input'); i.type = 'file'; i.accept = accept; if (kamera) i.setAttribute('capture', 'environment'); i.style.display = 'none'; i.onchange = () => { res(i.files[0] || null); i.remove(); }; i.oncancel = () => { res(null); i.remove(); }; document.body.append(i); i.click(); });
   const photo = () => state.settings.photo ? get(F) || '' : '';
   const HK = 'begonya-hesap', au = window.BegonyaAuth.create({ read: () => JSON.parse(get(HK)), write: d => localStorage.setItem(HK, JSON.stringify(d)) });
   const duty = window.BegonyaNobet.create({ read: () => JSON.parse(get('begonya-nobet')), write: d => localStorage.setItem('begonya-nobet', JSON.stringify(d)), fetcher: (u, o) => fetch(u, o), direct: false });
   // iPhone'da Chrome kendi adres önekiyle açılır.
   const go = u => { if (state.settings.chrome && /iPhone|iPad|iPod/.test(navigator.userAgent)) location.href = u.replace(/^http/i, 'googlechrome'); else window.open(u, '_blank', 'noopener'); };
-  // Rapor dosyası yalnızca bu telefonda durur, hiçbir yere gönderilmez.
-  const RK = 'begonya-rapor', idb = f => new Promise((ok, no) => { const o = indexedDB.open(RK, 1); o.onupgradeneeded = () => o.result.createObjectStore('d'); o.onerror = () => no(new Error('Telefonda dosya saklanamadı.')); o.onsuccess = () => { const t = o.result.transaction('d', 'readwrite'), q = f(t.objectStore('d')); t.oncomplete = () => { o.result.close(); ok(q.result); }; t.onerror = t.onabort = () => { o.result.close(); no(new Error('Telefonda yer yok.')); }; }; });
+  // Elle seçilen rapor dosyası yalnızca bu telefonda durur, hiçbir yere gönderilmez.
+  const BK = 'begonya-bulut', bulut = window.BegonyaBulut, RK = 'begonya-rapor', idb = f => new Promise((ok, no) => { const o = indexedDB.open(RK, 1); o.onupgradeneeded = () => o.result.createObjectStore('d'); o.onerror = () => no(new Error('Telefonda dosya saklanamadı.')); o.onsuccess = () => { const t = o.result.transaction('d', 'readwrite'), q = f(t.objectStore('d')); t.oncomplete = () => { o.result.close(); ok(q.result); }; t.onerror = t.onabort = () => { o.result.close(); no(new Error('Telefonda yer yok.')); }; }; });
   const inflate = async d => { if (!window.DecompressionStream) throw new Error('Bu özellik için iPhone’unuzu güncelleyin (iOS 16.4 veya üstü).'); return new Uint8Array(await new Response(new Blob([d]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer()); };
   let yeni = null, eldeki = null;
   const rep = window.BegonyaRaporlar.create({ disk: { read: () => JSON.parse(get(RK)), write: c => localStorage.setItem(RK, JSON.stringify(c)) }, user: () => au.view(),
-    source: async p => { const f = yeni || (eldeki ||= await idb(s => s.get('dosya'))); if (!f) throw new Error('Excel dosyasını yeniden seçin.'); return { key: p + f.at + f.bytes.byteLength, at: f.at, read: () => window.BegonyaExcel.load(new Uint8Array(f.bytes), inflate) }; } });
+    source: async p => {
+      if (get(BK)) return bulutKaynak();
+      const f = yeni || (eldeki ||= await idb(s => s.get('dosya'))); if (!f) throw new Error('Excel dosyasını yeniden seçin.'); return { key: p + f.at + f.bytes.byteLength, at: f.at, read: () => window.BegonyaExcel.load(new Uint8Array(f.bytes), inflate) }; } });
+  // Bilgisayara bağlıyken yalnızca şifreli kopya saklanır; internet yoksa son kopya gösterilir.
+  const bf = (u, o) => fetch(u, { ...o, signal: AbortSignal.timeout(30000) }); let paket = null, bakis = 0;
+  async function bulutKaynak() {
+    const kod = get(BK); paket ||= await idb(s => s.get('bulut')) || null;
+    if (Date.now() - bakis > 20000 || !paket) try {
+      const v = await bulut.surum(bf, kod); if (!v) { paket = null; await idb(s => s.delete('bulut')); throw Object.assign(new Error('Bilgisayar bağlantıyı kesmiş. Telefonu yeniden bağlayın.'), { kesik: true }); }
+      if (v !== paket?.v) { const y = await bulut.indir(bf, kod); if (y) { const c = await bulut.coz(kod, y); paket = { v: y.v, d: y.d, at: c.at }; await idb(s => s.put(paket, 'bulut')); } } bakis = Date.now();
+    } catch (e) { if (!e.ag || !paket) throw e; bakis = Date.now(); }
+    const p = paket; return { key: 'bulut' + p.v, at: p.at, read: async () => bulut.ac(await bulut.coz(kod, p)) };
+  }
+  const yon = () => { if (!au.view()?.admin) throw new Error('Bu işlem için yetkiniz yok.'); };
+  const rget = async p => ({ ...await p, bulut: !!get(BK) });
+  async function bagla(kod) { yon(); kod = String(kod).trim(); bulut.kodOku(kod); const eski = get(BK); localStorage.setItem(BK, kod); paket = null; bakis = 0; try { await idb(s => s.delete('bulut')); const r = await rep.setFile('Bilgisayar'); await idb(s => s.delete('dosya')); eldeki = null;
+      const l = await rep.list(); return await rget(rep.choose({ ...l.izin, [l.ben]: ['', ...l.sheets.map(s => s.ad)] })); } catch (e) { if (eski) localStorage.setItem(BK, eski); else localStorage.removeItem(BK); paket = null; throw e.kesik ? new Error('Bu kodla gönderilmiş rapor bulunamadı.') : e; } }
   const raw = {
-    reportGet: () => rep.get(), reportList: () => rep.list(), reportChoose: v => rep.choose(v), reportPage: (a, b) => rep.page(a, b),
+    reportGet: () => rget(rep.get()), reportList: () => rep.list(), reportChoose: v => rget(rep.choose(v)), reportPage: (a, b) => rep.page(a, b),
+    bulutBagla: bagla, bulutBirak: async () => { yon(); localStorage.removeItem(BK); paket = null; await idb(s => s.delete('bulut')); rep.birak(); return rget(rep.get()); },
+    bulutFoto: async () => {
+      yon(); const f = await pick('image/*', true); if (!f) return { canceled: true }; const u = URL.createObjectURL(f), im = new Image(); im.src = u; try { await im.decode(); } catch { return { error: 'Fotoğraf açılamadı.' }; } finally { URL.revokeObjectURL(u); }
+      if (!window.jsQR) await new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'jsqr.js'; s.onload = ok; s.onerror = () => no(new Error('İnternet bağlantısı yok.')); document.head.append(s); });
+      for (const en of [1000, 1600, 700]) { const k = Math.min(1, en / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); const g = c.getContext('2d'); g.drawImage(im, 0, 0, c.width, c.height); const q = window.jsQR(g.getImageData(0, 0, c.width, c.height).data, c.width, c.height); if (q?.data) return bagla(q.data); }
+      return { error: 'Karekod okunamadı. Ekrana biraz yaklaşıp yeniden çekin.' };
+    },
     reportPick: async () => {
       if (!au.view()?.admin) throw new Error('Bu işlem için yetkiniz yok.');
       const f = await pick(''); if (!f) return { canceled: true }; if (!/\.xls[xm]$/i.test(f.name)) return { error: 'xlsx veya xlsm uzantılı Excel dosyasını seçin.' }; if (f.size > 60e6) return { error: 'Dosya çok büyük.' };

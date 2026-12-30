@@ -36,7 +36,29 @@ const Rapor = (() => {
   const ayBas = (d, m) => { const k = d.yil + '-' + String(m + 1).padStart(2, '0'); return d.gunler.filter(g => g.d.startsWith(k)); };
   async function sor(f, ...a) { if (busy) return; busy = true; try { const x = await api[f](...a); if (x.canceled) return; if (x.error) return toast(x.error); r = x; } finally { busy = false; } ciz1(); }
   function ayar() {
-    return el('div', { className: 'ra' }, el('button', { className: 'btn', onclick: () => sor('reportPick') }, r.name ? 'Başka dosya seç' : 'Excel dosyasını seç'), r.name ? el('button', { className: 'btn', onclick: () => sayfaSec() }, 'Sayfalar ve izinler') : null);
+    if (D.mobile && r.bulut) return el('div', { className: 'ra' }, el('button', { className: 'btn', onclick: () => sayfaSec() }, 'Sayfalar ve izinler'), el('button', { className: 'btn', onclick: async () => { if (await ask('Telefonun bilgisayarla bağlantısı kesilsin mi?', 'Kes')) sor('bulutBirak'); } }, 'Bağlantıyı kes'), el('p', { className: 'hint' }, 'Rapor bilgisayardan kendiliğinden yenilenir. Bilgisayarda seçtiğiniz sayfalar buraya gelir.'));
+    return el('div', { className: 'ra' }, el('button', { className: 'btn', onclick: () => sor('reportPick') }, r.name ? 'Başka dosya seç' : 'Excel dosyasını seç'), r.name ? el('button', { className: 'btn', onclick: () => sayfaSec() }, 'Sayfalar ve izinler') : null,
+      D.mobile ? el('button', { className: 'btn pri', onclick: telBagla }, 'Bilgisayara bağla') : r.name ? el('button', { className: 'btn', onclick: () => bulutForm() }, 'Telefon bağlantısı') : null);
+  }
+  function telBagla() {
+    const kod = el('input', { autocomplete: 'off', autocapitalize: 'off', spellcheck: false, placeholder: 'BEGONYA1|…' }), d = $('#dlg');
+    modal('Bilgisayara bağla', [el('p', { className: 'hint' }, 'Bilgisayarda Raporlar > Telefon bağlantısı ekranını açın, sonra oradaki karekodun fotoğrafını çekin.'),
+      el('button', { type: 'button', className: 'btn pri gen', onclick: async () => { const x = await api.bulutFoto(); if (x.canceled) return; if (x.error) return void (d.querySelector('.err').textContent = x.error); r = x; d.close(); yer = ''; ciz1(); toast('Telefon bağlandı'); } }, 'Karekodun fotoğrafını çek'), field('Ya da bağlantı kodunu yapıştırın', kod)], async () => { const x = await api.bulutBagla(kod.value); if (x.error) return x.error; r = x; yer = ''; ciz1(); toast('Telefon bağlandı'); });
+  }
+  // Bilgisayarda: ilk kurulum adımları ya da kurulu bağlantının karekodu.
+  async function bulutForm(b) {
+    b ||= await api.bulut(); if (b.error) return toast(b.error); const d = $('#dlg'), err = el('p', { className: 'err', role: 'alert' }), kapat = el('button', { type: 'button', className: 'btn', onclick: () => d.close() }, 'Kapat');
+    if (b.bagli) {
+      const n = b.qr.length, c = el('canvas', { className: 'qr', role: 'img', 'aria-label': 'Bağlantı karekodu' }), k = 8; c.width = c.height = (n + 8) * k; const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.fillStyle = '#000'; b.qr.forEach((s, y) => [...s].forEach((v, x) => { if (v === '1') g.fillRect((x + 4) * k, (y + 4) * k, k, k); }));
+      d.replaceChildren(el('h2', {}, 'Telefon bağlantısı'), el('p', { className: 'hint' }, 'Telefonda yönetici olarak girin, Raporlar > Bilgisayara bağla deyip bu karekodun fotoğrafını çekin. Karekod raporun anahtarıdır, kimseyle paylaşmayın.'), c, el('p', { className: 'hint' }, 'Kendi sayfalarınız olarak seçtikleriniz telefona gider. ' + (b.son ? 'Son gönderim: ' + new Date(b.son).toLocaleString('tr-TR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }) + '.' : '')), err,
+        el('div', { className: 'row end' }, el('button', { type: 'button', className: 'btn dan', onclick: async () => { if (!await ask('Bağlantı kesilsin mi? Buluttaki rapor silinir, telefonları yeniden bağlamanız gerekir.', 'Kes')) return; const x = await api.bulutKes(); if (x.error) err.textContent = x.error; else { d.close(); toast('Telefon bağlantısı kesildi'); } } }, 'Bağlantıyı kes'), el('span', { className: 'sp' }), el('button', { type: 'button', className: 'btn', onclick: async () => { await api.kopyala(b.kod); toast('Bağlantı kodu kopyalandı'); } }, 'Kodu kopyala'), kapat));
+      err.textContent = b.hata ? 'Son gönderim yapılamadı: ' + b.hata : '';
+    } else {
+      const u = el('input', { placeholder: 'https://…firebasedatabase.app' }), go = el('button', { className: 'btn pri' }, 'Bağla');
+      const f = el('form', {}, el('h2', {}, 'Telefon bağlantısını kur'), el('ol', { className: 'adm' }, el('li', {}, 'Firebase’i açın, Realtime Database oluşturun. ', el('button', { type: 'button', className: 'btn', onclick: () => api.firebase() }, 'Firebase’i aç')), el('li', {}, 'Rules bölümündeki yazının yerine bu kuralları yapıştırıp Publish deyin. ', el('button', { type: 'button', className: 'btn', onclick: async () => { await api.kopyala(b.kural); toast('Kurallar kopyalandı'); } }, 'Kuralları kopyala')), el('li', {}, 'Data bölümündeki https ile başlayan adresi buraya yapıştırın.')), field('Veritabanı adresi', u), err, el('div', { className: 'row end' }, kapat, go));
+      f.onsubmit = async e => { e.preventDefault(); go.disabled = true; go.textContent = 'Bağlanıyor…'; const x = await api.bulutKur(u.value); go.disabled = false; go.textContent = 'Bağla'; if (x.error) err.textContent = x.error; else bulutForm(x); }; d.replaceChildren(f);
+    }
+    if (!d.open) d.showModal();
   }
   // Yönetici her kişi için görünecek sayfaları seçer.
   async function sayfaSec(kisi) {
@@ -69,7 +91,7 @@ const Rapor = (() => {
     const box = $('#rapor'); if (!box) return; const tip = $('#rtip'); if (tip) tip.hidden = true;
     if (!r) return box.replaceChildren(el('div', { className: 'empty' }, 'Rapor hazırlanıyor…'));
     const alt = r.admin ? ayar() : null, d = r.data;
-    if (!r.name) return box.replaceChildren(el('div', { className: 'empty' }, D.mobile ? 'Gelir gider Excel dosyanızı seçin. Dosya yalnızca bu telefonda saklanır. Yeni rakamlar için dosyayı yeniden seçmeniz gerekir.' : 'Gelir gider Excel dosyanızı bir kez seçin. Dosya her kaydedildiğinde rapor kendiliğinden yenilenir.'), alt);
+    if (!r.name) return box.replaceChildren(el('div', { className: 'empty' }, D.mobile ? 'Raporun kendiliğinden yenilenmesi için telefonu bilgisayara bağlayın. İsterseniz Excel dosyasını elle de seçebilirsiniz.' : 'Gelir gider Excel dosyanızı bir kez seçin. Dosya her kaydedildiğinde rapor kendiliğinden yenilenir.'), alt);
     if (yer ? !r.sheets.includes(yer) : !r.graf) { yer = r.graf ? '' : r.sheets[0] || ''; sy = null; if (yer) sayfaAc(yer); }
     const tb = sekmeler();
     const uy = r.warn ? el('div', { className: 'ru' }, r.warn) : null;

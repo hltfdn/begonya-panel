@@ -1,8 +1,8 @@
-const { app, BrowserWindow, ipcMain, dialog, shell, Menu, net } = require('electron');
+const { app, BrowserWindow, ipcMain, dialog, shell, Menu, net, safeStorage, clipboard } = require('electron');
 const fs = require('fs'), path = require('path'), os = require('os');
 const store = require('./store'), { pathToFileURL } = require('url');
 const up = require('./updater');
-const auth = require('./auth'), nobet = require('./nobet'), chrome = require('./chrome'), excel = require('./excel'), raporlar = require('./raporlar'), zlib = require('zlib');
+const auth = require('./auth'), nobet = require('./nobet'), chrome = require('./chrome'), excel = require('./excel'), raporlar = require('./raporlar'), bulut = require('./bulut'), qrcode = require('./qrcode'), zlib = require('zlib');
 let win, state, au, duty;
 const file = () => path.join(app.getPath('userData'), 'ayarlar.json');
 const pc = os.hostname();
@@ -64,6 +64,27 @@ const rep = raporlar.create({
   disk: { read: () => JSON.parse(fs.readFileSync(rf(), 'utf8')), write: c => { fs.writeFileSync(rf() + '.tmp', JSON.stringify(c)); fs.renameSync(rf() + '.tmp', rf()); } }, user: () => au.view(),
   source: async p => { const s = await fs.promises.stat(p); if (s.size > 60e6) throw new Error('Dosya çok büyük.'); return { key: p + '|' + s.mtimeMs + '|' + s.size, at: s.mtimeMs, read: async () => excel.load(await fs.promises.readFile(p), d => zlib.inflateRawSync(d, { maxOutputLength: 200e6 })) }; }
 });
+// Telefon bağlantısı: kod Windows'un korumalı alanında saklanır, dosya değiştikçe rapor şifreli gönderilir.
+const bf = () => path.join(app.getPath('userData'), 'bulut.json');
+let bc = null, bs = { son: 0, hata: '' }, bk = '', bg = false;
+const bfetch = (u, o) => net.fetch(!app.isPackaged && process.env.BEGONYA_BULUT ? u.replace(/^https:\/\/[^/]+/, process.env.BEGONYA_BULUT) : u, { ...o, signal: AbortSignal.timeout(60000) });
+const bKod = () => { if (bc === null) { bc = ''; try { const j = JSON.parse(fs.readFileSync(bf(), 'utf8')); bc = j.g ? safeStorage.decryptString(Buffer.from(j.g, 'base64')) : j.a || ''; } catch {} } return bc; };
+const bYaz = k => { bc = k; if (!k) return fs.rmSync(bf(), { force: true }); fs.writeFileSync(bf(), JSON.stringify(safeStorage.isEncryptionAvailable() ? { g: safeStorage.encryptString(k).toString('base64') } : { a: k })); };
+async function bGonder() {
+  const kod = bKod(); if (!kod || bg) return; bg = true;
+  try { const p = await rep.paket(); if (p && p.key !== bk) { await bulut.gonder(bfetch, kod, p.yap()); if (bKod() === kod) { bk = p.key; bs = { son: Date.now(), hata: '' }; } else await bulut.sil(bfetch, kod); } else if (p) bs.hata = ''; } catch (e) { bs.hata = e.message; } finally { bg = false; }
+}
+setInterval(bGonder, 15000);
+const yon = () => { if (!au.view()?.admin) throw new Error('Bu işlem için yetkiniz yok.'); };
+const bDurum = () => { const kod = bKod(); if (!kod) return { bagli: false, kural: bulut.KURAL }; const q = qrcode(0, 'M'); q.addData(kod); q.make(); const n = q.getModuleCount(); return { bagli: true, kod, qr: Array.from({ length: n }, (_, y) => Array.from({ length: n }, (_, x) => q.isDark(y, x) ? 1 : 0).join('')), ...bs }; };
+handle('bulut', () => { yon(); return bDurum(); });
+handle('bulutKur', async url => {
+  yon(); if (bKod()) throw new Error('Telefon bağlantısı zaten kurulu.'); const kod = bulut.kodYap(url), p = await rep.paket(); if (!p) throw new Error('Önce Excel dosyasını seçin.');
+  await bulut.gonder(bfetch, kod, p.yap()); await bulut.coz(kod, await bulut.indir(bfetch, kod)); bYaz(kod); bk = p.key; bs = { son: Date.now(), hata: '' }; return bDurum();
+});
+handle('bulutKes', async () => { yon(); const kod = bKod(); if (kod) await bulut.sil(bfetch, kod); bYaz(''); bk = ''; bs = { son: 0, hata: '' }; return bDurum(); });
+handle('firebase', () => { yon(); return chrome.open('https://console.firebase.google.com/'); });
+handle('kopyala', t => { clipboard.writeText(String(t).slice(0, 5000)); return {}; });
 handle('reportGet', () => rep.get());
 handle('reportList', () => rep.list());
 handle('reportChoose', v => rep.choose(v));

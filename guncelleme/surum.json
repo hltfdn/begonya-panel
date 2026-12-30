@@ -1,10 +1,8 @@
 {
-  "version": "1.7.0",
-  "sha256": "fdac715cbc2a0eb324ac22d88f767acb61a74c23a521dca510c6ba4639e3cc16",
+  "version": "1.8.0",
+  "sha256": "ed5e45e9604556a346bdc793ede2a8e232ff8e171ad5ea12518e2f3bdff1bfc5",
   "motor": 45,
   "notlar": [
-    "Excel'den istediğiniz sayfalar Raporlar'da",
-    "Kimin hangi sayfayı göreceğini yönetici seçer",
-    "Telefon görünümü yenilendi, telefonda rapor"
+    "Telefon bağlantısı: rapor iPhone'da kendiliğinden yenilenir"
   ]
 }

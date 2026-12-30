@@ -4,14 +4,14 @@ const a = f => fs.readFileSync(path.join('app', f), 'utf8'), t = f => fs.readFil
 fs.rmSync('docs', { recursive: true, force: true }); fs.mkdirSync('docs/bg', { recursive: true });
 for (const f of ['ui.js', 'rapor.js', 'style.css', 'logo.png']) fs.copyFileSync('app/' + f, 'docs/' + f);
 for (const f of fs.readdirSync('app/bg')) fs.copyFileSync('app/bg/' + f, 'docs/bg/' + f);
-for (const f of ['web.js', 'telefon.css', 'simge-180.png', 'simge-512.png']) fs.copyFileSync('telefon/' + f, 'docs/' + f);
+for (const f of ['web.js', 'jsqr.js', 'telefon.css', 'simge-180.png', 'simge-512.png']) fs.copyFileSync('telefon/' + f, 'docs/' + f);
 fs.writeFileSync('docs/store.js', `window.BEGONYA_SURUM=${JSON.stringify(version)};window.BegonyaStore=(()=>{const abs=p=>/^([a-z]:[\\\\/]|\\\\\\\\)/i.test(p);const require=n=>({fs:{},path:{win32:{isAbsolute:abs},isAbsolute:p=>p.startsWith('/')},crypto:self.crypto})[n],module={};\n${a('store.js')}\nreturn module.exports})();\n`);
 fs.writeFileSync('docs/auth.js', `window.BegonyaAuth=(()=>{const module={};\n${a('auth.js')}\nreturn module.exports})();\n`);
 fs.writeFileSync('docs/nobet.js', `window.BegonyaNobet=(()=>{const module={};\n${a('nobet.js')}\nreturn module.exports})();\n`);
-fs.writeFileSync('docs/excel.js', `(()=>{const m={};const require=n=>m[n];${['excel', 'sayfa', 'raporlar'].map(n => `m['./${n}']=(()=>{const module={};\n${a(n + '.js')}\nreturn module.exports})();`).join('\n')}window.BegonyaExcel=m['./excel'];window.BegonyaRaporlar=m['./raporlar']})();\n`);
+fs.writeFileSync('docs/excel.js', `(()=>{const m={};const require=n=>m[n];${['excel', 'sayfa', 'bulut', 'raporlar'].map(n => `m['./${n}']=(()=>{const module={};\n${a(n + '.js')}\nreturn module.exports})();`).join('\n')}window.BegonyaExcel=m['./excel'];window.BegonyaBulut=m['./bulut'];window.BegonyaRaporlar=m['./raporlar']})();\n`);
 const sub = (s, x, y) => { if (s.split(x).length !== 2) throw Error('Bulunamadı: ' + x); return s.replace(x, () => y); };
 let h = a('index.html');
-h = sub(h, "img-src 'self' file:;", "img-src 'self' data: blob:; connect-src 'self' https://raw.githubusercontent.com; manifest-src 'self'; worker-src 'self';");
+h = sub(h, "img-src 'self' file:;", "img-src 'self' data: blob:; connect-src 'self' https://raw.githubusercontent.com https://*.firebaseio.com https://*.firebasedatabase.app; manifest-src 'self'; worker-src 'self';");
 h = sub(h, '<link rel="stylesheet" href="style.css">', '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Begonya"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="theme-color" content="#fdf3ec"><link rel="manifest" href="manifest.json"><link rel="icon" href="simge-180.png"><link rel="apple-touch-icon" href="simge-180.png"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="telefon.css">');
 h = sub(h, 'Ara (Ctrl+F)', 'Ara');
 h = sub(h, '<script src="rapor.js">', '<div id="kur" class="kur" hidden><p><b>Önce ana ekrana ekleyin.</b><br>Safari’de Paylaş simgesi, sonra Ana Ekrana Ekle.</p><button>Tamam</button></div><script src="store.js"></script><script src="auth.js"></script><script src="nobet.js"></script><script src="excel.js"></script><script src="web.js"></script><script src="rapor.js">');

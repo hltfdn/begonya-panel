@@ -39,7 +39,7 @@ function styles(get) {
   if (get.styles) return get.styles; const x = get('xl/styles.xml'), part = n => (x.match(new RegExp('<' + n + '[\\s>][\\s\\S]*?</' + n + '>')) || [''])[0], nf = { ...BUILT };
   for (const m of part('numFmts').matchAll(/<numFmt\s([^>]*)>/g)) nf[attr(m[1], 'numFmtId')] = text(attr(m[1], 'formatCode') || '');
   const rgb = s => { const m = s && s.match(/rgb="(?:[0-9A-F]{2})?([0-9A-F]{6})"/i); return m ? '#' + m[1].toLowerCase() : s && /theme="0"/.test(s) && !/tint/.test(s) ? '#ffffff' : ''; };
-  const list = (n, t) => [...part(n).matchAll(new RegExp('<' + t + '(?:\\s[^>]*)?(?:/>|>([\\s\\S]*?)</' + t + '>)', 'g'))].map(m => m[1] || '');
+  const list = (n, t) => [...part(n).matchAll(new RegExp('<' + t + '(?:\\s[^>]*?)?(?:/>|>([\\s\\S]*?)</' + t + '>)', 'g'))].map(m => m[1] || '');
   const fonts = list('fonts', 'font').map(f => ({ b: /<b\s*\/>|<b val="1"/.test(f), fg: rgb((f.match(/<color[^>]*>/) || [])[0]) })), fills = list('fills', 'fill').map(f => /patternType="solid"/.test(f) ? rgb((f.match(/<fgColor[^>]*>/) || [])[0]) : '');
   return get.styles = [...part('cellXfs').matchAll(/<xf\s([^>]*?)(?:\/>|>([\s\S]*?)<\/xf>)/g)].map(m => { const f = fonts[attr(m[1], 'fontId')] || {}; return { nf: nf[attr(m[1], 'numFmtId')] || '', b: f.b, fg: f.fg || '', bg: fills[attr(m[1], 'fillId')] || '', al: attr((m[2] || '').match(/<alignment\s[^>]*>/)?.[0] || '', 'horizontal') || '' }; });
 }
@@ -95,6 +95,7 @@ function page(get, ad, ay, bugun = new Date()) {
 }
 // Kutu ve düğmelerden oluşan sayfalar tablo olarak eksik görünür; listede belirtilir.
 function list(get) {
+  if (get.sekil) return get.book.names.map(ad => ({ ad, sekil: get.sekil.includes(ad) }));
   return get.book.names.map(ad => { const p = get.book.pathOf(ad), rel = get(p.replace(/([^/]+)$/, '_rels/$1.rels')); return { ad, sekil: [...rel.matchAll(/drawings\/(drawing\d+\.xml)/g)].some(m => get.size('xl/drawings/' + m[1]) > 1e5) }; });
 }
 module.exports = { list, page, format };

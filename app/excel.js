@@ -21,6 +21,7 @@ async function load(bytes, inflate) {
   for (const [n, f] of files) if (NEED.test(n)) { sum += f.size; if (sum > 300e6) throw new Error('Dosya çok büyük.'); out.set(n, dec.decode(f.zip ? await inflate(f.data) : f.data)); }
   const get = n => out.get(n) || ''; get.size = n => files.get(n)?.size || 0; get.book = open(get); return get;
 }
+function from(files) { const get = n => files[n] || ''; get.size = () => 0; get.book = open(get); return get; }
 const ENT = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" };
 const text = s => s.replace(/&(?:#x([\da-f]+)|#(\d+)|(\w+));/gi, (m, h, d, n) => h ? String.fromCodePoint(parseInt(h, 16)) : d ? String.fromCodePoint(+d) : ENT[n] ?? m);
 const attr = (s, n) => (s.match(new RegExp('(?:^|\\s)' + n + '="([^"]*)"')) || [])[1];
@@ -72,4 +73,4 @@ function report(get) {
     kart: t('N61'), sgk: t('N62')
   };
 }
-module.exports = { load, report, text, attr, runs, col };
+module.exports = { load, from, report, text, attr, runs, col };
