@@ -107,18 +107,36 @@ function drawDuty() {
 }
 // Yazdırılabilir haftalık çizelge (A4 yatay). Bizim nöbet günümüz renkli sütunla gösterilir.
 const telY = s => { const r = s.split('/')[0].trim(), d = r.replace(/\D/g, ''); return /^0\d{10}$/.test(d) ? d.replace(/(\d{4})(\d{3})(\d\d)(\d\d)/, '$1 $2 $3 $4') : r; };
-let hafta = 0, sablon = 'klasik'; try { const s = localStorage.getItem('begonya-sablon'); if (['buyuk', 'gun'].includes(s)) sablon = s; } catch {}
-const SABLON = [['klasik', 'Klasik (yatay)'], ['buyuk', 'Büyük yazı (dikey)'], ['gun', 'Bugünün afişi (dikey)']];
+let hafta = 0, sablon = 'klasik'; try { const s = localStorage.getItem('begonya-sablon'); if (['satir', 'kart', 'buyuk', 'gun'].includes(s)) sablon = s; } catch {}
+const SABLON = [['klasik', 'Klasik (yatay)'], ['satir', 'Geniş satırlar (yatay)'], ['kart', 'Kartlar (yatay)'], ['buyuk', 'Büyük yazı (dikey)'], ['gun', 'Bugünün afişi (dikey)']];
 function cizelge(gunler) {
-  const dik = sablon !== 'klasik', c = el('canvas', { className: 'czg' + (dik ? ' dik' : ''), role: 'img' }), W = c.width = dik ? 1754 : 2480, H = c.height = dik ? 2480 : 1754, x = c.getContext('2d'), F = '"Segoe UI",system-ui,sans-serif', B = '#82252e', K = '#3a3b3f', sol = 190, sag = W - (90), en = (sag - sol) / 7, g = duty.gunler;
+  const dik = ['buyuk', 'gun'].includes(sablon), c = el('canvas', { className: 'czg' + (dik ? ' dik' : ''), role: 'img' }), W = c.width = dik ? 1754 : 2480, H = c.height = dik ? 2480 : 1754, x = c.getContext('2d'), F = '"Segoe UI",system-ui,sans-serif', B = '#82252e', K = '#3a3b3f', sol = 190, sag = W - (90), en = (sag - sol) / 7, g = duty.gunler;
   const kutu = (r, a, b, w, h) => { x.fillStyle = r; x.fillRect(a, b, w, h); }, buyuk = s => s.toLocaleUpperCase('tr');
   // Metni alana sığana kadar küçültüp ortalar.
   const yaz = (s, cx, cy, w, h, boy, renk, kalin = 700, satir = 1.2) => { for (let b = boy; b >= 14; b -= 2) { x.font = kalin + ' ' + b + 'px ' + F; const l = []; let q = ''; for (const k of s.split(/\s+/)) { const t = q ? q + ' ' + k : k; if (q && x.measureText(t).width > w) { l.push(q); q = k; } else q = t; } l.push(q); if (b > 14 && (l.length * b * satir > h || l.some(t => x.measureText(t).width > w))) continue; x.fillStyle = renk; l.forEach((t, i) => x.fillText(t, cx, cy + (i - (l.length - 1) / 2) * b * satir)); return; } };
   const bilgi = () => c.setAttribute('aria-label', 'Nöbet çizelgesi. ' + (sablon === 'gun' ? [dayKey()] : gunler).map(d => dayName(d) + ': ' + ((g[d] || []).map(e => e.ilce + ' ' + title(e.ad)).join(', ') || 'yayınlanmadı')).join('. ')), UYARI = 'Nöbet bilgileri değişebilir; gitmeden önce eczaneyi arayarak teyit ediniz.';
   x.textAlign = 'center'; x.textBaseline = 'middle';
-  if (dik) {
-    kutu('#fff', 0, 0, W, H); kutu(B, 0, 0, W, 24); const lg = (cx, y, h) => { if (logoR.complete && logoR.naturalWidth) { const w = h * logoR.naturalWidth / logoR.naturalHeight; x.drawImage(logoR, cx - w / 2, y, w, h); } else logoR.addEventListener('load', () => drawDuty(), { once: true }); };
+  if (sablon !== 'klasik') {
+    kutu('#fff', 0, 0, W, H); if (dik) kutu(B, 0, 0, W, 24); const lg = (cx, y, h) => { if (logoR.complete && logoR.naturalWidth) { const w = h * logoR.naturalWidth / logoR.naturalHeight; x.drawImage(logoR, cx - w / 2, y, w, h); } else logoR.addEventListener('load', () => drawDuty(), { once: true }); };
     const sola = (s, ...a) => { x.textAlign = 'left'; yaz(s, ...a); x.textAlign = 'center'; };
+    const ara = dayName(gunler[0], { day: 'numeric', month: 'long' }) + ' – ' + dayName(gunler[6], { day: 'numeric', month: 'long', year: 'numeric' }), sonu = d => (new Date(d + 'T12:00:00Z').getUTCDay() + 6) % 7 > 4, bosYaz = d => g[d] ? 'Henüz yayınlanmadı' : 'Bilgi yok', ince = s => title(s).replace(/Mustafakemal/g, 'Mustafa Kemal'), bul = (d, i) => (g[d] || []).filter(e => e.ilce === i).slice(0, 2);
+    const oval = (r, a, b, w, h, k) => { x.fillStyle = r; x.beginPath(); x.roundRect(a, b, w, h, k); x.fill(); };
+    if (!dik) { lg(230, 60, 200); sola('Nöbetçi Eczaneler', 440, 128, 1200, 110, 100, B); sola('Güzelyalı ve Mudanya', 444, 212, 1000, 60, 46, '#5c5450', 400); x.textAlign = 'right'; yaz(ara, W - 70, 160, 1000, 80, 60, '#2a2422'); x.textAlign = 'center'; }
+    if (sablon === 'satir') {
+      // Her gün bir satır: ad ve telefon yan yana, adres altta.
+      const X = [70, 440, 1425, 2410], y0 = 290, sh = 184; kutu(B, X[1], y0, X[2] - X[1] - 6, 84); kutu(K, X[2], y0, X[3] - X[2], 84); sola('GÜZELYALI', X[1] + 34, y0 + 44, 600, 70, 48, '#fff'); sola('MUDANYA', X[2] + 34, y0 + 44, 600, 70, 48, '#fff');
+      gunler.forEach((d, i) => { const y = y0 + 84 + i * sh; kutu(i % 2 ? '#faf7ef' : '#fff', X[0], y, X[3] - X[0], sh); sola(dayName(d, { weekday: 'long' }), X[0] + 20, y + 68, 330, 80, 58, sonu(d) ? B : '#2a2422'); sola(dayName(d, { day: 'numeric', month: 'long' }), X[0] + 20, y + 128, 330, 60, 42, '#5c5450', 400);
+        [['Güzelyalı', 1, B], ['Mudanya', 2, K]].forEach(([ilce, j, r]) => { const l = bul(d, ilce), a = X[j], w = X[j + 1] - a - (j === 1 ? 6 : 0), u = sh / (l.length || 1); if (l.some(ours)) kutu('#efd9db', a, y, w, sh); if (!l.length) sola(bosYaz(d), a + 34, y + sh / 2, w - 60, 60, 38, '#6d625d', 400);
+          l.forEach((e, k) => { const t = y + k * u; sola(ince(e.ad).replace(/ Eczanesi$/, ''), a + 34, t + u * .36, w - 440, u * .5, 72, r); x.textAlign = 'right'; yaz(telY(e.tel), a + w - 30, t + u * .36, 370, u * .4, 50, '#2a2422'); sola(ince(e.adres), a + 34, t + u * .77, w - 64, u * .34, 36, '#4b4340', 400, 1.1); }); });
+        kutu('#ddd6c5', X[0], y + sh - 2, X[3] - X[0], 2); }); yaz(UYARI, W / 2, 1704, W - 200, 50, 34, '#5c5450', 400); bilgi(); return c;
+    }
+    if (sablon === 'kart') {
+      const ar = 18, w = (W - 140 - 6 * ar) / 7, y0 = 300, h = 1350;
+      gunler.forEach((d, i) => { const a = 70 + i * (w + ar), cx = a + w / 2, hs = sonu(d); oval('#f6f1e6', a, y0, w, h, 26); oval(hs ? '#8a5a17' : B, a, y0, w, 250, 26); kutu(hs ? '#8a5a17' : B, a, y0 + 200, w, 50); yaz(dayName(d, { day: 'numeric' }), cx, y0 + 90, w - 30, 140, 130, '#fff'); yaz(dayName(d, { month: 'long' }), cx, y0 + 172, w - 30, 40, 34, '#fff', 400); yaz(dayName(d, { weekday: 'long' }), cx, y0 + 216, w - 30, 50, 42, '#fff');
+        [['Güzelyalı', 0, B], ['Mudanya', 1, K]].forEach(([ilce, j, r]) => { const b = y0 + 268 + j * 541, bh = 523, l = bul(d, ilce), u = (bh - 70) / (l.length || 1); oval(l.some(ours) ? '#efd9db' : '#fff', a + 12, b, w - 24, bh, 18); oval(r, a + 34, b + 22, w - 68, 48, 24); yaz(buyuk(ilce), cx, b + 47, w - 80, 40, 28, '#fff'); if (!l.length) yaz(bosYaz(d), cx, b + bh / 2, w - 60, 120, 32, '#6d625d', 400);
+          l.forEach((e, k) => { const t = b + 70 + k * u; yaz(ince(e.ad).replace(/ Eczanesi$/, ''), cx, t + u * .21, w - 44, u * .3, 54, r); yaz(telY(e.tel), cx, t + u * .44, w - 36, u * .13, 40, '#2a2422'); yaz(ince(e.adres), cx, t + u * .74, w - 48, u * .46, 30, '#4b4340', 400, 1.25); }); }); });
+      yaz(UYARI, W / 2, 1704, W - 200, 50, 34, '#5c5450', 400); bilgi(); return c;
+    }
     if (sablon === 'buyuk') {
       // Günler alt alta, eczane adları uzaktan okunacak büyüklükte.
       lg(210, 60, 210); yaz('NÖBETÇİ ECZANELER', 1060, 130, 1200, 110, 96, B); yaz(dayName(gunler[0], { day: 'numeric', month: 'long' }) + ' – ' + dayName(gunler[6], { day: 'numeric', month: 'long', year: 'numeric' }), 1060, 230, 1200, 60, 48, '#5c5450', 400);

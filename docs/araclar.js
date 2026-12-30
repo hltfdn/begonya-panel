@@ -14,7 +14,15 @@ async function yazdir(c) {
   document.getElementById('baski')?.remove(); const yan = c.width > c.height, k = document.createElement('canvas'), g = k.getContext('2d'); k.width = yan ? c.height : c.width; k.height = yan ? c.width : c.height; if (yan) { g.translate(k.width, 0); g.rotate(Math.PI / 2); } g.drawImage(c, 0, 0);
   const b = el('div', { id: 'baski' }, k); document.body.append(b); const q = await api.yazdir(); b.remove(); if (q.error) toast(q.error);
 }
-const baskiDugme = (al, ad) => [D.mobile ? null : el('button', { type: 'button', className: 'btn pri', onclick: () => yazdir(al()) }, 'Yazdır'), el('button', { type: 'button', className: D.mobile ? 'btn pri' : 'btn', onclick: () => pdfAl(al(), ad) }, D.mobile ? 'PDF: kaydet, paylaş, yazdır' : 'PDF indir')].filter(Boolean);
+const pdfDugme = (al, ad, c) => el('button', { type: 'button', className: c, onclick: () => pdfAl(al(), ad) }, D.mobile ? 'Kaydet, paylaş, yazdır' : 'PDF indir');
+const baskiDugme = (al, ad) => [el('button', { type: 'button', className: 'btn pri', onclick: () => onizle(al(), ad) }, D.mobile ? 'Önizle' : 'Önizle ve yazdır'), pdfDugme(al, ad, 'btn')];
+// Basılacak sayfanın önizlemesi. Resme basınca büyür.
+function onizle(c, ad) {
+  const k = document.createElement('canvas'); k.width = c.width; k.height = c.height; k.getContext('2d').drawImage(c, 0, 0); k.setAttribute('role', 'img'); k.setAttribute('aria-label', c.getAttribute('aria-label') || 'Sayfa önizlemesi');
+  const kut = el('div', { className: 'onk', title: 'Büyütmek için basın', onclick: () => kut.classList.toggle('bk') }, k), d = el('dialog', { className: 'oni' }, el('h2', {}, 'Önizleme'), el('p', { className: 'hint' }, (c.width > c.height ? 'A4, yatay.' : 'A4, dikey.') + ' Büyütmek için sayfaya basın.'), kut,
+    el('div', { className: 'row end' }, el('button', { type: 'button', className: 'btn', onclick: () => d.close() }, 'Kapat'), pdfDugme(() => k, ad, D.mobile ? 'btn pri' : 'btn'), D.mobile ? null : el('button', { type: 'button', className: 'btn pri', onclick: () => yazdir(k) }, 'Yazdır')));
+  d.onclose = () => d.remove(); document.body.append(d); d.showModal();
+}
 // Araçlar sekmesi: hesaplayıcı ve yazdırılabilir afiş.
 const Arac = (() => {
   let sec = 'hesap', tur = 'nobet', baslik = null, yazi = null; const h = { kdv: ['', '10', 'dahil'], kar: ['', '', ''], mf: ['', '', ''] };

@@ -1,9 +1,9 @@
 {
-  "version": "1.9.1",
-  "sha256": "b1f9d8d3de5fe2baab3cfab0c1f08918d5047ff106f26c2b9d5bb72455f65882",
+  "version": "1.9.2",
+  "sha256": "ff5aade1c14a948b0246211552b21cd6f5dd4c240b721b6a779c91d1aef9c477",
   "motor": 45,
   "notlar": [
-    "Nöbet çizelgesi yatay A4'ü tam doldurur",
-    "PDF indir düğmesi"
+    "Yazdırmadan önce önizleme",
+    "İki yeni yatay nöbet şablonu: Geniş satırlar ve Kartlar"
   ]
 }
