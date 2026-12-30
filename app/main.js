@@ -99,7 +99,12 @@ handle('bulutKur', async url => {
 handle('bulutKes', async () => { yon(); const kod = bKod(); if (kod) { await bulut.sil(bfetch, kod); if (dfr().kodu() === await bulut.defterKod(kod)) await dfr().birak(true); } bYaz(''); bk = ''; bs = { son: 0, hata: '' }; return bDurum(); });
 handle('firebase', () => { yon(); return chrome.open('https://console.firebase.google.com/'); });
 handle('kopyala', t => { clipboard.writeText(String(t).slice(0, 50000)); return {}; });
-handle('yazdir', yatay => new Promise(ok => win.webContents.print({ printBackground: true, landscape: !!yatay, pageSize: 'A4', margins: { marginType: 'none' } }, (t, n) => ok(t || /cancel/i.test(n || '') ? {} : { error: 'Yazdırılamadı. Yazıcının açık ve bağlı olduğunu kontrol edin.' }))), true);
+handle('yazdir', () => new Promise(ok => win.webContents.print({ printBackground: true, landscape: false, pageSize: 'A4', margins: { marginType: 'none' } }, (t, n) => ok(t || /cancel/i.test(n || '') ? {} : { error: 'Yazdırılamadı. Yazıcının açık ve bağlı olduğunu kontrol edin.' }))), true);
+handle('pdf', async (u, ad) => {
+  const b = Buffer.from(u); if (b.length > 30e6 || b.subarray(0, 5).toString() !== '%PDF-') throw new Error('PDF hazırlanamadı.');
+  const r = await dialog.showSaveDialog(win, { title: 'PDF olarak kaydet', defaultPath: path.join(app.getPath('downloads'), String(ad).replace(/[^\w-]/g, '').slice(0, 60) + '.pdf'), filters: [{ name: 'PDF dosyası', extensions: ['pdf'] }] });
+  if (r.canceled) return { canceled: true }; await fs.promises.writeFile(r.filePath, b); shell.openPath(r.filePath); return {};
+}, true);
 handle('reportGet', () => rep.get());
 handle('reportList', () => rep.list());
 handle('reportChoose', v => rep.choose(v));

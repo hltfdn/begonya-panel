@@ -1,10 +1,20 @@
 // Yazdırılan resimlerde kullanılan logo ve ortak yazdırma.
 const logoR = new Image(); logoR.src = 'logo.png';
-async function yazdir(c, ad, yatay) {
-  if (D.mobile) { const q = await api.afis(c, ad); if (q.error) toast(q.error); return; }
-  document.getElementById('baski')?.remove(); const k = document.createElement('canvas'); k.width = c.width; k.height = c.height; k.getContext('2d').drawImage(c, 0, 0); const b = el('div', { id: 'baski', className: yatay ? 'yatay' : '' }, k); document.body.append(b);
-  const q = await api.yazdir(!!yatay); b.remove(); if (q.error) toast(q.error);
+// Resmi tam sayfa A4 PDF yapar; sayfanın yönü resme uyar.
+async function pdfYap(c) {
+  const b = await new Promise(k => c.toBlob(k, 'image/jpeg', .93)), jpg = new Uint8Array(await b.arrayBuffer()), yatay = c.width > c.height, [w, h] = yatay ? [841.89, 595.28] : [595.28, 841.89], e = new TextEncoder(), p = [], yer = []; let n = 0;
+  const ek = x => { const u = typeof x === 'string' ? e.encode(x) : x; p.push(u); n += u.length; }, nesne = (...x) => { yer.push(n); ek(yer.length + ' 0 obj\n'); x.forEach(ek); ek('\nendobj\n'); }, cz = `q ${w} 0 0 ${h} 0 0 cm /R Do Q`;
+  ek('%PDF-1.4\n'); nesne('<</Type/Catalog/Pages 2 0 R>>'); nesne('<</Type/Pages/Kids[3 0 R]/Count 1>>'); nesne(`<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${w} ${h}]/Resources<</XObject<</R 4 0 R>>>>/Contents 5 0 R>>`);
+  nesne(`<</Type/XObject/Subtype/Image/Width ${c.width}/Height ${c.height}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${jpg.length}>>\nstream\n`, jpg, '\nendstream'); nesne(`<</Length ${cz.length}>>\nstream\n${cz}\nendstream`);
+  const x = n; ek('xref\n0 6\n0000000000 65535 f \n' + yer.map(q => String(q).padStart(10, '0') + ' 00000 n \n').join('') + `trailer\n<</Size 6/Root 1 0 R>>\nstartxref\n${x}\n%%EOF`); return new Uint8Array(await new Blob(p).arrayBuffer());
 }
+async function pdfAl(c, ad) { const q = await api.pdf(await pdfYap(c), ad); if (q.error) toast(q.error); else if (!q.canceled && !D.mobile) toast('PDF kaydedildi'); }
+// Yatay sayfa kâğıda yan çevrilerek basılır; böylece yazıcının yön ayarı ne olursa olsun A4'ü doldurur.
+async function yazdir(c) {
+  document.getElementById('baski')?.remove(); const yan = c.width > c.height, k = document.createElement('canvas'), g = k.getContext('2d'); k.width = yan ? c.height : c.width; k.height = yan ? c.width : c.height; if (yan) { g.translate(k.width, 0); g.rotate(Math.PI / 2); } g.drawImage(c, 0, 0);
+  const b = el('div', { id: 'baski' }, k); document.body.append(b); const q = await api.yazdir(); b.remove(); if (q.error) toast(q.error);
+}
+const baskiDugme = (al, ad) => [D.mobile ? null : el('button', { type: 'button', className: 'btn pri', onclick: () => yazdir(al()) }, 'Yazdır'), el('button', { type: 'button', className: D.mobile ? 'btn pri' : 'btn', onclick: () => pdfAl(al(), ad) }, D.mobile ? 'PDF: kaydet, paylaş, yazdır' : 'PDF indir')].filter(Boolean);
 // Araçlar sekmesi: hesaplayıcı ve yazdırılabilir afiş.
 const Arac = (() => {
   let sec = 'hesap', tur = 'nobet', baslik = null, yazi = null; const h = { kdv: ['', '10', 'dahil'], kar: ['', '', ''], mf: ['', '', ''] };
@@ -41,7 +51,7 @@ const Arac = (() => {
   function afis() {
     if (baslik === null) [baslik, yazi] = AFIS[tur][1](); const b = el('input', { value: baslik, maxLength: 80, oninput: () => { baslik = b.value; boya(); } }), y = el('textarea', { value: yazi, rows: 9, maxLength: 900, oninput: () => { yazi = y.value; boya(); } });
     const t = options(tur, Object.entries(AFIS).map(([k, v]) => [k, v[0]])); t.onchange = () => { tur = t.value; baslik = null; ciz(); };
-    return el('div', { className: 'af' }, el('div', { className: 'rk' }, field('Hazır yazı', t), field('Başlık', b), field('Yazı', y), el('button', { className: 'btn pri gen', onclick: async () => { yazdir($('#afis'), 'begonya-afis'); } }, D.mobile ? 'Paylaş veya yazdır' : 'Yazdır')), el('canvas', { id: 'afis', role: 'img', 'aria-label': 'Afiş önizlemesi' }));
+    return el('div', { className: 'af' }, el('div', { className: 'rk' }, field('Hazır yazı', t), field('Başlık', b), field('Yazı', y), el('div', { className: 'row' }, ...baskiDugme(() => $('#afis'), 'begonya-afis'))), el('canvas', { id: 'afis', role: 'img', 'aria-label': 'Afiş önizlemesi' }));
   }
   function ciz() {
     const box = $('#arac'); if (!box) return; const s = (k, t) => el('button', { role: 'tab', 'aria-selected': String(k === sec), className: k === sec ? 'on' : '', onclick: () => { sec = k; ciz(); } }, t);

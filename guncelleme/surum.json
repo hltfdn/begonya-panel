@@ -1,11 +1,9 @@
 {
-  "version": "1.9.0",
-  "sha256": "8592eaab9f55620cdbe9b37cf5ef71ed0c139906cfd90bb5976c81056e5fec16",
+  "version": "1.9.1",
+  "sha256": "b1f9d8d3de5fe2baab3cfab0c1f08918d5047ff106f26c2b9d5bb72455f65882",
   "motor": 45,
   "notlar": [
-    "Haftalık nöbet çizelgesi: üç şablon, tek tıkla yazdırma",
-    "Yapılacaklar: ödemeler, hedef, takvim",
-    "Defterler: eksik ürün, miat, not, görev, izin, emanet, rehber, ortak siteler",
-    "Araçlar: hesaplayıcı ve afiş"
+    "Nöbet çizelgesi yatay A4'ü tam doldurur",
+    "PDF indir düğmesi"
   ]
 }

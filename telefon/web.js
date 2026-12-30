@@ -41,7 +41,7 @@
     defterGet: async () => df.get(), defterYaz: async r => df.yaz(r), defterSil: async id => df.sil(id), defterKatil: k => df.katil(k), defterKodu: async () => ({ kod: df.kodu() }), defterAyril: async () => { yon(); return df.birak(false); },
     defterAc: async id => { const r = df.bul(id), u = r?.k === 'site' && store.safeUrl(r.adres); if (!u) throw new Error('Kayıt bulunamadı.'); go(u); return {}; }, reportDuzen: l => rget(rep.duzen(l)),
     kopyala: async t => { try { await navigator.clipboard.writeText(String(t)); return {}; } catch { return { error: 'Kopyalanamadı.' }; } },
-    afis: async (c, ad) => paylas(new File([await new Promise(k => c.toBlob(k, 'image/png'))], ad + '.png', { type: 'image/png' }), 'Paylaşılamadı.'),
+    pdf: async (u, ad) => paylas(new File([u], ad + '.pdf', { type: 'application/pdf' }), 'PDF paylaşılamadı.'),
     reportGet: () => rget(rep.get()), reportList: () => rep.list(), reportChoose: v => rget(rep.choose(v)), reportPage: (a, b) => rep.page(a, b),
     bulutBagla: bagla, bulutBirak: async () => { yon(); localStorage.removeItem(BK); paket = null; await idb(s => s.delete('bulut')); rep.birak(); await df.birak(false); return rget(rep.get()); },
     bulutFoto: async () => {
@@ -87,7 +87,7 @@
     }
   };
   // Giriş yapılmadan yalnızca bu çağrılar çalışır.
-  const open = ['status', 'login', 'logout', 'upCheck', 'pathOf', 'guest', 'open', 'duty', 'map', 'afis']; window.api = {};
+  const open = ['status', 'login', 'logout', 'upCheck', 'pathOf', 'guest', 'open', 'duty', 'map', 'pdf']; window.api = {};
   for (const [n, f] of Object.entries(raw)) window.api[n] = n === 'pathOf' ? f : async (...a) => { try { if (!open.includes(n) && !au.active()) throw new Error('Önce giriş yapın.'); return await f(...a); } catch (e) { return { error: e.message }; } };
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
   // Uygulamaya geri dönülünce yeni sürüm varsa (ve giriş yapılmamışsa) sayfa yenilenir.
