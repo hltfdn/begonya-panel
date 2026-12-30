@@ -53,4 +53,11 @@ function write(file, data) {
   fs.renameSync(tmp, file);
 }
 function waAdres(tel, metin) { let t = String(tel || '').replace(/[^\d+]/g, ''); if (t) { t = t.replace(/^(\+|00)/, ''); if (/^0?5\d{9}$/.test(t)) t = '90' + t.replace(/^0/, ''); if (!/^\d{11,15}$/.test(t)) throw new Error('Telefon numarası eksik görünüyor.'); } return 'https://wa.me/' + t + '?text=' + encodeURIComponent(String(metin || '').slice(0, 700)); }
-module.exports = { waAdres, guest, defaults, clean, read, write, safeUrl, COLORS };
+// Yedek dosyası: site ve dosya listesi, defterler ve sayımlar. Eski yedeklerde yalnızca liste vardır.
+const yedekYap = (state, defter, sayim) => JSON.stringify({ tur: 'begonya-yedek', surum: 1, zaman: Date.now(), ayar: state, defter, sayim: sayim || null });
+function yedekOku(metin, pc) {
+  let y; try { y = JSON.parse(metin); } catch { return null; } if (!y || typeof y !== 'object') return null;
+  if (y.tur !== 'begonya-yedek') { const ayar = clean(y, pc); return ayar && { ayar, defter: [], sayim: null, zaman: 0 }; }
+  return { ayar: clean(y.ayar, pc), defter: Array.isArray(y.defter) ? y.defter : [], sayim: y.sayim && Array.isArray(y.sayim.sayim) ? y.sayim : null, zaman: Number.isFinite(y.zaman) ? y.zaman : 0 };
+}
+module.exports = { yedekYap, yedekOku, waAdres, guest, defaults, clean, read, write, safeUrl, COLORS };

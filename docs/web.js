@@ -39,7 +39,7 @@
   const paylas = async (f, m) => { if (navigator.canShare?.({ files: [f] })) { try { await navigator.share({ files: [f] }); return {}; } catch (e) { return e.name === 'AbortError' ? {} : { error: m }; } } const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); return {}; };
   const raw = {
     sayimAl: (id, v) => df.sayimAl(id, v), sayimVer: (id, d, v) => df.sayimVer(id, d, v), sayimSil: id => df.sayimSil(id),
-    defterGet: async () => df.get(), defterYaz: async r => df.yaz(r), defterSil: async id => df.sil(id), defterKatil: k => df.katil(k), defterKodu: async () => ({ kod: df.kodu() }), defterAyril: async () => { yon(); return df.birak(false); },
+    defterGet: async () => df.get(), defterYaz: async r => df.yaz(r), defterSil: async (id, tasi) => df.sil(id, tasi), defterGeri: async id => df.geriAl(id), defterCopSil: async id => df.copSil(id), defterKatil: k => df.katil(k), defterKodu: async () => ({ kod: df.kodu() }), defterAyril: async () => { yon(); return df.birak(false); },
     defterAc: async id => { const r = df.bul(id), u = r?.k === 'site' && store.safeUrl(r.adres); if (!u) throw new Error('Kayıt bulunamadı.'); go(u); return {}; }, reportDuzen: l => rget(rep.duzen(l)),
     wa: async (t, m) => { window.open(store.waAdres(t, m), '_blank', 'noopener'); return {}; },
     resimKopyala: async p => { try { await navigator.clipboard.write([new ClipboardItem({ 'image/png': p })]); return {}; } catch { return { error: 'Resim kopyalanamadı. “Paylaş” ile gönderebilirsiniz.' }; } },
@@ -79,16 +79,12 @@
         const d = c.toDataURL('image/jpeg', .8); localStorage.setItem(F, d); return { name: 'arkaplan-' + Date.now() + '.jpg', url: d };
       } catch { return { error: 'Fotoğraf eklenemedi. Başka bir fotoğraf deneyin.' }; }
     },
-    export: async () => {
-      const f = new File([JSON.stringify(state, null, 2)], 'begonya-ayarlar.json', { type: 'application/json' });
-      if (navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f] }); return {}; } catch (e) { return e.name === 'AbortError' ? { canceled: true } : { error: 'Yedek paylaşılamadı.' }; } }
-      const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); return {};
-    },
-    import: async () => {
-      const f = await pick('.json,application/json'); if (!f) return { canceled: true };
-      let c = null; try { c = store.clean(JSON.parse(await f.text()), PC); } catch {}
-      if (!c) return { error: 'Bu dosya geçerli bir ayar yedeği değil.' };
-      Object.assign(c.settings, { pcName: state.settings.pcName, bg: state.settings.bg, photo: state.settings.photo }); return write(c) ? { state } : { error: 'Kaydedilemedi.' };
+    export: async sayim => paylas(new File([store.yedekYap(state, df.yedek(), sayim)], 'begonya-yedek-' + new Date().toLocaleDateString('en-CA') + '.json', { type: 'application/json' }), 'Yedek paylaşılamadı.'),
+    import: async () => { const f = await pick('.json,application/json'); if (!f) return { canceled: true }; const yedek = store.yedekOku(await f.text(), PC); return yedek ? { yedek } : { error: 'Bu dosya geçerli bir yedek değil.' }; },
+    yedekYukle: async y => {
+      let n = 0; if (y.defter) n = df.yukle(y.defter).n;
+      if (y.ayar) { const c = store.clean(y.ayar, PC); if (!c) throw new Error('Site listesi okunamadı.'); Object.assign(c.settings, { pcName: state.settings.pcName, bg: state.settings.bg, photo: state.settings.photo }); if (!write(c)) throw new Error('Kaydedilemedi.'); }
+      return { state, n };
     }
   };
   // Giriş yapılmadan yalnızca bu çağrılar çalışır.

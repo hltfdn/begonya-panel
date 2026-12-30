@@ -136,6 +136,15 @@ const Sayim = (() => {
   const sakla = async s => { const kk = kokS(s); if (kk.ortak) { if (iz(s)) { s.kim = kisiler(s); kk.kirli = 1; if (kk !== s) await Yerel.yaz('sayim', kk).catch(() => {}); cabuk(); } } try { await Yerel.yaz('sayim', s); kayitT = Date.now(); hata = ''; navigator.storage?.persist?.().catch(() => {}); } catch (e) { hata = 'Son değişiklik kaydedilemedi: ' + e.message; toast(hata); } };
   // ---- Birlikte sayım: ortak bağlantıdaki bütün cihazlar aynı sayımı görür.
   const kokS = s => ustu(s) || s, kisiler = s => [...new Set(Object.values(s.o?.kim || {}).filter(Boolean))].join(', '), benim = () => D.user.full || (D.user.admin ? 'Eczane' : D.user.name) || '', iz = s => OrtakSayim.yakala(s, cihaz(), benim());
+  // Yedek: silinmemiş sayımlar ve ürün adları. Yüklerken buradaki sayımlara dokunulmaz.
+  async function yedekAl() { try { const [s, u] = await Promise.all([Yerel.hepsi('sayim'), Yerel.hepsi('urun')]); return { sayim: s.filter(x => !x.silindi && !x.bekle), urun: u }; } catch (e) { return { error: e.message }; } }
+  async function yedekVer(y) {
+    try {
+      const nes = v => v && typeof v === 'object' && !Array.isArray(v), [s, u] = await Promise.all([Yerel.hepsi('sayim'), Yerel.hepsi('urun')]), var_ = new Set(s.filter(x => !x.silindi).map(x => x.id)), uv = new Set(u.map(x => x.id)), uy = x => nes(x) && /^[\w-]{8,64}$/.test(x.id) && !var_.has(x.id) && Number.isFinite(x.basla) && nes(x.say) && Object.values(x.say).every(q => nes(q) && Array.isArray(q.k) && q.k.every(Array.isArray) && nes(q.n));
+      const l = y.sayim.filter(uy), kok = new Set(l.filter(x => !x.ust).map(x => x.id)), al = l.filter(x => !x.ust || kok.has(x.ust)).map(({ ortak, kirli, v, bekle, silindi, ...x }) => ({ ...x, ad: String(x.ad || 'Sayım').slice(0, 60) }));
+      if (al.length) await Yerel.yaz('sayim', ...al); const ur = (Array.isArray(y.urun) ? y.urun : []).filter(x => nes(x) && typeof x.id === 'string' && typeof x.ad === 'string' && !uv.has(x.id)); if (ur.length) await Yerel.yaz('urun', ...ur); await yukle(); return kok.size;
+    } catch (e) { return { error: e.message }; }
+  }
   const cihaz = () => { try { let c = localStorage.getItem('begonya-cihaz'); if (!c) localStorage.setItem('begonya-cihaz', c = uid()); return c; } catch { return gecici ||= uid(); } }; let gecici = '', kSet = null, esT = 0, esG = false, tik = 0, es = { son: 0, hata: '' }, cizB = false;
   const cabuk = () => { clearTimeout(esT); esT = setTimeout(() => esitle(), 2500); };
   // Yazı yazılırken ya da pencere açıkken ekran değiştirilmez.
@@ -352,7 +361,7 @@ const Sayim = (() => {
       C.length ? el('button', { className: 'lnk', onclick: () => { cop = !cop; ciz(); } }, (cop ? 'Çöp kutusunu kapat' : 'Çöp kutusu') + ' (' + C.length + ')') : '', C.length && cop ? el('div', { className: 'dl' }, ...C.map(x => el('div', { className: 'ds soluk' }, el('div', { className: 'dm' }, el('b', {}, (x.ust ? ustu(x).ad + ', ' : '') + x.ad), el('span', {}, sayi(toplam(butun(x))) + ' kutu · ' + Math.max(1, Math.ceil(COPGUN - (Date.now() - x.silindi) / 864e5)) + ' gün sonra tamamen silinir')), el('button', { className: 'btn', onclick: async () => { x.silindi = 0; await sakla(x); ciz(); } }, 'Geri al')))) : '',
       el('p', { className: 'hint' }, 'Sayımlar bu cihazda durur, “Birlikte” yazanlar bütün bağlı cihazlarda görünür. Excel, Word, PDF veya TXT olarak da alabilirsiniz.'));
   }
-  return { ciz() { ciz(); if (!L) yukle(); }, ana() { acik = null; ekr = ''; }, urunBul, temizle() { L = null; acik = null; ekr = sayan = ''; yazAc = false; hata = ''; kSet = null; cizB = false; es = { son: 0, hata: '' }; clearTimeout(esT); } };
+  return { yedekAl, yedekVer, ciz() { ciz(); if (!L) yukle(); }, ana() { acik = null; ekr = ''; }, urunBul, temizle() { L = null; acik = null; ekr = sayan = ''; yazAc = false; hata = ''; kSet = null; cizB = false; es = { son: 0, hata: '' }; clearTimeout(esT); } };
 })();
 // Kampanya afişleri: resim ve PDF yüklenir, önizlenir, yazdırılır, paylaşılır.
 // Uygulamayla gelen afişler: bütün cihazlarda görünür. Ad, tarih ve kaldırma bilgisi cihazda saklanır.

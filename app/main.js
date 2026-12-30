@@ -91,7 +91,9 @@ app.whenReady().then(() => { const b = () => nobetHatirlat().catch(() => {}); se
 app.whenReady().then(() => { dfr().esitle(); setInterval(() => dfr().esitle(), 15000); });
 handle('defterGet', () => dfr().get());
 handle('defterYaz', r => dfr().yaz(r));
-handle('defterSil', id => dfr().sil(id));
+handle('defterSil', (id, tasi) => dfr().sil(id, tasi));
+handle('defterGeri', id => dfr().geriAl(id));
+handle('defterCopSil', id => dfr().copSil(id));
 handle('sayimAl', (id, v) => dfr().sayimAl(id, v));
 handle('sayimVer', (id, d, v) => dfr().sayimVer(id, d, v));
 handle('sayimSil', id => dfr().sayimSil(id));
@@ -150,15 +152,18 @@ handle('photo', async () => {
   const e = path.extname(r.filePaths[0]).toLowerCase(); if (!/^\.(jpe?g|png|webp)$/.test(e)) return { error: 'JPG, PNG veya WEBP fotoğraf seçin.' };
   const n = 'arkaplan-' + Date.now() + e, to = path.join(app.getPath('userData'), n); fs.copyFileSync(r.filePaths[0], to); return { name: n, url: pathToFileURL(to).href };
 });
-handle('export', async () => {
-  const r = await dialog.showSaveDialog(win, { title: 'Ayarları yedekle', defaultPath: path.join(app.getPath('documents'), 'begonya-ayarlar.json'), filters: [{ name: 'Ayar dosyası', extensions: ['json'] }] });
-  if (r.canceled) return { canceled: true }; fs.writeFileSync(r.filePath, JSON.stringify(state, null, 2)); return {};
+handle('export', async sayim => {
+  const r = await dialog.showSaveDialog(win, { title: 'Yedek al', defaultPath: path.join(app.getPath('documents'), 'begonya-yedek-' + new Date().toLocaleDateString('en-CA') + '.json'), filters: [{ name: 'Begonya yedeği', extensions: ['json'] }] });
+  if (r.canceled) return { canceled: true }; await fs.promises.writeFile(r.filePath, store.yedekYap(state, dfr().yedek(), sayim)); return {};
 });
 handle('import', async () => {
-  const r = await dialog.showOpenDialog(win, { title: 'Yedekten yükle', properties: ['openFile'], filters: [{ name: 'Ayar dosyası', extensions: ['json'] }] });
-  if (r.canceled) return { canceled: true };
-  let c = null; try { c = store.clean(JSON.parse(fs.readFileSync(r.filePaths[0], 'utf8')), pc); } catch {}
-  if (!c) return { error: 'Bu dosya geçerli bir ayar yedeği değil.' };
-  Object.assign(c.settings, { pcName: state.settings.pcName, bg: state.settings.bg, photo: state.settings.photo }); store.write(file(), c); state = c; return { state };
+  const r = await dialog.showOpenDialog(win, { title: 'Yedekten yükle', properties: ['openFile'], filters: [{ name: 'Begonya yedeği', extensions: ['json'] }] });
+  if (r.canceled) return { canceled: true }; const yedek = store.yedekOku(await fs.promises.readFile(r.filePaths[0], 'utf8'), pc);
+  return yedek ? { yedek } : { error: 'Bu dosya geçerli bir yedek değil.' };
+});
+handle('yedekYukle', y => {
+  let n = 0; if (y.defter) n = dfr().yukle(y.defter).n;
+  if (y.ayar) { const c = store.clean(y.ayar, pc); if (!c) throw new Error('Site listesi okunamadı.'); Object.assign(c.settings, { pcName: state.settings.pcName, bg: state.settings.bg, photo: state.settings.photo }); store.write(file(), c); state = c; }
+  return { state, n };
 });
 handle('autostart', on => { if (process.platform === 'win32' && app.isPackaged) app.setLoginItemSettings({ openAtLogin: !!on }); return auto(); });

@@ -147,3 +147,4 @@ body:is(.kapi,.acik) :is(.hero,#addSite,#addFile),body.kapi .hb,body.kapi:is([da
 :is(.syc,.syc>.dm,.kmr,.kbd,.arc button,.mnb):focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 @media(max-width:600px){.syk2{grid-template-columns:1fr}.alt3 .pri{flex:1 1 100%;min-height:48px}.alt3 .btn:not(.pri){flex:1}}
 h2[tabindex="-1"]:focus{outline:none}.syc .o b{color:var(--ink)}#sayim>.syc+.lnk{margin-top:8px}#sayim>.hint{margin-top:14px}#sayim>.kb+.empty{margin-top:14px}#sayim>.dl{margin-top:12px}.duz{padding-bottom:11px}
+#toast button{border:0;background:none;color:#f3cf9d;font-weight:700;margin:-8px -10px -8px 10px;padding:10px;min-height:40px;border-radius:9px}#toast button:hover{background:rgba(255,255,255,.12)}

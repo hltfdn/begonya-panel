@@ -1,9 +1,9 @@
 {
-  "version": "1.18.0",
-  "sha256": "ab3209c5b722b82a45bf4f0b02f3dacb52eaff94791729b15d96d744d2db40f2",
+  "version": "1.19.0",
+  "sha256": "cefef3173d24238a39221a2ae8b8cef578612116041ad6c94039d267c8d80548",
   "motor": 45,
   "notlar": [
-    "Sayım yenilendi: son kontrol, ikinci sayım, kutu sayısı kilidi",
-    "Şüpheli adet ve miadı geçen kutu uyarısı, geri alma, sayarken satış, değişiklik kaydı"
+    "Silinen defter kaydı geri getirilebilir: Geri al düğmesi ve Çöp kutusu",
+    "Yedek artık defterleri ve sayımları da kapsar"
   ]
 }
