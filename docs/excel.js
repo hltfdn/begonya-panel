@@ -277,6 +277,7 @@ const TUR = {
   belge: { ad: 100, kurum: 100, tarih: 'gun', not: 200 },
   cihaz: { ad: 100, son: 'gun', ay: 4, firma: 100, not: 200 },
   kilavuz: { ad: 100, konu: ['Diğer', 'Depo ve ürün', 'Reçete', 'Kasa', 'Nöbet', 'Programlar'], adim: 4000, gizli: ['', '1'] },
+  musteri: { ad: 100, barkod: 20, adet: 10, kisi: 60, tel: 30, tarih: 'gun', haber: 'gun', durum: ['', 'verildi', 'geldi', 'haber', 'teslim'], not: 200 },
   osayim: { ad: 60, tarih: 'gun' },
   duzen: { ad: 40, metin: 400 },
   iz: { ad: 160, defter: 12, tur: ['Ekledi', 'Değiştirdi', 'Sildi'] }

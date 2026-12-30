@@ -2,7 +2,7 @@
 const fs = require('fs'), path = require('path'), { version } = require('./package.json');
 const a = f => fs.readFileSync(path.join('app', f), 'utf8'), t = f => fs.readFileSync(path.join('telefon', f), 'utf8');
 fs.rmSync('docs', { recursive: true, force: true }); fs.mkdirSync('docs/bg', { recursive: true });
-for (const f of ['qrcode.js', 'ui.js', 'rapor.js', 'defterler.js', 'araclar.js', 'imsakiye.js', 'aylik.js', 'osayim.js', 'sayim.js', 'mesaj.js', 'kilavuz.js', 'zxing.js', 'zxing.wasm', 'pdf.min.js', 'pdf.worker.min.js', 'lisanslar.txt', 'style.css', 'logo.png']) fs.copyFileSync('app/' + f, 'docs/' + f);
+for (const f of ['qrcode.js', 'ui.js', 'rapor.js', 'defterler.js', 'araclar.js', 'imsakiye.js', 'aylik.js', 'osayim.js', 'sayim.js', 'mesaj.js', 'kilavuz.js', 'oneri.js', 'zxing.js', 'zxing.wasm', 'pdf.min.js', 'pdf.worker.min.js', 'lisanslar.txt', 'style.css', 'logo.png']) fs.copyFileSync('app/' + f, 'docs/' + f);
 for (const f of fs.readdirSync('app/bg')) fs.copyFileSync('app/bg/' + f, 'docs/bg/' + f);
 for (const k of ['afis', 'yazi']) fs.cpSync('app/' + k, 'docs/' + k, { recursive: true });
 for (const f of ['web.js', 'jsqr.js', 'telefon.css', 'simge-180.png', 'simge-512.png']) fs.copyFileSync('telefon/' + f, 'docs/' + f);

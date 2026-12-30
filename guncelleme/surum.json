@@ -1,9 +1,9 @@
 {
-  "version": "1.15.0",
-  "sha256": "9f0ea88f65080784e45d62097f0b15b39b0a186f3ab6f14d983144dab8c6f04b",
+  "version": "1.16.0",
+  "sha256": "7057225823ad86345cc40f193b4fc560207aaaf7af2c51b21d7ffed1268ff692",
   "motor": 45,
   "notlar": [
-    "Nasıl yapılır: sık yapılan 12 işin adımları, işaretlenebilir ve yazdırılabilir",
-    "Birlikte sayım: cihazlar bağlanınca birkaç telefon aynı anda sayar, aynı karekod bir kez sayılır"
+    "Sipariş önerisi: Tria satış listesinden bitmek üzere olan ürünleri bulur, eksik listesine ekler",
+    "Müşteri siparişi: ürün gelince uyarır, haber mesajını hazırlar"
   ]
 }

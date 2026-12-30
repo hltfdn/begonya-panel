@@ -111,5 +111,5 @@ const Mesaj = (() => {
     fontYukle().then(ciziver);
     return el('div', { className: 'msj iki' }, el('div', { className: 'rk mes' }, tur, field('Hazır mesaj', sec), el('div', { className: 'mss', role: 'group', 'aria-label': 'Şablonlar' }, ...dug)), el('div', { className: 'mso' }, el('h3', {}, 'Önizleme'), buyuk, el('div', { className: 'row' }, el('button', { type: 'button', className: 'btn pri', onclick: paylas }, D.mobile ? 'Paylaş' : 'Resmi kaydet'), D.mobile ? null : el('button', { type: 'button', className: 'btn', onclick: async () => { if (await kopyala()) toast('Resim kopyalandı'); } }, 'Resmi kopyala')), el('div', { className: 'mst' }, field('Belirli bir numaraya göndermek için', telA), el('button', { type: 'button', className: 'btn', onclick: numaraya }, 'Kopyala ve sohbeti aç')), uyari), el('div', { className: 'rk mes ms2' }, field('Başlık', a1), field('Açıklama', a2), kaydet));
   }
-  return { ekran, yazi, basla() { sira = null; }, temizle() { mk = 'geldi'; dz = null; tel = ''; sira = null; } };
+  return { ekran, yazi, hazirla(k, t) { mk = k; dz = null; tel = t; hafiza.tur = 'resim'; }, basla() { sira = null; }, temizle() { mk = 'geldi'; dz = null; tel = ''; sira = null; } };
 })();
