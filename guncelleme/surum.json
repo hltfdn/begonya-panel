@@ -1,9 +1,10 @@
 {
-  "version": "1.19.0",
-  "sha256": "cefef3173d24238a39221a2ae8b8cef578612116041ad6c94039d267c8d80548",
+  "version": "1.20.0",
+  "sha256": "315390c7d0f3c39f99455d352e12275dee6a75d5540d2c178df77551d3860812",
   "motor": 45,
   "notlar": [
-    "Silinen defter kaydı geri getirilebilir: Geri al düğmesi ve Çöp kutusu",
-    "Yedek artık defterleri ve sayımları da kapsar"
+    "Yeni ana sayfa: renkli kartlar ve Dikkat kutusu",
+    "Bildirimler: okunmamış uyarı sayısı tek yerde",
+    "Tek arama: defterler, sayımlar ve siteler birlikte"
   ]
 }

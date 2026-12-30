@@ -40,7 +40,7 @@ const Kapi = (() => {
   const kartlar = l => el('div', { className: 'kkg' }, ...l.map(x => el('button', { type: 'button', className: 'kk r' + x.renk, onclick: x.git }, simge(x.k, 'kf'), el('i', {}, simge(x.k)), rozet(x.n), el('b', {}, x.ad), el('span', {}, x.alt))));
   // Açık bölümün başlığı üst satıra yazılır; geri düğmesi kartlara döner.
   function ust(o) {
-    const b = document.body, g = $('#geri'), h = $('#hsim'); b.classList.toggle('kapi', !!o && !o.ad); b.classList.toggle('acik', !!o?.ad); g.hidden = h.hidden = !o?.ad; $('#q').placeholder = o && !o.ad ? 'Bütün defterlerde ara' : D?.mobile ? 'Ara' : 'Ara (Ctrl+F)'; if (!o?.ad) return;
+    const b = document.body, g = $('#geri'), h = $('#hsim'); b.classList.toggle('kapi', !!o && !o.ad); b.classList.toggle('acik', !!o?.ad); g.hidden = h.hidden = !o?.ad; $('#q').placeholder = o && !o.ad ? 'Bütün defterlerde ara' : !D || D.guest || !['all', 'fav', 'site'].includes(cur) ? D?.mobile ? 'Ara' : 'Ara (Ctrl+F)' : 'Ürün, barkod, kişi, site ara'; if (!o?.ad) return;
     g.title = o.nereye; g.setAttribute('aria-label', o.nereye); g.onclick = o.geri; if (!g.firstChild) g.append(simge('geri')); h.className = 'r' + o.renk; h.replaceChildren(simge(o.k)); $('#title').textContent = o.ad; $('#sub').textContent = o.alt;
   }
   const basa = () => { (D.mobile ? $('#app') : $('#view')).scrollTop = 0; };

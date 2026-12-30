@@ -361,7 +361,13 @@ const Sayim = (() => {
       C.length ? el('button', { className: 'lnk', onclick: () => { cop = !cop; ciz(); } }, (cop ? 'Çöp kutusunu kapat' : 'Çöp kutusu') + ' (' + C.length + ')') : '', C.length && cop ? el('div', { className: 'dl' }, ...C.map(x => el('div', { className: 'ds soluk' }, el('div', { className: 'dm' }, el('b', {}, (x.ust ? ustu(x).ad + ', ' : '') + x.ad), el('span', {}, sayi(toplam(butun(x))) + ' kutu · ' + Math.max(1, Math.ceil(COPGUN - (Date.now() - x.silindi) / 864e5)) + ' gün sonra tamamen silinir')), el('button', { className: 'btn', onclick: async () => { x.silindi = 0; await sakla(x); ciz(); } }, 'Geri al')))) : '',
       el('p', { className: 'hint' }, 'Sayımlar bu cihazda durur, “Birlikte” yazanlar bütün bağlı cihazlarda görünür. Excel, Word, PDF veya TXT olarak da alabilirsiniz.'));
   }
-  return { yedekAl, yedekVer, ciz() { ciz(); if (!L) yukle(); }, ana() { acik = null; ekr = ''; }, urunBul, temizle() { L = null; acik = null; ekr = sayan = ''; yazAc = false; hata = ''; kSet = null; cizB = false; es = { son: 0, hata: '' }; clearTimeout(esT); } };
+    // Ana sayfadaki arama için: ürünün hangi sayımda kaç kutu çıktığı.
+  function bulunan(uy, sonra) {
+    if (!L) { yukle().then(sonra); return []; } const o = [];
+    for (const s of L) if (!s.silindi && !ustu(s)?.silindi) for (const [b, x] of Object.entries(s.say)) if (top(x) && uy(ad(b) + ' ' + b)) o.push({ ad: ad(b), u: x.u || 0, alt: sayi(top(x)) + ' kutu · ' + (ustu(s) ? ustu(s).ad + ', ' : '') + s.ad, f: () => { acik = s.id; ekr = ''; suz = ''; ara = b; $('#q').value = ''; cur = 'sayim'; render(); Kapi.basa(); } });
+    return o.sort((a, b) => b.u - a.u);
+  }
+return { yedekAl, yedekVer, ara: bulunan, ciz() { ciz(); if (!L) yukle(); }, ana() { acik = null; ekr = ''; }, urunBul, temizle() { L = null; acik = null; ekr = sayan = ''; yazAc = false; hata = ''; kSet = null; cizB = false; es = { son: 0, hata: '' }; clearTimeout(esT); } };
 })();
 // Kampanya afişleri: resim ve PDF yüklenir, önizlenir, yazdırılır, paylaşılır.
 // Uygulamayla gelen afişler: bütün cihazlarda görünür. Ad, tarih ve kaldırma bilgisi cihazda saklanır.
