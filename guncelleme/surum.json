@@ -1,9 +1,9 @@
 {
-  "version": "1.10.1",
-  "sha256": "096d4082103694f1a4f8cbac1a42aad543cb3dd8a18fcbbd33dc220ddeb5cac8",
+  "version": "1.10.2",
+  "sha256": "99e1d3131bd14b97441218a6fb87a51666340ad4c118fb2d1c132751291a5153",
   "motor": 45,
   "notlar": [
-    "2027 Ramazan imsakiyesi: 4 şablon, önizleme, yazdırma ve PDF",
-    "PDF düğmesinin adı artık PDF kaydet"
+    "Bütün ay nöbet çizelgesine 4 yeni yatay şablon: Ferah, Liste, Rehberli, Zümrüt",
+    "2027 Ramazan imsakiyesi: 4 dikey şablon"
   ]
 }

@@ -2,7 +2,7 @@
 const fs = require('fs'), path = require('path'), { version } = require('./package.json');
 const a = f => fs.readFileSync(path.join('app', f), 'utf8'), t = f => fs.readFileSync(path.join('telefon', f), 'utf8');
 fs.rmSync('docs', { recursive: true, force: true }); fs.mkdirSync('docs/bg', { recursive: true });
-for (const f of ['qrcode.js', 'ui.js', 'rapor.js', 'defterler.js', 'araclar.js', 'imsakiye.js', 'style.css', 'logo.png']) fs.copyFileSync('app/' + f, 'docs/' + f);
+for (const f of ['qrcode.js', 'ui.js', 'rapor.js', 'defterler.js', 'araclar.js', 'imsakiye.js', 'aylik.js', 'style.css', 'logo.png']) fs.copyFileSync('app/' + f, 'docs/' + f);
 for (const f of fs.readdirSync('app/bg')) fs.copyFileSync('app/bg/' + f, 'docs/bg/' + f);
 for (const f of ['web.js', 'jsqr.js', 'telefon.css', 'simge-180.png', 'simge-512.png']) fs.copyFileSync('telefon/' + f, 'docs/' + f);
 fs.writeFileSync('docs/store.js', `window.BEGONYA_SURUM=${JSON.stringify(version)};window.BegonyaStore=(()=>{const abs=p=>/^([a-z]:[\\\\/]|\\\\\\\\)/i.test(p);const require=n=>({fs:{},path:{win32:{isAbsolute:abs},isAbsolute:p=>p.startsWith('/')},crypto:self.crypto})[n],module={};\n${a('store.js')}\nreturn module.exports})();\n`);
