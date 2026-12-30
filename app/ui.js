@@ -299,12 +299,12 @@ function startTimers() {
 }
 async function leave() { await api.logout(); Rapor.temizle(); Defter.temizle(); Arac.temizle(); $('#rtip').hidden = true; document.querySelectorAll('dialog[open]').forEach(d => d.close()); D = null; upd = null; miss = new Set(); $('#q').value = ''; for (const i of ['#view', '#nav', '#groups', '#quick', '#dlg']) $(i).replaceChildren(); $('#who').textContent = ''; gate(); }
 let canGuest = false;
-// Kullanıcılar seçilir. Listede olmayan bir ad için kutu yalnızca logoya basınca açılır.
+// Kullanıcılar seçilir. Listede olmayan bir ad için kutu yalnızca logoya üç saniyede beş kez basınca açılır.
 function kisiler(adlar, son) {
   const sec = a => { $('#lu').value = a; for (const b of $('#lk').children) b.setAttribute('aria-checked', String(b.dataset.ad === a)); }, ac = yaz => { $('#lul').hidden = !yaz; $('#lk').hidden = yaz; $('#le').textContent = ''; };
   $('#lk').replaceChildren(...adlar.map(a => { const b = el('button', { type: 'button', onclick: () => { sec(a); $('#le').textContent = ''; $('#lp').focus(); } }, el('i', {}, a.slice(0, 1).toLocaleUpperCase('tr')), el('span', {}, a)); b.setAttribute('role', 'radio'); b.dataset.ad = a; return b; }));
   const ilk = adlar.includes(son) ? son : adlar.length === 1 ? adlar[0] : ''; sec(ilk); ac(!adlar.length);
-  $('.gu img').onclick = () => { if (!adlar.length) return; const yaz = $('#lul').hidden; ac(yaz); sec(yaz ? '' : ilk); $('#lp').value = ''; $(yaz ? '#lu' : '#lp').focus(); };
+  let dok = []; $('.gu img').onclick = () => { const an = Date.now(); dok = [...dok.filter(z => an - z < 3000), an]; if (!adlar.length || dok.length < 5) return; dok = []; const yaz = $('#lul').hidden; ac(yaz); sec(yaz ? '' : ilk); $('#lp').value = ''; $(yaz ? '#lu' : '#lp').focus(); };
 }
 async function gate(form) {
   const s = await api.status(); document.documentElement.dataset.theme = s.theme; $('#bg').style.backgroundImage = bgUrl(s.bg, s.photo) || bgUrl('botanik');

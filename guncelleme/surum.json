@@ -1,11 +1,8 @@
 {
-  "version": "1.9.5",
-  "sha256": "db0ba30646e4c15d9fad1835f41fba8c801071766185ed34ba6af03e293c53cb",
+  "version": "1.9.6",
+  "sha256": "06312c28251019e0e968fd14a3c36c1ee02f49d2bc0b5b42a6fd076a5e9dc475",
   "motor": 45,
   "notlar": [
-    "Şifre bir cihazda değişince bağlı bütün cihazlarda değişir",
-    "Yeni Vitrin nöbet şablonu",
-    "Yeni açılış ve giriş ekranı",
-    "Girişte kullanıcı seçilir"
+    "Giriş ekranı düzenlendi"
   ]
 }
