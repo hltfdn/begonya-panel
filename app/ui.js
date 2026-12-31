@@ -278,7 +278,7 @@ async function upCheck(manual) {
   // Güncelleme arka planda iner; program bir sonraki açılışta yeni sürümle başlar.
   if (upd && !upd.full && !upd.ready) { const i = await api.upInstall(); if (i.error) { upd = null; if (manual) toast(i.error); return; } upd.ready = true; }
   // Program yeni açıldıysa ve kimse giriş yapmadıysa güncelleme hemen uygulanır.
-  if (upd?.ready && !manual && performance.now() < 45000 && D?.guest && !document.querySelector('dialog[open]')) { toast('Güncelleme kuruluyor, program yeniden açılıyor'); return api.upRestart(); }
+  if (upd?.ready && !manual && (kapali ? !$('#lp').value : performance.now() < 45000 && D?.guest) && !document.querySelector('dialog[open]')) { toast('Güncelleme kuruluyor, program yeniden açılıyor'); return api.upRestart(); }
   $('#upd').hidden = !upd; if (upd) $('#upd span').textContent = upd.full ? 'Sürüm ' + upd.version + ' için tıklayın' : 'Sonraki açılışta sürüm ' + upd.version + ' başlar'; else if (manual) toast('En güncel sürümü kullanıyorsunuz.');
   if (upd && manual) upForm();
 }
@@ -387,15 +387,18 @@ function kisiler(adlar, son) {
   const ilk = adlar.includes(son) ? son : adlar.length === 1 ? adlar[0] : ''; sec(ilk); ac(!adlar.length);
   let dok = []; $('.gu img').onclick = () => { const an = Date.now(); dok = [...dok.filter(z => an - z < 3000), an]; if (!adlar.length || dok.length < 5) return; dok = []; const yaz = $('#lul').hidden; ac(yaz); sec(yaz ? '' : ilk); $('#lp').value = ''; $(yaz ? '#lu' : '#lp').focus(); };
 }
+// Cihaz kilidi: bu cihaz henüz açılmadıysa yalnızca kapalı yazısı görünür; giriş kutusu logoya beş kez basınca gelir.
+let kapali = false;
 async function gate(form) {
   const s = await api.status(); document.documentElement.dataset.theme = s.theme; $('#bg').style.backgroundImage = bgUrl(s.bg, s.photo) || bgUrl('botanik');
-  if (s.user) return enter();
+  if (s.user) return enter(); kapali = !!s.kilitli; $('#login').classList.toggle('kpl', kapali);
+  if (kapali) { canGuest = false; D = null; kisiler([], ''); let n = []; $('.gu img').onclick = () => { const z = Date.now(); n = [...n.filter(x => z - x < 3000), z]; if (n.length < 5) return; n = []; $('#login').classList.remove('kpl'); $('#lu').focus(); }; $('#lx').hidden = $('#app').hidden = true; $('#login').hidden = false; $('#lp').value = ''; $('#le').textContent = ''; upCheck(); startTimers(); return; }
   const g = await api.guest(); canGuest = !g.error && (g.state.items.length > 0 || g.acik.some(k => !['site', 'file', 'fav'].includes(k)));
   if (canGuest && !form) { D = misafirD(g); cur = 'all'; $('#login').hidden = true; $('#app').hidden = false; render(); loadDuty(); upCheck(); Defter.yukle(); Rapor.yukle(); startTimers(); return; }
   D = null; kisiler(s.users || [], s.last); $('#lx').hidden = !canGuest; $('#app').hidden = true; $('#login').hidden = false; $('#lp').value = ''; $('#le').textContent = ''; $($('#lu').value || $('#lul').hidden ? '#lp' : '#lu').focus();
 }
 $('#login').onsubmit = async e => {
   e.preventDefault(); if (!$('#lu').value.trim()) { $('#le').textContent = $('#lul').hidden ? 'Adınıza dokunun.' : 'Kullanıcı adı yazın.'; return; } const b = $('#lb'); b.disabled = true; b.textContent = 'Giriş yapılıyor…'; const r = await api.login($('#lu').value, $('#lp').value); b.disabled = false; b.textContent = 'Giriş yap';
-  if (r.error) { $('#le').textContent = r.error; $('#lp').value = ''; $('#lp').focus(); } else { $('#le').textContent = ''; enter(); }
+  if (r.error) { $('#le').textContent = r.error; $('#lp').value = ''; $('#lp').focus(); } else { $('#le').textContent = ''; kapali = false; enter(); }
 };
 $('#lock').onclick = leave; $('#signin').onclick = () => gate(true); $('#lx').onclick = () => gate(); $('#signin').prepend(icon('user')); gate();

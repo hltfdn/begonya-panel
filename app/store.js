@@ -36,6 +36,8 @@ function clean(d, pc) {
     bg: one(s.bg, BGS), photo: /^arkaplan-\d+\.(jpe?g|png|webp)$/.test(s.photo) ? s.photo : '', lock: one(s.lock, [0, 5, 15, 30, 60]), pubSite: s.pubSite !== false, pubDuty: s.pubDuty !== false, chrome: s.chrome === true }, groups, items };
 }
 // Giriş yapılmadan görülebilecek kısım: yalnızca misafire açılan türler; gizli işaretlenen siteler hiç verilmez.
+// Cihaz kilidi: true iken uygulama yalnızca yöneticinin bir kez giriş yaptığı cihazlarda açılır. Herkese açmak için false yapıp yayınlamak yeter.
+const KILIT = true, KAPALI = 'Uygulama şu an kapalı.', KAPALIYKEN = ['status', 'login', 'logout', 'upCheck', 'upInstall', 'upRestart', 'pathOf'];
 const acikVar = s => [s.pubDuty && 'duty', ...(s.pubSite ? ['site', 'fav'] : [])].filter(Boolean);
 // Misafire açılan bölümün çalışması için gereken çağrılar. Listede olmayan hiçbir çağrı giriş yapmadan çalışmaz.
 const df = ['defter', 'sayim', 'a-mesaj'], MISAFIR_API = { defterGet: df, defterYaz: df, defterSil: df, defterGeri: ['defter'], defterAc: ['d-site'], normUrl: ['defter'], sayimAl: ['sayim'], sayimVer: ['sayim'], sayimSil: ['sayim'], reportGet: ['report'], reportPage: ['report'], wa: df, kopyala: ['defter', 'sayim', 'arac', 'report'], resimKopyala: ['arac'], dosya: ['sayim', 'arac', 'defter'], tabloOku: ['sayim', 'd-oneri'] };
@@ -65,4 +67,4 @@ function yedekOku(metin, pc) {
   if (y.tur !== 'begonya-yedek') { const ayar = clean(y, pc); return ayar && { ayar, defter: [], sayim: null, zaman: 0 }; }
   return { ayar: clean(y.ayar, pc), defter: Array.isArray(y.defter) ? y.defter : [], sayim: y.sayim && Array.isArray(y.sayim.sayim) ? y.sayim : null, zaman: Number.isFinite(y.zaman) ? y.zaman : 0 };
 }
-module.exports = { yedekYap, yedekOku, waAdres, guest, acikVar, misafirApi, misafirKisi, defaults, clean, read, write, safeUrl, COLORS };
+module.exports = { yedekYap, yedekOku, waAdres, guest, KILIT, KAPALI, KAPALIYKEN, acikVar, misafirApi, misafirKisi, defaults, clean, read, write, safeUrl, COLORS };

@@ -38,6 +38,7 @@
   const df = window.BegonyaDefter.create({ disk: { read: () => JSON.parse(get('begonya-defter')), write: d => { try { localStorage.setItem('begonya-defter', JSON.stringify(d)); } catch { throw new Error('Telefonda yer yok.'); } } }, kod: dkod, f: bf, user: () => kisi(), hesap: au }), ortak = async r => ({ ...r, ortak: await df.hesapGonder() }); df.esitle();
   setInterval(() => { if (!document.hidden && au.active()) df.esitle(); }, 15000); document.addEventListener('visibilitychange', () => { if (!document.hidden) df.esitle(); });
   const paylas = async (f, m) => { if (navigator.canShare?.({ files: [f] })) { try { await navigator.share({ files: [f] }); return {}; } catch (e) { return e.name === 'AbortError' ? {} : { error: m }; } } const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); return {}; };
+  const kilitli = () => store.KILIT && !get('begonya-acildi');
   const kisi = () => au.view() || store.misafirKisi(acik());
   const acik = () => df.misafir(store.acikVar(state.settings));
   const raw = {
@@ -63,8 +64,8 @@
       const f = await pick(''); if (!f) return { canceled: true }; if (!/\.xls[xm]$/i.test(f.name)) return { error: 'xlsx veya xlsm uzantılı Excel dosyasını seçin.' }; if (f.size > 60e6) return { error: 'Dosya çok büyük.' };
       yeni = { at: f.lastModified || Date.now(), bytes: await f.arrayBuffer() }; try { const r = await rep.setFile(f.name); await idb(s => s.put(yeni, 'dosya')); eldeki = yeni; return r; } finally { yeni = null; }
     },
-    status: async () => ({ user: au.view(), last: au.last(), users: au.adlar(), theme: state.settings.theme, bg: state.settings.bg, photo: photo(), version: window.BEGONYA_SURUM }),
-    login: async (n, p) => { await df.tazele(); return { user: await au.login(n, p) }; }, logout: async () => { au.logout(); return {}; }, passwd: async (o, n) => ortak({ user: await au.change(o, n) }),
+    status: async () => ({ kilitli: kilitli(), user: au.view(), last: kilitli() ? '' : au.last(), users: kilitli() ? [] : au.adlar(), theme: state.settings.theme, bg: state.settings.bg, photo: photo(), version: window.BEGONYA_SURUM }),
+    login: async (n, p) => { await df.tazele(); const user = await au.login(n, p); if (kilitli()) { if (!user.admin) { au.logout(); throw new Error(store.KAPALI); } localStorage.setItem('begonya-acildi', String(Date.now())); } return { user }; }, logout: async () => { au.logout(); return {}; }, passwd: async (o, n) => ortak({ user: await au.change(o, n) }),
     setFull: async v => { const r = { user: au.setFull(v) }; df.hesapGonder(); return r; },
     users: async () => ({ users: au.users() }), userSifre: async i => ({ sifre: await au.sifre(i) }), userAdd: async (n, p, f) => { await au.add(n, p, f); return ortak({}); }, userReset: async (i, p) => { await au.reset(i, p); return ortak({}); }, userDel: async i => { au.remove(i); return ortak({}); },
     load: async () => ({ gizli: df.gizli(), report: rep.can(), state, photo: photo(), pc: PC, version: window.BEGONYA_SURUM, autostart: false, colors: store.COLORS, user: au.view(), mobile: true }),
@@ -92,7 +93,7 @@
   };
   // Giriş yapılmadan yalnızca bu çağrılar çalışır.
   const open = ['status', 'login', 'logout', 'upCheck', 'pathOf', 'guest', 'open', 'duty', 'kur', 'map', 'pdf']; window.api = {};
-  for (const [n, f] of Object.entries(raw)) window.api[n] = n === 'pathOf' ? f : async (...a) => { try { if (!open.includes(n) && !au.active() && !store.misafirApi(n, acik())) throw new Error('Önce giriş yapın.'); return await f(...a); } catch (e) { return { error: e.message }; } };
+  for (const [n, f] of Object.entries(raw)) window.api[n] = n === 'pathOf' ? f : async (...a) => { try { if (kilitli() && !store.KAPALIYKEN.includes(n)) throw new Error(store.KAPALI); if (!open.includes(n) && !au.active() && !store.misafirApi(n, acik())) throw new Error('Önce giriş yapın.'); return await f(...a); } catch (e) { return { error: e.message }; } };
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
   // Uygulamaya geri dönülünce yeni sürüm varsa (ve giriş yapılmamışsa) sayfa yenilenir.
   document.addEventListener('visibilitychange', async () => {

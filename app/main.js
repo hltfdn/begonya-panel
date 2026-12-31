@@ -35,15 +35,16 @@ const overlay = () => ({ color: '#00000000', symbolColor: ['botanik', 'adacayi']
 const photo = () => { const n = state.settings.photo, p = n && path.join(app.getPath('userData'), n); return p && fs.existsSync(p) ? pathToFileURL(p).href : ''; };
 const auto = () => process.platform === 'win32' && app.isPackaged ? app.getLoginItemSettings().openAtLogin : false;
 // Giriş yapılmadan yalnızca "open" işaretli çağrılar çalışır.
-const handle = (n, f, open) => ipcMain.handle(n, async (_e, ...a) => { try { if (!open && !au.active() && !store.misafirApi(n, acik())) throw new Error('Önce giriş yapın.'); return await f(...a); } catch (e) { return { error: e.message }; } });
+const cf = () => path.join(app.getPath('userData'), 'cihaz.json'), kilitli = () => store.KILIT && !(!app.isPackaged && process.env.BEGONYA_ACIK) && !fs.existsSync(cf());
+const handle = (n, f, open) => ipcMain.handle(n, async (_e, ...a) => { try { if (kilitli() && !store.KAPALIYKEN.includes(n)) throw new Error(store.KAPALI); if (!open && !au.active() && !store.misafirApi(n, acik())) throw new Error('Önce giriş yapın.'); return await f(...a); } catch (e) { return { error: e.message }; } });
 
-handle('status', () => (up.healthy(), { user: au.view(), last: au.last(), users: au.adlar(), theme: state.settings.theme, bg: state.settings.bg, photo: photo(), version: up.version }), true);
+handle('status', () => (up.healthy(), { kilitli: kilitli(), user: au.view(), last: kilitli() ? '' : au.last(), users: kilitli() ? [] : au.adlar(), theme: state.settings.theme, bg: state.settings.bg, photo: photo(), version: up.version }), true);
 const acik = () => dfr().misafir(store.acikVar(state.settings));
 // Giriş yapan kişi; yoksa bir bölüm açıldıysa misafir.
 const kisi = () => au.view() || store.misafirKisi(acik()), raporGizli = () => { const k = kisi(); return !!k && (k.misafir ? !k.acik.includes('report') : dfr().gizli().includes('report')); };
 handle('guest', () => ({ acik: acik(), report: rep.can(), state: store.guest(state, acik()), photo: photo(), colors: store.COLORS, version: up.version }), true);
 const ortak = async r => ({ ...r, ortak: await dfr().hesapGonder() });
-handle('login', async (n, p) => { await dfr().tazele(); return { user: await au.login(n, p) }; }, true);
+handle('login', async (n, p) => { await dfr().tazele(); const user = await au.login(n, p); if (kilitli()) { if (!user.admin) { au.logout(); throw new Error(store.KAPALI); } fs.writeFileSync(cf(), JSON.stringify({ acildi: Date.now() })); } return { user }; }, true);
 handle('logout', () => { au.logout(); return {}; }, true);
 handle('passwd', async (o, n) => ortak({ user: await au.change(o, n) }));
 handle('setFull', v => { const r = { user: au.setFull(v) }; dfr().hesapGonder(); return r; });
@@ -90,7 +91,7 @@ let df = null; const dff = () => path.join(app.getPath('userData'), 'defter.json
 const dfr = () => df ||= defter.create({ disk: { read: () => { for (const f of [dff(), dff() + '.yedek']) try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch {} return null; }, write: d => { fs.writeFileSync(dff() + '.tmp', JSON.stringify(d)); try { fs.copyFileSync(dff(), dff() + '.yedek'); } catch {} fs.renameSync(dff() + '.tmp', dff()); } }, kod: gizli('defter-kod.json'), f: bfetch, user: () => kisi(), hesap: au });
 // Nöbetten 7, 3 ve 1 gün önce ve nöbet günü Windows bildirimi. Her biri bir kez gösterilir.
 async function nobetHatirlat() {
-  if (!Notification.isSupported() || !duty) return; const h = nobet.hatirlat((await duty()).duty); if (!h) return;
+  if (!Notification.isSupported() || !duty || kilitli()) return; const h = nobet.hatirlat((await duty()).duty); if (!h) return;
   const p = path.join(app.getPath('userData'), 'hatirlatma.json'), a = h.g + '/' + h.k; try { if (JSON.parse(fs.readFileSync(p, 'utf8')) === a) return; } catch {} fs.writeFileSync(p, JSON.stringify(a));
   const n = new Notification({ title: 'Begonya Eczanesi', body: h.yazi + ' Hazırlık listesi için tıklayın.', icon: path.join(__dirname, 'icon.png') }); n.on('click', () => { if (win.isMinimized()) win.restore(); win.show(); win.focus(); }); n.show();
 }

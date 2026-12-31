@@ -1,8 +1,8 @@
 {
-  "version": "1.23.1",
-  "sha256": "e984bd9a5a7d17a93b85e98f00deb3e49453de6d4ab470e6f3d867f07091dff9",
+  "version": "1.24.0",
+  "sha256": "1665cc9409620a3372cf85f0807e2ec1dd32c3806b0b2161d485fb654e3881a8",
   "motor": 45,
   "notlar": [
-    "Şifre değiştirme ekranı sadeleşti"
+    "Uygulama şimdilik yalnızca açılan cihazda çalışır"
   ]
 }
