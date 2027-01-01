@@ -70,3 +70,6 @@ dialog{border:0;border-radius:18px;background:var(--bg);color:var(--ink);padding
 @media(max-width:440px){.say{gap:4px}.say button{font-size:13px;padding:7px 0}.say b{font-size:21px}.sart li{grid-template-columns:20px minmax(0,1fr)}.sart li>:last-child{grid-column:2}.sart li>:nth-child(2){font-weight:600}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 @media print{#menu,.ust,.yaz,#bilgi{display:none!important}#kabuk{display:block}#sayfa{overflow:visible;height:auto}}
+.ben small{color:#ffffffd9}.ben p,.o p{overflow-wrap:anywhere}.o .dug,.ben .dug{margin-top:8px;color:var(--ink)}.sil{display:block;border:0;background:none;color:#fff;text-decoration:underline;padding:0;font-size:14px;margin-left:auto}
+.yukle{border:2px dashed var(--mut);border-radius:14px;padding:22px 16px;text-align:center;cursor:pointer;justify-items:center;position:relative;margin-bottom:14px}.yukle:hover,.yukle:focus-within{background:var(--alt)}.yukle b{color:var(--yazi);font-size:18px;font-weight:700}.yukle input{position:absolute;inset:0;opacity:0;height:100%;cursor:pointer}
+.alan{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}.bosluk :is(input,select){border-color:var(--elle);background:var(--ellez)}
