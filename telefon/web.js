@@ -38,7 +38,8 @@
   const df = window.BegonyaDefter.create({ disk: { read: () => JSON.parse(get('begonya-defter')), write: d => { try { localStorage.setItem('begonya-defter', JSON.stringify(d)); } catch { throw new Error('Telefonda yer yok.'); } } }, kod: dkod, f: bf, user: () => kisi(), hesap: au }), ortak = async r => ({ ...r, ortak: await df.hesapGonder() }); df.esitle();
   setInterval(() => { if (!document.hidden && au.active()) df.esitle(); }, 15000); document.addEventListener('visibilitychange', () => { if (!document.hidden) df.esitle(); });
   const paylas = async (f, m) => { if (navigator.canShare?.({ files: [f] })) { try { await navigator.share({ files: [f] }); return {}; } catch (e) { return e.name === 'AbortError' ? {} : { error: m }; } } const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); return {}; };
-  const kilitli = () => store.KILIT && !get('begonya-acildi');
+  // Açılma işareti. Bütün telefonları yeniden kapatmak için adın sonundaki sayı artırılır.
+  const AK = 'begonya-acildi-2', kilitli = () => store.KILIT && !get(AK); try { localStorage.removeItem('begonya-acildi'); } catch {}
   const kisi = () => au.view() || store.misafirKisi(acik());
   const acik = () => df.misafir(store.acikVar(state.settings));
   const raw = {
@@ -65,7 +66,7 @@
       yeni = { at: f.lastModified || Date.now(), bytes: await f.arrayBuffer() }; try { const r = await rep.setFile(f.name); await idb(s => s.put(yeni, 'dosya')); eldeki = yeni; return r; } finally { yeni = null; }
     },
     status: async () => ({ kilitli: kilitli(), user: au.view(), last: kilitli() ? '' : au.last(), users: kilitli() ? [] : au.adlar(), theme: state.settings.theme, bg: state.settings.bg, photo: photo(), version: window.BEGONYA_SURUM }),
-    login: async (n, p) => { await df.tazele(); const user = await au.login(n, p); if (kilitli()) { if (!user.admin) { au.logout(); throw new Error(store.KAPALI); } localStorage.setItem('begonya-acildi', String(Date.now())); } return { user }; }, logout: async () => { au.logout(); return {}; }, passwd: async (o, n) => ortak({ user: await au.change(o, n) }),
+    login: async (n, p) => { await df.tazele(); const user = await au.login(n, p); if (kilitli()) { if (!user.admin) { au.logout(); throw new Error(store.KAPALI); } localStorage.setItem(AK, String(Date.now())); } return { user }; }, logout: async () => { au.logout(); return {}; }, passwd: async (o, n) => ortak({ user: await au.change(o, n) }),
     setFull: async v => { const r = { user: au.setFull(v) }; df.hesapGonder(); return r; },
     users: async () => ({ users: au.users() }), userSifre: async i => ({ sifre: await au.sifre(i) }), userAdd: async (n, p, f) => { await au.add(n, p, f); return ortak({}); }, userReset: async (i, p) => { await au.reset(i, p); return ortak({}); }, userDel: async i => { au.remove(i); return ortak({}); },
     load: async () => ({ gizli: df.gizli(), report: rep.can(), state, photo: photo(), pc: PC, version: window.BEGONYA_SURUM, autostart: false, colors: store.COLORS, user: au.view(), mobile: true }),
