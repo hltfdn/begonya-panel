@@ -1,5 +1,5 @@
 // node recete/sinama.js
-const K = require('./kurallar'), O = require('./ornek'), assert = require('assert'); let kacan = [], fazla = [];
+const K = require('../app/recete/kurallar'), O = require('../app/recete/ornek'), assert = require('assert'); let kacan = [], fazla = [];
 for (const r of [...O.LISTE, ...O.YENI]) { const s = K.kontrol(r); console.log(r.no, s.durum.padEnd(5), 'doğrusu', r.gercek.padEnd(5), s.ilac.flatMap(x => x.sonuc.filter(y => y.durum !== 'temiz').map(y => y.ad + ': ' + y.neden)).join(' | '));
   if (r.gercek === 'hata' && s.durum === 'temiz') kacan.push(r.no); if (r.gercek === 'temiz' && s.durum === 'hata') fazla.push(r.no); }
 assert.deepEqual(kacan, ['3ORN21Z'], 'bilerek kaçırılan tek örnek'); assert.deepEqual(fazla, []);
@@ -10,7 +10,7 @@ for (const k of K.KONTROL) assert.notEqual(K.kontrol(a, { [k.id]: true }).durum,
 const sinir = structuredClone(a); sinir.rapor.bit = sinir.tarih; assert.equal(K.kontrol(sinir).durum, 'temiz'); sinir.rapor.bit = K.ekle(sinir.tarih, -1); assert.equal(K.kontrol(sinir).durum, 'hata');
 for (const y of O.YAS) for (const s of O.SIKAYET) { const t = O.takviye(new Set([s, 'Gebelik veya emzirme']), y); assert.equal(t.e.length, 0); }
 // PDF yazısından alan okuma
-const R = require('./rapor-oku'), y = R.oku(`SAĞLIK KURULU RAPORU
+const R = require('../app/recete/rapor-oku'), y = R.oku(`SAĞLIK KURULU RAPORU
 T.C. Kimlik No: 12345678901
 Hasta Adı Soyadı: ÖRNEK KİŞİ
 Rapor Başlangıç Tarihi: 04.05.2026 Rapor Bitiş Tarihi: 03.05.2027
@@ -74,7 +74,7 @@ assert.equal(K.DEGISEN.length, 0); for (const [madde, d] of [['4.2.15.D-1', 'ell
 const ST = require('./sut-takip'), eskiM = ' 4.2.1 - Bir\n(1) yazı (Ek:RG-1/2/2026-1)\n 4.2.2.A- İki\nmetin', yeniM = eskiM.replace('metin', 'başka (Değişik:RG-3/10/2026-2)'); assert.deepEqual(ST.fark(ST.izle(eskiM), ST.izle(yeniM)), ['4.2.2.A']); assert.equal(ST.izle(yeniM).son, '2026-10-03');
 console.log('Ek denetimler tamam');
 // Gerçek ilaç listesi: her ilaç en az bir kez denenir
-const I = require('./ilac-ara'); assert.ok(I.sayi > 9000);
+const I = require('../app/recete/ilac-ara'); assert.ok(I.sayi > 9000);
 const dene = (i, x = {}) => K.kontrol({ tarih: '2027-01-10', yas: 50, brans: 'Aile hekimi', tani: ['Z00.0'], rapor: null, ilac: [{ ad: i.ad, barkod: i.barkod, etken: i.etken, mg: I.mg(i) || undefined, ic: i.ic || 30, kez: 1, adet: 1, kutu: 1, raporlu: false, ...x }] });
 let sayT = { temiz: 0, elle: 0, hata: 0 }; for (const i of I.hepsi) { const d = dene(i).durum; sayT[d]++; if (d === 'temiz') { assert.ok(i.durum !== '-' && i.durum !== 'P' && !i.renk && i.etken, i.ad); assert.ok(!/\b(I\.?V|I\.?M)\b|INFUZ|AMPUL|ENJEKSIYON/.test(i.ad) || /GOZ|BURUN|ORAL|NEB/.test(i.ad), 'iğne temiz çıktı: ' + i.ad); } }
 const ad = s => I.ara(s, 1)[0]; for (const [s, e] of [['8699536280011', 'klaritromisin'], ['empalfo 25', 'empagliflozin']]) assert.equal(ad(s)?.etken, e);

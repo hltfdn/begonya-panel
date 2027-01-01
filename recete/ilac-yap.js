@@ -1,5 +1,5 @@
 // Ara dosyadan ilac-liste.js üretir: node ilac-yap.js ara.json
-const fs = require('fs'), path = require('path'), K = require('./kurallar'), v = JSON.parse(fs.readFileSync(process.argv[2]));
+const fs = require('fs'), path = require('path'), K = require('../app/recete/kurallar'), v = JSON.parse(fs.readFileSync(process.argv[2]));
 const tr = K.tr, taniyor = e => !!K.bul(K.hazirla({}, { etken: e }));
 const duz = e => tr(e).replace(/\[[^\]]*\]/g, ' ').replace(/\([^()]*\)/g, ' ').replace(/[()]/g, ' ').replace(/(\d),(\d)/g, '$1.$2').split(/\s*(?:[,;+&/]| ve | and )\s*/).map(x => x.replace(/\s+/g, ' ').trim()).filter(Boolean);
 const tek = e => { const l = [...new Set(duz(e))]; return l.length > 6 ? l.slice(0, 6).join(' + ') + ' + diğer' : l.join(' + '); };
@@ -19,5 +19,5 @@ for (const b of new Set([...Object.keys(v.E), ...Object.keys(v.S).filter(k => v.
   say[d[0]] = (say[d[0]] || 0) + 1; satir.push([b, ad, e ? no(e) : '', n, renk(s?.[3]), d, (g?.[4] || []).join(' ')].join('|').replace(/\|+$/, ''));
 }
 satir.sort((a, b) => a.split('|')[1].localeCompare(b.split('|')[1], 'tr'));
-fs.writeFileSync(path.join(__dirname, 'ilac-liste.js'), '// Kendiliğinden üretildi, elle değiştirmeyin: ilac-yap.js. Kaynak: SGK EK-4/A, TİTCK ruhsatlı ürünler ve e-reçete listesi.\nconst IlacVeri = ' + JSON.stringify({ gun: v.gun, etken: E, satir: satir.join('\n') }) + ';\nif (typeof module !== \'undefined\') module.exports = IlacVeri;\n');
+fs.writeFileSync(path.join(__dirname, '../app/recete/ilac-liste.js'), '// Kendiliğinden üretildi, elle değiştirmeyin: ilac-yap.js. Kaynak: SGK EK-4/A, TİTCK ruhsatlı ürünler ve e-reçete listesi.\nconst IlacVeri = ' + JSON.stringify({ gun: v.gun, etken: E, satir: satir.join('\n') }) + ';\nif (typeof module !== \'undefined\') module.exports = IlacVeri;\n');
 const et = satir.map(x => x.split('|')); console.log(satir.length, 'ilaç,', E.length, 'etken madde, durum', say, 'adet bilinen', et.filter(x => x[3]).length, 'kuralı olan', et.filter(x => x[2] && taniyor(E[x[2]])).length);

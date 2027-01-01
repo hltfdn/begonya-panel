@@ -1,4 +1,4 @@
-window.BEGONYA_SURUM="1.24.0";window.BegonyaStore=(()=>{const abs=p=>/^([a-z]:[\\/]|\\\\)/i.test(p);const require=n=>({fs:{},path:{win32:{isAbsolute:abs},isAbsolute:p=>p.startsWith('/')},crypto:self.crypto})[n],module={};
+window.BEGONYA_SURUM="1.25.0";window.BegonyaStore=(()=>{const abs=p=>/^([a-z]:[\\/]|\\\\)/i.test(p);const require=n=>({fs:{},path:{win32:{isAbsolute:abs},isAbsolute:p=>p.startsWith('/')},crypto:self.crypto})[n],module={};
 // Ayarların okunması, doğrulanması ve güvenli yazılması. Her bilgisayarın kendi dosyası vardır.
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
 const COLORS = ['#c23f3c', '#d3753f', '#1f7a5c', '#2563a8', '#7a4fa3', '#c2681a', '#4b5563', '#b03a72'];
@@ -32,7 +32,7 @@ function clean(d, pc) {
     return { id: uid(x.id), type: x.type, name, target, group: gids.has(x.group) ? x.group : '', fav: !!x.fav, note: str(x.note, 200), gizli: !!x.gizli };
   }).filter(Boolean);
   const s = d.settings || {}, one = (v, a) => a.includes(v) ? v : a[0];
-  const start = ['all', 'duty', 'report', 'defter', 'arac', 'fav', 'site', 'file'].includes(s.start) || gids.has(s.start) ? s.start : 'all';
+  const start = ['all', 'duty', 'report', 'defter', 'recete', 'arac', 'fav', 'site', 'file'].includes(s.start) || gids.has(s.start) ? s.start : 'all';
   return { version: 1, settings: { pcName: str(s.pcName, 40) || pc, theme: one(s.theme, ['light', 'dark']), size: one(s.size, ['normal', 'small', 'large']), start,
     bg: one(s.bg, BGS), photo: /^arkaplan-\d+\.(jpe?g|png|webp)$/.test(s.photo) ? s.photo : '', lock: one(s.lock, [0, 5, 15, 30, 60]), pubSite: s.pubSite !== false, pubDuty: s.pubDuty !== false, chrome: s.chrome === true }, groups, items };
 }

@@ -1,3 +1,4 @@
+@font-face{font-family:Figtree;font-weight:500;src:url(../yazi/figtree-500.woff2);unicode-range:U+0000-00FF,U+0131}@font-face{font-family:Figtree;font-weight:500;src:url(../yazi/figtree-500-x.woff2);unicode-range:U+0100-0130,U+0132-02AF}@font-face{font-family:Figtree;font-weight:600;src:url(../yazi/figtree-600.woff2);unicode-range:U+0000-00FF,U+0131}@font-face{font-family:Figtree;font-weight:600;src:url(../yazi/figtree-600-x.woff2);unicode-range:U+0100-0130,U+0132-02AF}@font-face{font-family:Figtree;font-weight:700;src:url(../yazi/figtree-700.woff2);unicode-range:U+0000-00FF,U+0131}@font-face{font-family:Figtree;font-weight:700;src:url(../yazi/figtree-700-x.woff2);unicode-range:U+0100-0130,U+0132-02AF}
 :root{color-scheme:light dark;--bg:light-dark(#fff,#191416);--yuz:light-dark(#fff,#231c1f);--alt:light-dark(#f6f3f2,#2c2427);--ink:light-dark(#261c1e,#f5eeee);--mut:light-dark(#6a5c5e,#bcaeb0);--cizgi:light-dark(#e5dddc,#40363a);--ana:#86202c;--ana2:light-dark(#86202c,#c8404c);--yazi:light-dark(#86202c,#ff9f9f);--hata:light-dark(#b3201f,#ff8f88);--hataz:light-dark(#fdeceb,#43201f);--elle:light-dark(#8a5200,#ffc36b);--ellez:light-dark(#fff2dc,#3f2f14);--temiz:light-dark(#1c6b45,#7fd6a6);--temizz:light-dark(#e5f5ec,#17372a);--vurgu:#e0813f}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}html,body{height:100%}[hidden]{display:none!important}
@@ -78,3 +79,11 @@ dialog{border:0;border-radius:18px;background:var(--bg);color:var(--ink);padding
 .yol{padding:8px 0}.yol ul{margin:4px 0 0;padding-left:20px;display:grid;gap:4px}.yol p{margin:2px 0}#kuralara{margin:12px 0}
 @media(max-width:640px){.adim li:has(>.sira){grid-template-columns:minmax(0,1fr)}}
 .bulunan{display:grid;max-height:320px;overflow:auto}.bulunan button{display:grid;gap:2px;text-align:left;padding:12px 4px;border:0;border-bottom:1px solid var(--cizgi);background:none;color:inherit;font:inherit;cursor:pointer}.bulunan button:hover{background:var(--cizgi)}.bulunan b{font-weight:600;overflow-wrap:anywhere}
+
+/* Panelin içinde: kendi menüsü üstte şerit olur, soldaki ve alttaki menü panelindir. */
+.panel #kabuk{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}.panel #sayfa{grid-row:2}
+.panel #menu{grid-row:1;flex-direction:row;gap:6px;padding:10px clamp(12px,3vw,28px);background:var(--yuz);color:var(--ink);border-bottom:1px solid var(--cizgi);overflow-x:auto;scrollbar-width:none}.panel #menu::-webkit-scrollbar{display:none}.panel #menu .logo,.panel #menu .kim{display:none}
+.panel #menu button{flex:none;flex-direction:row;gap:8px;color:var(--ink);padding:8px 14px;font-size:15px;border-radius:12px}.panel #menu button:hover{background:var(--alt)}.panel #menu button[aria-current]{background:var(--ana);color:#fff}.panel #menu .n{position:static;margin:0;padding:0 7px;font-size:13px}
+.panel #bilgi{bottom:24px}
+@media(max-width:899px){.panel #menu{gap:4px;padding:8px 10px}.panel #menu button{padding:8px 12px}.panel #menu svg{display:none}}
+@media(max-width:899px){.panel .ust .cip{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:2px 16px}.panel .ust .cip button{flex:none}}

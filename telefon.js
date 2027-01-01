@@ -2,9 +2,9 @@
 const fs = require('fs'), path = require('path'), { version } = require('./package.json');
 const a = f => fs.readFileSync(path.join('app', f), 'utf8'), t = f => fs.readFileSync(path.join('telefon', f), 'utf8');
 fs.rmSync('docs', { recursive: true, force: true }); fs.mkdirSync('docs/bg', { recursive: true });
-for (const f of ['qrcode.js', 'ui.js', 'rapor.js', 'defterler.js', 'araclar.js', 'imsakiye.js', 'aylik.js', 'osayim.js', 'sayim.js', 'mesaj.js', 'kilavuz.js', 'oneri.js', 'kapi.js', 'kurlar.js', 'zxing.js', 'zxing.wasm', 'pdf.min.js', 'pdf.worker.min.js', 'lisanslar.txt', 'style.css', 'logo.png']) fs.copyFileSync('app/' + f, 'docs/' + f);
+for (const f of ['qrcode.js', 'ui.js', 'rapor.js', 'defterler.js', 'araclar.js', 'imsakiye.js', 'aylik.js', 'osayim.js', 'sayim.js', 'mesaj.js', 'kilavuz.js', 'oneri.js', 'kapi.js', 'recete-kap.js', 'kurlar.js', 'zxing.js', 'zxing.wasm', 'pdf.min.js', 'pdf.worker.min.js', 'lisanslar.txt', 'style.css', 'logo.png']) fs.copyFileSync('app/' + f, 'docs/' + f);
 for (const f of fs.readdirSync('app/bg')) fs.copyFileSync('app/bg/' + f, 'docs/bg/' + f);
-for (const k of ['afis', 'yazi']) fs.cpSync('app/' + k, 'docs/' + k, { recursive: true });
+for (const k of ['afis', 'yazi', 'recete']) fs.cpSync('app/' + k, 'docs/' + k, { recursive: true });
 for (const f of ['web.js', 'jsqr.js', 'telefon.css', 'simge-180.png', 'simge-512.png']) fs.copyFileSync('telefon/' + f, 'docs/' + f);
 fs.writeFileSync('docs/store.js', `window.BEGONYA_SURUM=${JSON.stringify(version)};window.BegonyaStore=(()=>{const abs=p=>/^([a-z]:[\\\\/]|\\\\\\\\)/i.test(p);const require=n=>({fs:{},path:{win32:{isAbsolute:abs},isAbsolute:p=>p.startsWith('/')},crypto:self.crypto})[n],module={};\n${a('store.js')}\nreturn module.exports})();\n`);
 fs.writeFileSync('docs/auth.js', `window.BegonyaAuth=(()=>{const module={};\n${a('auth.js')}\nreturn module.exports})();\n`);
@@ -20,6 +20,6 @@ h = sub(h, '<script src="qrcode.js"></script><script src="rapor.js">', '<div id=
 fs.writeFileSync('docs/index.html', h);
 fs.writeFileSync('docs/manifest.json', JSON.stringify({ name: 'Begonya Eczanesi', short_name: 'Begonya', lang: 'tr', start_url: './', scope: './', display: 'standalone', background_color: '#fdf3ec', theme_color: '#fdf3ec', icons: [180, 512].map(n => ({ src: `simge-${n}.png`, sizes: `${n}x${n}`, type: 'image/png' })) }, null, 2));
 fs.writeFileSync('docs/.nojekyll', ''); fs.writeFileSync('docs/surum.json', JSON.stringify({ version }));
-const files = ['./', ...fs.readdirSync('docs').filter(f => f !== '.nojekyll' && f !== 'bg' && f !== 'afis' && f !== 'yazi' && !/^pdf\.|^lisans/.test(f)), ...fs.readdirSync('docs/bg').map(f => 'bg/' + f), ...fs.readdirSync('docs/afis').filter(f => /-k\.jpg$/.test(f)).map(f => 'afis/' + f), ...fs.readdirSync('docs/yazi').map(f => 'yazi/' + f)];
+const files = ['./', ...fs.readdirSync('docs').filter(f => f !== '.nojekyll' && f !== 'bg' && f !== 'afis' && f !== 'yazi' && f !== 'recete' && !/^pdf\.|^lisans/.test(f)), ...fs.readdirSync('docs/bg').map(f => 'bg/' + f), ...fs.readdirSync('docs/afis').filter(f => /-k\.jpg$/.test(f)).map(f => 'afis/' + f), ...fs.readdirSync('docs/yazi').map(f => 'yazi/' + f), ...fs.readdirSync('docs/recete').map(f => 'recete/' + f)];
 fs.writeFileSync('docs/sw.js', t('sw.js').replace('SURUM', version).replace('DOSYALAR', JSON.stringify(files)));
 console.log('docs/ hazır', version);

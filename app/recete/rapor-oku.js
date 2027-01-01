@@ -26,9 +26,9 @@ const RaporOku = (() => {
   }
   const ayEkle = (s, n) => { const [y, a, g] = s.split('-').map(Number), son = new Date(Date.UTC(y, a - 1 + n + 1, 0)).getUTCDate(); return new Date(Date.UTC(y, a - 1 + n, Math.min(g, son))).toISOString().slice(0, 10); };
 
-  // pdf.js yalnız gerekince yüklenir. Yayında yanındadır, depoda panelin kopyası kullanılır.
+  // pdf.js yalnız gerekince yüklenir. Panelin kopyası kullanılır, ayrı yayında yanındadır.
   let yuk; const betik = s => new Promise((r, x) => { const e = document.createElement('script'); e.src = s; e.onload = () => r(s); e.onerror = () => { e.remove(); x(); }; document.head.append(e); });
-  const hazir = () => yuk ||= betik('pdf.min.js').catch(() => betik('../app/pdf.min.js')).then(s => { pdfjsLib.GlobalWorkerOptions.workerSrc = new URL(s.replace('pdf.min', 'pdf.worker.min'), document.baseURI).href; }).catch(() => { yuk = null; throw Error('okuyucu'); });
+  const hazir = () => yuk ||= betik('../pdf.min.js').catch(() => betik('pdf.min.js')).then(s => { pdfjsLib.GlobalWorkerOptions.workerSrc = new URL(s.replace('pdf.min', 'pdf.worker.min'), document.baseURI).href; }).catch(() => { yuk = null; throw Error('okuyucu'); });
   async function pdf(dosya) {
     if (dosya.size > 15e6) throw Error('buyuk'); await hazir();
     const g = pdfjsLib.getDocument({ data: new Uint8Array(await dosya.arrayBuffer()), isEvalSupported: false }); // dosya içindeki kod çalışmasın
