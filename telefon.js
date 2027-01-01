@@ -6,6 +6,8 @@ for (const f of ['qrcode.js', 'ui.js', 'rapor.js', 'defterler.js', 'araclar.js',
 for (const f of fs.readdirSync('app/bg')) fs.copyFileSync('app/bg/' + f, 'docs/bg/' + f);
 for (const k of ['afis', 'yazi', 'recete']) fs.cpSync('app/' + k, 'docs/' + k, { recursive: true });
 for (const f of ['web.js', 'jsqr.js', 'telefon.css', 'simge-180.png', 'simge-512.png']) fs.copyFileSync('telefon/' + f, 'docs/' + f);
+// Reçete bölümü kendi adresinden açılmaz; yalnız panelin içinde, girişten sonra çalışır.
+fs.writeFileSync('docs/recete/ortak.js', "if (window.parent === window) { location.replace('../'); throw new Error('Panelden açın.'); }\n" + a('recete/ortak.js'));
 fs.writeFileSync('docs/store.js', `window.BEGONYA_SURUM=${JSON.stringify(version)};window.BegonyaStore=(()=>{const abs=p=>/^([a-z]:[\\\\/]|\\\\\\\\)/i.test(p);const require=n=>({fs:{},path:{win32:{isAbsolute:abs},isAbsolute:p=>p.startsWith('/')},crypto:self.crypto})[n],module={};\n${a('store.js')}\nreturn module.exports})();\n`);
 fs.writeFileSync('docs/auth.js', `window.BegonyaAuth=(()=>{const module={};\n${a('auth.js')}\nreturn module.exports})();\n`);
 fs.writeFileSync('docs/nobet.js', `window.BegonyaNobet=(()=>{const module={};\n${a('nobet.js')}\nreturn module.exports})();\n`);

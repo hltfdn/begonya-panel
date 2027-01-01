@@ -1,3 +1,4 @@
+if (window.parent === window) { location.replace('../'); throw new Error('Panelden açın.'); }
 // Panel köprüsü: kesinti, eczane kuralı, rapor takibi, kural onayı ve mesajlar panelin şifreli ortak defterinde durur.
 // Panelin dışında açılırsa hiçbir şey göndermez, kayıtlar yalnız bu cihazda kalır.
 const PANEL = window.parent !== window && /[?&]panel=1/.test(location.search);

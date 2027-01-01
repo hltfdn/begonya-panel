@@ -239,4 +239,4 @@ addEventListener('hashchange', () => { const k = location.hash.slice(1); if (BOL
 if (BOLUM[location.hash.slice(1)]) S.ekran = location.hash.slice(1);
 if (!mobil()) secili = '3ORN12M';
 if (PANEL && S.ekran === 'recete') S.ekran = 'diger';
-ciz(true); Ortak.basla();
+if (!PANEL) ciz(true); Ortak.basla(); // panelde giriş yapan kişi gelmeden ekran çizilmez

@@ -1,6 +1,6 @@
 {
   "version": "1.25.0",
-  "sha256": "85c8980a444bc144dd10a0bf18eb8d77eabfb3d59b71b8d7392c26bf21441cee",
+  "sha256": "ada98f679bf6f124d7f1bbf8ce63a860bb89f636478e0e4a48bde82e9cae73d1",
   "motor": 45,
   "notlar": [
     "Yeni bölüm: Reçete kontrol. Rapor PDF’lerini topluca okur, SUT kurallarına göre kontrol eder.",
