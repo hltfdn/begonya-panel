@@ -6,7 +6,7 @@ const RaporOku = (() => {
   const gun = s => { const m = s && s.match(/(\d{1,2})[./-](\d{1,2})[./-](\d{4})/); if (!m) return ''; const [, g, a, y] = m, d = new Date(Date.UTC(+y, a - 1, +g)); return d.getUTCMonth() === a - 1 && d.getUTCDate() === +g ? d.toISOString().slice(0, 10) : ''; };
   // Etiketin satırında, yoksa bir alt satırda tarih arar.
   const tarih = (l, re) => { for (let i = 0; i < l.length; i++) { const m = tr(l[i]).match(re); if (!m) continue; const v = gun(l[i].slice(m.index + m[0].length)) || (/\d{4}/.test(l[i].slice(m.index)) ? '' : gun(l[i + 1])); if (v) return v; } return ''; };
-  function oku(yazi, ILAC) {
+  function oku(yazi, ILAC, BRANS = []) {
     const ham = String(yazi).split(/\r?\n/).map(s => s.replace(/\s+/g, ' ').trim()).filter(Boolean);
     const l = ham.filter(s => !KIMLIK.test(tr(s))).map(s => s.replace(/\b\d{11}\b/g, '[silindi]')), t = tr(l.join('\n')), a = {};
     a.bas = tarih(ham, /(rapor\s*)?(başlangiç|baslangiç|düzenleme)\s*tarihi|rapor tarihi/); a.bit = tarih(ham, /(rapor\s*)?(bitiş|bitis|geçerlilik)\s*(tarihi)?/);
@@ -18,6 +18,7 @@ const RaporOku = (() => {
     const bulunan = Object.entries(ILAC).filter(([, x]) => x.raporlu && t.includes(tr(x.etken))); a.ilaclar = bulunan.map(x => x[0]); a.ilac = bulunan.length === 1 ? bulunan[0][0] : '';
     const doz = k => { const n = l.findIndex(s => tr(s).includes(tr(ILAC[k].etken)) && /\d\s*[x×*]\s*\d|günde \d/.test(tr(s) + ' ' + tr(l[l.indexOf(s) + 1] || ''))); if (n < 0) return ''; for (const s of [l[n], l[n + 1] || '']) { const m = tr(s).match(/(\d+)\s*[x×*]\s*(\d+(?:[.,]\d+)?)(?!\s*(?:mg|ml|mcg|\d))/); if (m) { const v = +m[1] * +m[2].replace(',', '.'); return v > 0 && v <= 24 ? String(v) : ''; } const g = tr(s).match(/günde (\d+)(?! kez)/); if (g) return g[1]; } return ''; };
     a.dozlar = Object.fromEntries(a.ilaclar.map(k => [k, doz(k)])); a.doz = a.ilac ? a.dozlar[a.ilac] : '';
+    a.rbrans = BRANS.filter(b => ham.some(s => /brans|branş|uzmanlik|uzmani|klinik|hekim|doktor|dr\.|tabip/.test(tr(s)) && tr(s).includes(tr(b)))).join(', ');
     const n = l.findIndex(s => /^(rapor\s*)?açiklama/.test(tr(s)));
     if (n >= 0) { const c = [l[n].replace(/^[^:]*:?\s*/, (m) => m.includes(':') ? '' : '')]; if (!l[n].includes(':')) c[0] = ''; for (let j = n + 1; j < l.length && !ETIKET.test(tr(l[j])); j++) c.push(l[j]); a.metin = c.filter(Boolean).join(' '); }
     a.metinTam = !!a.metin; a.metin = (a.metin || l.join(' ')).slice(0, 3000);

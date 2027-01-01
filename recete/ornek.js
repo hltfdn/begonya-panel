@@ -14,9 +14,10 @@ const Ornek = (() => {
     besin: { ad: 'Enteral beslenme ürünü 200 ml', etken: 'enteral ürün', grup: 'beslenme', ic: 4, birim: 'şişe', raporlu: true, kul: 'Soğuk ve yudum yudum içilir. Açılan şişe aynı gün bitirilir.' }
   };
   const i = (k, kez, kutu, x = {}) => ({ ...I[k], kez, adet: 1, kutu, onceki: BUGUN, ...x });
-  const rap = (no, bas, bit, doz, metin, x = {}) => ({ no: 'R-' + no, bas, bit, doz, metin, ...x });
+  const HEKIM = {101: ['Aile hekimliği'], 102: ['Kardiyoloji', 'Nöroloji', 'İç hastalıkları'], 103: ['İç hastalıkları'], 104: ['İç hastalıkları'], 105: ['Göğüs hastalıkları', 'Alerji'], 106: ['Kardiyoloji'], 108: ['İç hastalıkları'], 109: ['İç hastalıkları'], 111: ['Kardiyoloji', 'Nöroloji', 'İç hastalıkları'], 112: ['Kardiyoloji', 'Genel cerrahi', 'İç hastalıkları'], 113: ['Genel cerrahi', 'İç hastalıkları', 'Nöroloji'], 114: ['Kardiyoloji'], 116: ['İç hastalıkları'], 117: ['Kardiyoloji'], 118: ['İç hastalıkları'], 119: ['Kardiyoloji'], 120: ['Kardiyoloji'], 121: ['Kardiyoloji'], 141: ['Kardiyoloji'], 143: ['İç hastalıkları'], 132: ['İç hastalıkları'], 133: ['Kardiyoloji', 'Nöroloji', 'İç hastalıkları']};
+  const rap = (no, bas, bit, doz, metin, x = {}) => ({ no: 'R-' + no, bas, bit, doz, metin, brans: HEKIM[no], ...x });
   const LDL2 = 'Hiperlipidemi. LDL 204 mg/dL (02.05.2026), LDL 198 mg/dL (14.05.2026).';
-  const AF = 'Nonvalvüler atriyal fibrilasyon, hipertansiyon. 2 ay varfarin sonrası son 5 INR ölçümünün üçünde hedef tutulamadı.';
+  const AF = 'Nonvalvüler atriyal fibrilasyon, hipertansiyon.';
   const r = (no, grup, tarih, hasta, yas, cins, brans, tani, ilac, rapor, gercek, x = {}) => ({ no, grup, tarih, hasta, yas, cins, brans, tani, ilac, rapor, gercek, ...x });
   const LISTE = [
     r('3ORN01A', 'A', '2026-12-28', 'A. K.', 58, 'K', 'Aile hekimi', ['E78.0'], [i('ator20', 1, 3, { onceki: '2026-12-30' })], rap(101, '2026-05-20', '2028-05-19', { atorvastatin: 1 }, LDL2, { ilk: true }), 'temiz'),
@@ -30,7 +31,7 @@ const Ornek = (() => {
     r('3ORN09J', 'A', '2026-12-26', 'O. G.', 60, 'E', 'İç hastalıkları', ['E78.0'], [i('ator20', 1, 1, { ilk: true })], rap(109, '2026-12-24', '2028-12-23', { atorvastatin: 1 }, 'LDL 168 mg/dL (05.12.2026), LDL 171 mg/dL (19.12.2026). Sigara kullanıyor.', { ilk: true }), 'hata'),
     r('3ORN10K', 'B', '2026-12-25', 'Z. U.', 41, 'K', 'Aile hekimi', ['K21.0'], [i('panto', 1, 1)], null, 'temiz'),
     r('3ORN11L', 'A', '2026-12-25', 'R. E.', 77, 'E', 'Nöroloji', ['I48.0'], [i('apix', 2, 3)], rap(111, '2026-07-13', '2027-07-12', { apiksaban: 2 }, AF, { kurul: true }), 'temiz'),
-    r('3ORN12M', 'A', '2026-12-25', 'B. S.', 69, 'K', 'Kardiyoloji', ['I48.9'], [i('apix', 2, 1)], rap(112, '2026-11-02', '2027-11-01', { apiksaban: 2 }, 'Nonvalvüler atriyal fibrilasyon, diabetes mellitus.', { kurul: true }), 'hata'),
+    r('3ORN12M', 'A', '2026-12-25', 'B. S.', 69, 'K', 'Kardiyoloji', ['I48.9'], [i('apix', 2, 1)], rap(112, '2026-11-02', '2027-11-01', { apiksaban: 2 }, 'Nonvalvüler atriyal fibrilasyon, diabetes mellitus.', { kurul: true, gecmisAy: 12 }), 'hata'),
     r('3ORN13N', 'C', '2026-12-24', 'İ. P.', 74, 'E', 'Genel cerrahi', ['E44.0'], [i('besin', 2, 15, { ilk: true })], rap(113, '2026-12-22', '2027-03-21', { 'enteral ürün': 2 }, 'Malnütrisyon. Son 6 ayda %8 istemsiz kilo kaybı, VKİ 19. 2 haftadır besin alımında azalma.', { ilk: true, kurul: true }), 'temiz'),
     r('3ORN14P', 'A', '2026-12-24', 'G. Ö.', 52, 'K', 'Aile hekimi', ['I10'], [i('rami', 1, 3)], rap(114, '2025-12-01', '2027-11-30', { ramipril: 1 }, 'Esansiyel hipertansiyon.'), 'hata', { secili: false }),
     r('3ORN15R', 'B', '2026-12-24', 'T. V.', 38, 'E', 'Aile hekimi', ['L50.9'], [i('deslo', 1, 1)], null, 'temiz'),
@@ -38,7 +39,7 @@ const Ornek = (() => {
     r('3ORN17T', 'A', '2026-12-23', 'Y. N.', 57, 'E', 'Aile hekimi', ['E78.5', 'I25.1'], [i('ator20', 1, 3)], rap(117, '2026-08-17', '2028-08-16', { atorvastatin: 1 }, 'Koroner arter hastalığı. LDL 118 mg/dL (11.08.2026).', { ilk: true }), 'temiz'),
     r('3ORN18U', 'A', '2026-12-23', 'D. M.', 46, 'K', 'Aile hekimi', ['E03.9'], [i('levo', 1, 1, { mesaj: 'Günde 2 tablet kullanacak' })], rap(118, '2026-03-02', '2028-03-01', { levotiroksin: 2 }, 'Primer hipotiroidi.'), 'hata'),
     r('3ORN19V', 'B', '2026-12-22', 'C. H.', 70, 'E', 'Aile hekimi', ['I10'], [i('rami', 1, 3, { onceki: null })], rap(119, '2025-06-16', '2027-06-15', { ramipril: 1 }, 'Esansiyel hipertansiyon.'), 'temiz'),
-    r('3ORN20Y', 'A', '2026-12-22', 'P. I.', 64, 'K', 'Kardiyoloji', ['I48.9'], [i('apix', 2, 3)], rap(120, '2026-09-07', '2027-09-06', { apiksaban: 2 }, AF), 'hata'),
+    r('3ORN20Y', 'A', '2026-12-22', 'P. I.', 64, 'K', 'Kardiyoloji', ['I48.9'], [i('apix', 2, 3)], rap(120, '2026-09-07', '2027-09-06', { apiksaban: 2 }, AF, { kurul: false, gecmisAy: 12 }), 'hata'),
     r('3ORN21Z', 'A', '2026-12-22', 'U. F.', 59, 'E', 'Aile hekimi', ['I10'], [i('rami', 1, 3)], rap(121, '2026-04-06', '2028-04-05', { ramipril: 1 }, 'Esansiyel hipertansiyon.'), 'hata', { aciklama: 'Raporda hekim onayı eksikmiş. Program bu bilgiye bakmıyor.' })
   ];
   // Geçmiş dönem
@@ -50,10 +51,10 @@ const Ornek = (() => {
   const YENI = [
     r('3ORN31A', 'B', BUGUN, 'V. L.', 29, 'K', 'Aile hekimi', ['J01.9'], [i('amok', 2, 1)], null, 'temiz'),
     r('3ORN32B', 'A', BUGUN, 'J. R.', 68, 'E', 'Aile hekimi', ['I10', 'E78.0'], [i('rami', 1, 3), i('ator20', 1, 3)], rap(132, '2024-12-02', '2026-12-01', { ramipril: 1, atorvastatin: 1 }, 'Hipertansiyon, hiperlipidemi.'), 'hata'),
-    r('3ORN33C', 'A', BUGUN, 'Ö. Z.', 72, 'K', 'İç hastalıkları', ['I48.9'], [i('apix', 2, 3)], rap(133, '2026-10-05', '2027-10-04', { apiksaban: 2 }, 'Atriyal fibrilasyon, geçirilmiş inme. Varfarin kullandı.', { kurul: true }), 'elle', { uts: false })
+    r('3ORN33C', 'A', BUGUN, 'Ö. Z.', 72, 'K', 'İç hastalıkları', ['I48.9'], [i('apix', 2, 3)], rap(133, '2026-10-05', '2027-10-04', { apiksaban: 2 }, 'Atriyal fibrilasyon.', { kurul: true }), 'elle', { uts: false })
   ];
 
-  // Tebliğden başlık ve kısa içerik. ozet alanı olanlar yürürlükteki metinden okundu (28.12.2026 taslağı).
+  // Tebliğden başlık ve kısa içerik. ozet alanı olanlar yürürlükteki metinden okundu (31.12.2026 değişikliği dahil).
   const SUT = [
     ['4.1.3', 'İlaç kullanımına esas sağlık raporlarının düzenlenmesi', 'rapor nasıl'],
     ['4.1.4', 'Reçetelere yazılabilecek ilaç miktarı', 'kutu kaç miktar ay', 'İlk kez yazılan ilaç raporlu olsa da en fazla 1 aylık ödenir. Uzun süreli kullanımı raporlanan ilaç, katılım payıyla en fazla 3 aylık yazılabilir. Raporsuz iğne ve majistral en fazla 10 günlüktür.'],
@@ -62,10 +63,10 @@ const Ornek = (() => {
     ['4.2.1.C', 'Biyolojik ajanlar', 'romatizma biyolojik'],
     ['4.2.2', 'Antidepresanlar ve antipsikotikler', 'depresyon antidepresan'],
     ['4.2.7', 'Düşük molekül ağırlıklı heparinler', 'heparin iğne'],
-    ['4.2.8.A', 'Enteral beslenme ürünleri', 'mama beslenme malnütrisyon enteral', 'Erişkinde üçü birlikte aranır: son 6 ayda %5’ten fazla istemsiz kilo kaybı ya da düşük VKİ (70 yaş altında 20, 70 yaş ve üstünde 22’nin altı), eşlik eden hastalık veya travma, besin alımında azalma. 3 ay süreli sağlık kurulu raporu gerekir, günde en fazla 1200 kcal ödenir. Kanserde ve tüple beslenmede bu malnütrisyon şartları aranmaz.'],
+    ['4.2.8.A', 'Enteral beslenme ürünleri', 'mama beslenme malnütrisyon enteral', 'Erişkinde üçü birlikte aranır: son 6 ayda %5’ten fazla istemsiz kilo kaybı ya da düşük VKİ (70 yaş altında 20, 70 yaş ve üstünde 22’nin altı), eşlik eden hastalık veya travma, besin alımında azalma. 3 ay, nörolojik hastalıkta 1 yıl süreli sağlık kurulu raporu gerekir, günde en fazla 1200 kcal ödenir. Kanserde ve tüple beslenmede bu malnütrisyon şartları aranmaz.'],
     ['4.2.11', 'Glokom ilaçları', 'göz tansiyonu glokom'],
     ['4.2.15.A', 'Klopidogrel', 'klopidogrel kan sulandırıcı'],
-    ['4.2.15.D-1', 'Dabigatran, rivaroksaban, apiksaban, edoksaban', 'apiksaban rivaroksaban dabigatran edoksaban kan sulandırıcı inr varfarin', 'Nonvalvüler atriyal fibrilasyonda ayrıca inme öyküsü, 75 yaş ve üstü, kalp yetmezliği, diyabet veya hipertansiyondan en az biri aranır. En az 2 ay varfarin sonrası son 5 INR ölçümünün en az üçünde hedef tutulamamış olmalı ya da varfarin altında serebrovasküler olay geçirilmiş olmalı. 1 yıl süreli sağlık kurulu raporu gerekir.'],
+    ['4.2.15.D-1', 'Dabigatran, rivaroksaban, apiksaban, edoksaban', 'apiksaban rivaroksaban dabigatran edoksaban kan sulandırıcı inr varfarin', 'Nonvalvüler atriyal fibrilasyonda inme öyküsü, 75 yaş ve üstü, kalp yetmezliği, diyabet veya hipertansiyondan en az biri aranır. Varfarin ve INR şartı 19.12.2026’da kalktı. 1 yıl süreli sağlık kurulu raporu gerekir.'],
     ['4.2.17.A', 'Osteoporoz', 'kemik erimesi osteoporoz'],
     ['4.2.24.A', 'Astım tedavisi', 'astım'],
     ['4.2.24.B', 'KOAH tedavisi', 'koah'],

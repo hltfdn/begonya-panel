@@ -73,3 +73,6 @@ dialog{border:0;border-radius:18px;background:var(--bg);color:var(--ink);padding
 .ben small{color:#ffffffd9}.ben p,.o p{overflow-wrap:anywhere}.o .dug,.ben .dug{margin-top:8px;color:var(--ink)}.sil{display:block;border:0;background:none;color:#fff;text-decoration:underline;padding:0;font-size:14px;margin-left:auto}
 .yukle{border:2px dashed var(--mut);border-radius:14px;padding:22px 16px;text-align:center;cursor:pointer;justify-items:center;position:relative;margin-bottom:14px}.yukle:hover,.yukle:focus-within{background:var(--alt)}.yukle b{color:var(--yazi);font-size:18px;font-weight:700}.yukle input{position:absolute;inset:0;opacity:0;height:100%;cursor:pointer}
 .alan{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}.bosluk :is(input,select){border-color:var(--elle);background:var(--ellez)}
+
+.kural{border-top:1px solid var(--cizgi);padding:4px 0}.kural summary{gap:10px}.kural summary>span:first-of-type{flex:1;min-width:0}.kural small{display:block;font-weight:500;color:var(--ikinci,inherit);opacity:.8}.kural .sira{margin:8px 0 14px}
+.yol{padding:8px 0}.yol ul{margin:4px 0 0;padding-left:20px;display:grid;gap:4px}.yol p{margin:2px 0}#kuralara{margin:12px 0}
