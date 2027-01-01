@@ -76,3 +76,5 @@ dialog{border:0;border-radius:18px;background:var(--bg);color:var(--ink);padding
 
 .kural{border-top:1px solid var(--cizgi);padding:4px 0}.kural summary{gap:10px}.kural summary>span:first-of-type{flex:1;min-width:0}.kural small{display:block;font-weight:500;color:var(--ikinci,inherit);opacity:.8}.kural .sira{margin:8px 0 14px}
 .yol{padding:8px 0}.yol ul{margin:4px 0 0;padding-left:20px;display:grid;gap:4px}.yol p{margin:2px 0}#kuralara{margin:12px 0}
+@media(max-width:640px){.adim li:has(>.sira){grid-template-columns:minmax(0,1fr)}}
+.bulunan{display:grid;max-height:320px;overflow:auto}.bulunan button{display:grid;gap:2px;text-align:left;padding:12px 4px;border:0;border-bottom:1px solid var(--cizgi);background:none;color:inherit;font:inherit;cursor:pointer}.bulunan button:hover{background:var(--cizgi)}.bulunan b{font-weight:600;overflow-wrap:anywhere}

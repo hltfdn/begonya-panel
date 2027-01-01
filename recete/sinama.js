@@ -60,3 +60,25 @@ for (const [a, b, d] of [['pregabalin', 'gabapentin', 'hata'], ['apiksaban', 'ri
 // Her etken madde bir kurala düşmeli, şartlı hiçbir ilaç boş bilgiyle temiz çıkmamalı
 for (const e of K.ETKEN) { const g = K.bul(K.hazirla({}, { etken: e })) || K.GRUP.find(x => x.ad2 && x.e.test(e)); assert.ok(g, e); for (const b of ['Pratisyen', undefined]) { const s = sina(e, { brans: b, yas: undefined, tani: ['Z99'] }), y = typeof g.y === 'function' ? g.y(K.hazirla({}, { etken: e })) : g.y; if (s.durum === 'temiz') assert.ok(y.some(z => z.sz === '*'), 'şartsız temiz: ' + e); } assert.ok(K.ozet(g).yol.every(z => z.satir.length && !z.satir.join().match(/undefined|null/)), e); }
 console.log(DURUM.length + ' ilaç senaryosu, ' + K.GRUP.length + ' kural, ' + K.ETKEN.length + ' etken madde. Tamam');
+// Rapor bitişi: yazılı gün, metindeki süre ve maddedeki sınırdan en erkeni
+const RS = (e, rapor, tani) => { const r = { tarih: T, yas: 60, tani, brans: 'Kardiyoloji', ilac: [{ ad: e, etken: e, raporlu: true, ic: 30, kez: 1, adet: 1, kutu: 1 }], rapor }; return K.raporSon(r, r.ilac[0]); };
+assert.equal(RS('apiksaban', { bas: '2026-03-01', bit: '2028-02-28', kurul: true, brans: KUR, metin: '' }, ['I48.0']), '2027-02-28');
+assert.equal(RS('apiksaban', { bas: '2026-03-01', bit: '2027-02-28', kurul: true, brans: KUR, metin: 'Altı ay süre ile.' }, ['I48.0']), '2026-09-01');
+assert.equal(RS('ramipril', { bas: '2026-03-01', bit: '2028-02-28', metin: '' }, ['I10']), '2028-02-28');
+// Eczanenin kuralı ve tebliğ değişikliği
+const TEMIZ = { no: 'T', tarih: T, yas: 50, brans: 'Aile hekimi', tani: ['I10'], rapor: null, ilac: [{ ad: 'Ramipril 5 mg', etken: 'ramipril', ic: 28, kez: 1, adet: 1, kutu: 1, raporlu: false }] };
+assert.equal(K.kontrol(TEMIZ).durum, 'temiz'); assert.equal(K.kontrol(TEMIZ, {}, [{ ilac: 'RAMİPRİL', yazi: 'Bak' }]).durum, 'elle'); assert.equal(K.kontrol(TEMIZ, {}, [{ ilac: 'apiksaban', yazi: 'Bak' }]).durum, 'temiz');
+const APX = { ...TEMIZ, tani: ['I48.0'], brans: 'Kardiyoloji', rapor: { no: 'R', bas: '2026-09-01', bit: '2027-08-31', kurul: true, brans: KUR, metin: AFM, doz: { apiksaban: 1 }, ilk: false }, ilac: [{ ad: 'apiksaban', etken: 'apiksaban', ic: 30, kez: 1, adet: 1, kutu: 1, raporlu: true, onceki: '2026-12-27' }] };
+assert.equal(K.kontrol(APX).durum, 'temiz'); assert.equal(K.kontrol(APX, {}, [{ ilac: 'apiksaban', yazi: 'Bak', kelime: 'Hipertansiyon' }]).durum, 'temiz'); assert.equal(K.kontrol(APX, {}, [{ ilac: 'apiksaban', yazi: 'Bak', kelime: 'kreatinin' }]).durum, 'elle');
+assert.equal(K.DEGISEN.length, 0); for (const [madde, d] of [['4.2.15.D-1', 'elle'], ['4.2.15.D', 'elle'], ['4.2.15', 'elle'], ['*', 'elle'], ['4.2.1', 'temiz'], ['4.2.28.A-1', 'temiz']]) { K.DEGISEN.push({ tarih: '2026-12-20', madde: [madde] }); assert.equal(K.kontrol(APX).durum, d, madde); assert.equal(K.kontrol({ ...TEMIZ, tarih: '2026-12-19' }).durum, 'temiz'); K.DEGISEN.length = 0; }
+const ST = require('./sut-takip'), eskiM = ' 4.2.1 - Bir\n(1) yazı (Ek:RG-1/2/2026-1)\n 4.2.2.A- İki\nmetin', yeniM = eskiM.replace('metin', 'başka (Değişik:RG-3/10/2026-2)'); assert.deepEqual(ST.fark(ST.izle(eskiM), ST.izle(yeniM)), ['4.2.2.A']); assert.equal(ST.izle(yeniM).son, '2026-10-03');
+console.log('Ek denetimler tamam');
+// Gerçek ilaç listesi: her ilaç en az bir kez denenir
+const I = require('./ilac-ara'); assert.ok(I.sayi > 9000);
+const dene = (i, x = {}) => K.kontrol({ tarih: '2027-01-10', yas: 50, brans: 'Aile hekimi', tani: ['Z00.0'], rapor: null, ilac: [{ ad: i.ad, barkod: i.barkod, etken: i.etken, mg: I.mg(i) || undefined, ic: i.ic || 30, kez: 1, adet: 1, kutu: 1, raporlu: false, ...x }] });
+let sayT = { temiz: 0, elle: 0, hata: 0 }; for (const i of I.hepsi) { const d = dene(i).durum; sayT[d]++; if (d === 'temiz') { assert.ok(i.durum !== '-' && i.durum !== 'P' && !i.renk && i.etken, i.ad); assert.ok(!/\b(I\.?V|I\.?M)\b|INFUZ|AMPUL|ENJEKSIYON/.test(i.ad) || /GOZ|BURUN|ORAL|NEB/.test(i.ad), 'iğne temiz çıktı: ' + i.ad); } }
+const ad = s => I.ara(s, 1)[0]; for (const [s, e] of [['8699536280011', 'klaritromisin'], ['empalfo 25', 'empagliflozin']]) assert.equal(ad(s)?.etken, e);
+assert.equal(ad('pridesmo 60 mcg dil').ic, 30); assert.equal(I.mg(ad('empalfo 25')), 25);
+for (const i of I.hepsi) if (/somatostatin|nistatin/.test(i.etken)) assert.notEqual(K.bul(K.hazirla({}, i)).ad, 'Kolesterol (statin)');
+assert.equal(I.odeme('0000000000000', '2027-01-02').d, 'elle'); assert.equal(I.odeme(I.hepsi.find(i => i.durum === '-').barkod, '2027-01-02').d, 'hata'); assert.equal(I.odeme(I.hepsi.find(i => i.durum === 'P').barkod, '2027-01-02').d, 'hata'); assert.equal(I.odeme(ad('empalfo 25').barkod, '2027-04-02').d, 'elle'); assert.equal(I.odeme(ad('empalfo 25').barkod, '2027-01-02').d, 'temiz');
+console.log('Listedeki ' + I.sayi + ' ilaç denendi', sayT);
