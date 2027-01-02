@@ -35,7 +35,8 @@ const overlay = () => ({ color: '#00000000', symbolColor: ['botanik', 'adacayi']
 const photo = () => { const n = state.settings.photo, p = n && path.join(app.getPath('userData'), n); return p && fs.existsSync(p) ? pathToFileURL(p).href : ''; };
 const auto = () => process.platform === 'win32' && app.isPackaged ? app.getLoginItemSettings().openAtLogin : false;
 // Giriş yapılmadan yalnızca "open" işaretli çağrılar çalışır.
-const cf = () => path.join(app.getPath('userData'), 'cihaz.json'), kilitli = () => store.KILIT && !(!app.isPackaged && process.env.BEGONYA_ACIK) && !fs.existsSync(cf());
+// Açılma işareti. Bütün bilgisayarları yeniden kapatmak için adın sonundaki sayı artırılır.
+const cf = () => path.join(app.getPath('userData'), 'cihaz-2.json'), kilitli = () => store.KILIT && !(!app.isPackaged && process.env.BEGONYA_ACIK) && !fs.existsSync(cf());
 const handle = (n, f, open) => ipcMain.handle(n, async (_e, ...a) => { try { if (kilitli() && !store.KAPALIYKEN.includes(n)) throw new Error(store.KAPALI); if (!open && !au.active() && !store.misafirApi(n, acik())) throw new Error('Önce giriş yapın.'); return await f(...a); } catch (e) { return { error: e.message }; } });
 
 handle('status', () => (up.healthy(), { kilitli: kilitli(), user: au.view(), last: kilitli() ? '' : au.last(), users: kilitli() ? [] : au.adlar(), theme: state.settings.theme, bg: state.settings.bg, photo: photo(), version: up.version }), true);

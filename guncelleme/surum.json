@@ -1,9 +1,8 @@
 {
-  "version": "1.25.0",
-  "sha256": "ada98f679bf6f124d7f1bbf8ce63a860bb89f636478e0e4a48bde82e9cae73d1",
+  "version": "1.25.2",
+  "sha256": "af1e98e38df4c07ee3d55e326fd66fc2de4e954c235cbd97c496557211a9ce08",
   "motor": 45,
   "notlar": [
-    "Yeni bölüm: Reçete kontrol. Rapor PDF’lerini topluca okur, SUT kurallarına göre kontrol eder.",
-    "Kesinti defteri, rapor takibi, kural onayı ve reçete mesajları bütün cihazlarda ortak."
+    "Uygulama bütün bilgisayarlarda kapatıldı. Yönetici girişiyle yeniden açılır."
   ]
 }
