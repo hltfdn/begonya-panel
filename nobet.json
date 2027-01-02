@@ -1,0 +1,1407 @@
+{
+ "alindi": "2027-01-02T14:50:30.616Z",
+ "gunler": {
+  "2026-12-21": [
+   {
+    "ad": "BEGONYA ECZANESİ",
+    "ilce": "Güzelyalı",
+    "adres": "GÜZELYALI SİTELER MAH. ORHANGAZİ CAD. NO:19",
+    "tel": "0224 234 66 92",
+    "harita": "https://www.google.com/maps?q=40.352032,28.915942",
+    "bas": "2026-12-21T18:00",
+    "bit": "2026-12-22T08:30"
+   },
+   {
+    "ad": "İSKELE ECZANESİ",
+    "ilce": "Mudanya",
+    "adres": "ÖMERBEY MAH. İPAR CAD. NO:74/A",
+    "tel": "0224-5446300",
+    "harita": "https://www.google.com/maps?q=40.373985,28.887006",
+    "bas": "2026-12-21T18:00",
+    "bit": "2026-12-22T08:30"
+   }
+  ],
+  "2026-12-22": [
+   {
+    "ad": "ŞERİF DENİZ ECZANESİ",
+    "ilce": "Güzelyalı",
+    "adres": "ÇAĞRIŞAN MAH. SARI CAD. NO:11/E (YENİ MUDANYA DEVLET HASTANESİ KARŞISI)",
+    "tel": "0224 549 05 50",
+    "harita": "https://www.google.com/maps?q=40.321597,28.927879",
+    "bas": "2026-12-22T18:00",
+    "bit": "2026-12-23T08:30"
+   },
+   {
+    "ad": "MUDANYA ECZANESİ",
+    "ilce": "Mudanya",
+    "adres": "MÜTAREKE MAH. MUSTAFAKEMALPAŞA CAD. NO:67 16940",
+    "tel": "0224 544 13 07",
+    "harita": "https://www.google.com/maps?q=40.378557,28.881463",
+    "bas": "2026-12-22T18:00",
+    "bit": "2026-12-23T08:30"
+   }
+  ],
+  "2026-12-23": [
+   {
+    "ad": "MUTLU ECZANESİ",
+    "ilce": "Güzelyalı",
+    "adres": "GÜZELYALI EĞİTİM MAH. LİSE CAD. NO:25/B",
+    "tel": "0224 224 55 66",
+    "harita": "https://www.google.com/maps?q=40.351279,28.928459",
+    "bas": "2026-12-23T18:00",
+    "bit": "2026-12-24T08:30"
+   },
+   {
+    "ad": "DOĞU ECZANESİ",
+    "ilce": "Mudanya",
+    "adres": "HALİTPAŞA MAH. MUSTAFAKEMALPAŞA CAD. NO:143/A",
+    "tel": "0224 544 14 57",
+    "harita": "https://www.google.com/maps?q=40.3801,28.878",
+    "bas": "2026-12-23T18:00",
+    "bit": "2026-12-24T08:30"
+   }
+  ],
+  "2026-12-24": [
+   {
+    "ad": "AZİM ECZANESİ",
+    "ilce": "Güzelyalı",
+    "adres": "YENİ MAH. ESKİ MUDANYA YOLU CAD. 518.SOK. NO:5/A (FALEZ EVLERİ / A-101 MARKET)",
+    "tel": "0224 554 44 23",
+    "harita": "https://www.google.com/maps?q=40.355364,28.90928",
+    "bas": "2026-12-24T18:00",
+    "bit": "2026-12-25T08:30"
+   },
+   {
+    "ad": "DOĞANÇAY ECZANESİ",
+    "ilce": "Mudanya",
+    "adres": "MÜTAREKE MAH. MUSTAFAKEMALPAŞA CAD. NO:36",
+    "tel": "0224 544 59 54",
+    "harita": "https://www.google.com/maps?q=40.378543,28.88184",
+    "bas": "2026-12-24T18:00",
+    "bit": "2026-12-25T08:30"
+   }
+  ],
+  "2026-12-25": [
+   {
+    "ad": "KUTLUAY ECZANESİ",
+    "ilce": "Güzelyalı",
+    "adres": "GÜZELYALI EĞİTİM MAH. LİSE CAD. BAYSAN APT. NO:25/A",
+    "tel": "0224 453 12 23",
+    "harita": "https://www.google.com/maps?q=40.351212,28.928489",
+    "bas": "2026-12-25T18:00",
+    "bit": "2026-12-26T08:30"
+   },
+   {
+    "ad": "ARIMAN ECZANESİ",
+    "ilce": "Mudanya",
+    "adres": "ÖMERBEY MAH. DENİZ CAD. C-BLOK NO:38C/A",
+    "tel": "0224 544 17 93",
+    "harita": "https://www.google.com/maps?q=40.369687,28.890939",
+    "bas": "2026-12-25T18:00",
+    "bit": "2026-12-26T08:30"
+   }
+  ],
+  "2026-12-26": [
+   {
+    "ad": "YALIM ECZANESİ",
+    "ilce": "Güzelyalı",
+    "adres": "GÜZELYALI YALI MAH. 41.SOK. NO:13/C",
+    "tel": "0224 554 66 77",
+    "harita": "https://www.google.com/maps?q=40.356188,28.921121",
+    "bas": "2026-12-26T08:30",
+    "bit": "2026-12-27T08:30"
+   },
+   {
+    "ad": "MUDANYA ECZANESİ",
+    "ilce": "Mudanya",
+    "adres": "MÜTAREKE MAH. MUSTAFAKEMALPAŞA CAD. NO:67 16940",
+    "tel": "0224 544 13 07",
+    "harita": "https://www.google.com/maps?q=40.378557,28.881463",
+    "bas": "2026-12-26T08:30",
+    "bit": "2026-12-27T08:30"
+   }
+  ],
+  "2026-12-27": [
+   {
+    "ad": "ARZU ECZANESİ",
+    "ilce": "Güzelyalı",
+    "adres": "GÜZELYALI EĞİTİM MAH. LİSE CAD. NO:25/D",
+    "tel": "0224 554 71 81",
+    "harita": "https://www.google.com/maps?q=40.351569,28.928351",
+    "bas": "2026-12-27T08:30",
+    "bit": "2026-12-28T08:30"
+   },
+   {
+    "ad": "GÜMÜŞ ECZANESİ",
+    "ilce": "Mudanya",
+    "adres": "ÖMERBEY MAH. İPAR CAD. NO:55/B",
+    "tel": "0224 544 66 55",
+    "harita": "https://www.google.com/maps?q=40.374902,28.885785",
+    "bas": "2026-12-27T08:30",
+    "bit": "2026-12-28T08:30"
+   }
+  ],
+  "2026-12-28": [
+   {
+    "ad": "GÜZELYALI ECZANESİ",
+    "ilce": "Güzelyalı",
+    "adres": "GÜZELYALI EĞİTİM MAH. KAZIM KARABEKİR CAD. NO:8/B",
+    "tel": "0224 554 85 80",
+    "harita": "https://www.google.com/maps?q=40.354676,28.928739",
+    "bas": "2026-12-28T18:00",
+    "bit": "2026-12-29T08:30"
+   },
+   {
+    "ad": "BİLGİN ECZANESİ",
+    "ilce": "Mudanya",
+    "adres": "ÖMERBEY MAH. DENİZ CAD. NO:38DA",
+    "tel": "0224 544 84 74",
+    "harita": "https://www.google.com/maps?q=40.369484,28.891241",
+    "bas": "2026-12-28T18:00",
+    "bit": "2026-12-29T08:30"
+   }
+  ],
+  "2026-12-29": [
+   {
+    "ad": "BEGONYA ECZANESİ",
+    "ilce": "Güzelyalı",
+    "adres": "GÜZELYALI SİTELER MAH. ORHANGAZİ CAD. NO:19",
+    "tel": "0224 234 66 92",
+    "harita": "https://www.google.com/maps?q=40.352032,28.915942",
+    "bas": "2026-12-29T18:00",
+    "bit": "2026-12-30T08:30"
+   },
+   {
+    "ad": "ÖZGE ECZANESİ",
+    "ilce": "Mudanya",
+    "adres": "ÖMERBEY MAH. HALİTPAŞA CAD. MUDANYA ÇARŞISI NO:80/BA",
+    "tel": "0224 543 00 33",
+    "harita": "https://www.google.com/maps?q=40.37483,28.887272",
+    "bas": "2026-12-29T18:00",
+    "bit": "2026-12-30T08:30"
+   }
+  ],
+  "2026-12-30": [
+   {
+    "ad": "SİBEL ECZANESİ",
+    "ilce": "Güzelyalı",
+    "adres": "GÜZELYALI EĞİTİM MAH. LİSE CAD. NO:26/A-B ATALAR-5 APT. A-BLOK",
+    "tel": "0224 554 54 53",
+    "harita": "https://www.google.com/maps?q=40.351729,28.928083",
+    "bas": "2026-12-30T18:00",
+    "bit": "2026-12-31T08:30"
+   },
+   {
+    "ad": "GÜMÜŞ ECZANESİ",
+    "ilce": "Mudanya",
+    "adres": "ÖMERBEY MAH. İPAR CAD. NO:55/B",
+    "tel": "0224 544 66 55",
+    "harita": "https://www.google.com/maps?q=40.374902,28.885785",
+    "bas": "2026-12-30T18:00",
+    "bit": "2026-12-31T08:30"
+   }
+  ],
+  "2026-12-31": [
+   {
+    "ad": "ŞERİF DENİZ ECZANESİ",
+    "ilce": "Güzelyalı",
+    "adres": "ÇAĞRIŞAN MAH. SARI CAD. NO:11/E (YENİ MUDANYA DEVLET HASTANESİ KARŞISI)",
+    "tel": "0224 549 05 50",
+    "harita": "https://www.google.com/maps?q=40.321597,28.927879",
+    "bas": "2026-12-31T18:00",
+    "bit": "2027-01-01T08:30"
+   },
+   {
+    "ad": "TUNA ECZANESİ",
+    "ilce": "Mudanya",
+    "adres": "YENİ MAH. ÜNLÜ CAD. NO:18/14",
+    "tel": "0224 544 95 90",
+    "harita": "https://www.google.com/maps?q=40.361872,28.905322",
+    "bas": "2026-12-31T18:00",
+    "bit": "2027-01-01T08:30"
+   }
+  ],
+  "2027-01-01": [
+   {
+    "ad": "KUTLUAY ECZANESİ",
+    "ilce": "Güzelyalı",
+    "adres": "GÜZELYALI EĞİTİM MAH. LİSE CAD. BAYSAN APT. NO:25/A",
+    "tel": "0224 453 12 23",
+    "harita": "https://www.google.com/maps?q=40.351212,28.928489",
+    "bas": "2027-01-01T08:30",
+    "bit": "2027-01-02T08:30"
+   },
+   {
+    "ad": "BİLGİN ECZANESİ",
+    "ilce": "Mudanya",
+    "adres": "ÖMERBEY MAH. DENİZ CAD. NO:38DA",
+    "tel": "0224 544 84 74",
+    "harita": "https://www.google.com/maps?q=40.369484,28.891241",
+    "bas": "2027-01-01T08:30",
+    "bit": "2027-01-02T08:30"
+   }
+  ],
+  "2027-01-02": [
+   {
+    "ad": "MUTLU ECZANESİ",
+    "ilce": "Güzelyalı",
+    "adres": "GÜZELYALI EĞİTİM MAH. LİSE CAD. NO:25/B",
+    "tel": "0224 224 55 66",
+    "harita": "https://www.google.com/maps?q=40.351279,28.928459",
+    "bas": "2027-01-02T08:30",
+    "bit": "2027-01-03T08:30"
+   },
+   {
+    "ad": "MERKEZ ŞİFA ECZANESİ",
+    "ilce": "Mudanya",
+    "adres": "MÜTAREKE MAH. MUSTAFAKEMALPAŞA CAD. NO:46",
+    "tel": "0224 544 10 35",
+    "harita": "https://www.google.com/maps?q=40.378979,28.880801",
+    "bas": "2027-01-02T08:30",
+    "bit": "2027-01-03T08:30"
+   }
+  ],
+  "2027-01-03": [
+   {
+    "ad": "AZİM ECZANESİ",
+    "ilce": "Güzelyalı",
+    "adres": "YENİ MAH. ESKİ MUDANYA YOLU CAD. 518.SOK. NO:5/A (FALEZ EVLERİ / A-101 MARKET)",
+    "tel": "0224 554 44 23",
+    "harita": "https://www.google.com/maps?q=40.355364,28.90928",
+    "bas": "2027-01-03T08:30",
+    "bit": "2027-01-04T08:30"
+   },
+   {
+    "ad": "İSKELE ECZANESİ",
+    "ilce": "Mudanya",
+    "adres": "ÖMERBEY MAH. İPAR CAD. NO:74/A",
+    "tel": "0224-5446300",
+    "harita": "https://www.google.com/maps?q=40.373985,28.887006",
+    "bas": "2027-01-03T08:30",
+    "bit": "2027-01-04T08:30"
+   }
+  ],
+  "2027-01-04": [
+   {
+    "ad": "DOĞA ECZANESİ",
+    "ilce": "Güzelyalı",
+    "adres": "GÜZELYALI YALI MAH. ATATÜRK CAD. NO:74/A",
+    "tel": "0224 224 84 78",
+    "harita": "https://www.google.com/maps?q=40.357595,28.917909",
+    "bas": "2027-01-04T18:00",
+    "bit": "2027-01-05T08:30"
+   },
+   {
+    "ad": "DOĞU ECZANESİ",
+    "ilce": "Mudanya",
+    "adres": "HALİTPAŞA MAH. MUSTAFAKEMALPAŞA CAD. NO:143/A",
+    "tel": "0224 544 14 57",
+    "harita": "https://www.google.com/maps?q=40.3801,28.878",
+    "bas": "2027-01-04T18:00",
+    "bit": "2027-01-05T08:30"
+   }
+  ],
+  "2027-01-05": [
+   {
+    "ad": "ARZU ECZANESİ",
+    "ilce": "Güzelyalı",
+    "adres": "GÜZELYALI EĞİTİM MAH. LİSE CAD. NO:25/D",
+    "tel": "0224 554 71 81",
+    "harita": "https://www.google.com/maps?q=40.351569,28.928351",
+    "bas": "2027-01-05T18:00",
+    "bit": "2027-01-06T08:30"
+   },
+   {
+    "ad": "İNCİ ECZANESİ",
+    "ilce": "Mudanya",
+    "adres": "HALİTPAŞA MAH. ZİRAAT CAD. NO:12 (HALİTPAŞA SAĞLIK OCAĞI ÇAPRAZI)",
+    "tel": "0224 544 06 91",
+    "harita": "https://www.google.com/maps?q=40.3805,28.8735837",
+    "bas": "2027-01-05T18:00",
+    "bit": "2027-01-06T08:30"
+   }
+  ],
+  "2027-01-06": [
+   {
+    "ad": "ŞERİF DENİZ ECZANESİ",
+    "ilce": "Güzelyalı",
+    "adres": "ÇAĞRIŞAN MAH. SARI CAD. NO:11/E (YENİ MUDANYA DEVLET HASTANESİ KARŞISI)",
+    "tel": "0224 549 05 50",
+    "harita": "https://www.google.com/maps?q=40.321597,28.927879",
+    "bas": "2027-01-06T18:00",
+    "bit": "2027-01-07T08:30"
+   },
+   {
+    "ad": "HALİTPAŞA ECZANESİ",
+    "ilce": "Mudanya",
+    "adres": "HALİTPAŞA MAH. ZİRAAT CAD. NO:5 (1 NOLU SAĞLIK OCAĞI YANI)",
+    "tel": "0224 544 14 46",
+    "harita": "https://www.google.com/maps?q=40.379875,28.873684",
+    "bas": "2027-01-06T18:00",
+    "bit": "2027-01-07T08:30"
+   }
+  ],
+  "2027-01-07": [
+   {
+    "ad": "PAMUKÇU ECZANESİ",
+    "ilce": "Güzelyalı",
+    "adres": "GÜZELYALI EĞİTİM MAH. ANAFARTALAR CAD. NO:15/C",
+    "tel": "0224-5543603",
+    "harita": "https://www.google.com/maps?q=40.351445,28.928419",
+    "bas": "2027-01-07T18:00",
+    "bit": "2027-01-08T08:30"
+   },
+   {
+    "ad": "MAVİ ADA ECZANESİ",
+    "ilce": "Mudanya",
+    "adres": "HALİTPAŞA MAH. MUSTAFAKEMALPAŞA CAD. AY APT. A-BLOK NO:155 (YENİ ADLİYE BİNASI KARŞISI)",
+    "tel": "0533 638 42 32",
+    "harita": "https://www.google.com/maps?q=40.380717,28.875892",
+    "bas": "2027-01-07T18:00",
+    "bit": "2027-01-08T08:30"
+   }
+  ],
+  "2027-01-08": [
+   {
+    "ad": "SİBEL ECZANESİ",
+    "ilce": "Güzelyalı",
+    "adres": "GÜZELYALI EĞİTİM MAH. LİSE CAD. NO:26/A-B ATALAR-5 APT. A-BLOK",
+    "tel": "0224 554 54 53",
+    "harita": "https://www.google.com/maps?q=40.351729,28.928083",
+    "bas": "2027-01-08T18:00",
+    "bit": "2027-01-09T08:30"
+   },
+   {
+    "ad": "GÜNAYDIN ECZANESİ",
+    "ilce": "Mudanya",
+    "adres": "ÖMERBEY MAH. 2.PINAR SOK. NO:10/A",
+    "tel": "0501 004 24 34",
+    "harita": "https://www.google.com/maps?q=40.370336,28.890255",
+    "bas": "2027-01-08T18:00",
+    "bit": "2027-01-09T08:30"
+   }
+  ],
+  "2027-01-09": [
+   {
+    "ad": "MUDANYA DERMAN ECZANESİ",
+    "ilce": "Güzelyalı",
+    "adres": "GÜZELYALI SİTELER MAH. BURSA ASFALTI CAD. NO:162/2B",
+    "tel": "0224-5440627",
+    "harita": "https://www.google.com/maps?q=40.357593,28.912709",
+    "bas": "2027-01-09T08:30",
+    "bit": "2027-01-10T08:30"
+   },
+   {
+    "ad": "DOĞANÇAY ECZANESİ",
+    "ilce": "Mudanya",
+    "adres": "MÜTAREKE MAH. MUSTAFAKEMALPAŞA CAD. NO:36",
+    "tel": "0224 544 59 54",
+    "harita": "https://www.google.com/maps?q=40.378543,28.88184",
+    "bas": "2027-01-09T08:30",
+    "bit": "2027-01-10T08:30"
+   }
+  ],
+  "2027-01-10": [
+   {
+    "ad": "YALIM ECZANESİ",
+    "ilce": "Güzelyalı",
+    "adres": "GÜZELYALI YALI MAH. 41.SOK. NO:13/C",
+    "tel": "0224 554 66 77",
+    "harita": "https://www.google.com/maps?q=40.356188,28.921121",
+    "bas": "2027-01-10T08:30",
+    "bit": "2027-01-11T08:30"
+   },
+   {
+    "ad": "DOĞU ECZANESİ",
+    "ilce": "Mudanya",
+    "adres": "HALİTPAŞA MAH. MUSTAFAKEMALPAŞA CAD. NO:143/A",
+    "tel": "0224 544 14 57",
+    "harita": "https://www.google.com/maps?q=40.3801,28.878",
+    "bas": "2027-01-10T08:30",
+    "bit": "2027-01-11T08:30"
+   }
+  ],
+  "2027-01-11": [
+   {
+    "ad": "ARZU ECZANESİ",
+    "ilce": "Güzelyalı",
+    "adres": "GÜZELYALI EĞİTİM MAH. LİSE CAD. NO:25/D",
+    "tel": "0224 554 71 81",
+    "harita": "https://www.google.com/maps?q=40.351569,28.928351",
+    "bas": "2027-01-11T18:00",
+    "bit": "2027-01-12T08:30"
+   },
+   {
+    "ad": "HALİTPAŞA ECZANESİ",
+    "ilce": "Mudanya",
+    "adres": "HALİTPAŞA MAH. ZİRAAT CAD. NO:5 (1 NOLU SAĞLIK OCAĞI YANI)",
+    "tel": "0224 544 14 46",
+    "harita": "https://www.google.com/maps?q=40.379875,28.873684",
+    "bas": "2027-01-11T18:00",
+    "bit": "2027-01-12T08:30"
+   }
+  ],
+  "2027-01-12": [
+   {
+    "ad": "KUTLUAY ECZANESİ",
+    "ilce": "Güzelyalı",
+    "adres": "GÜZELYALI EĞİTİM MAH. LİSE CAD. BAYSAN APT. NO:25/A",
+    "tel": "0224 453 12 23",
+    "harita": "https://www.google.com/maps?q=40.351212,28.928489",
+    "bas": "2027-01-12T18:00",
+    "bit": "2027-01-13T08:30"
+   },
+   {
+    "ad": "SERDAR ECZANESİ",
+    "ilce": "Mudanya",
+    "adres": "ÖMERBEY MAH. HALİTPAŞA CAD. NO:80/BD (MUDANYA ÇARŞISI)",
+    "tel": "0224 544 61 30",
+    "harita": "https://www.google.com/maps?q=40.374983,28.8871",
+    "bas": "2027-01-12T18:00",
+    "bit": "2027-01-13T08:30"
+   }
+  ],
+  "2027-01-13": [
+   {
+    "ad": "PAMUKÇU ECZANESİ",
+    "ilce": "Güzelyalı",
+    "adres": "GÜZELYALI EĞİTİM MAH. ANAFARTALAR CAD. NO:15/C",
+    "tel": "0224-5543603",
+    "harita": "https://www.google.com/maps?q=40.351445,28.928419",
+    "bas": "2027-01-13T18:00",
+    "bit": "2027-01-14T08:30"
+   },
+   {
+    "ad": "AKSOY ECZANESİ",
+    "ilce": "Mudanya",
+    "adres": "HASANBEY MAH. HALİTPAŞA CAD. NO:26/D",
+    "tel": "0224 544 00 44",
+    "harita": "https://www.google.com/maps?q=40.376666,28.885071",
+    "bas": "2027-01-13T18:00",
+    "bit": "2027-01-14T08:30"
+   }
+  ],
+  "2027-01-14": [
+   {
+    "ad": "SİBEL ECZANESİ",
+    "ilce": "Güzelyalı",
+    "adres": "GÜZELYALI EĞİTİM MAH. LİSE CAD. NO:26/A-B ATALAR-5 APT. A-BLOK",
+    "tel": "0224 554 54 53",
+    "harita": "https://www.google.com/maps?q=40.351729,28.928083",
+    "bas": "2027-01-14T18:00",
+    "bit": "2027-01-15T08:30"
+   },
+   {
+    "ad": "İSKELE ECZANESİ",
+    "ilce": "Mudanya",
+    "adres": "ÖMERBEY MAH. İPAR CAD. NO:74/A",
+    "tel": "0224-5446300",
+    "harita": "https://www.google.com/maps?q=40.373985,28.887006",
+    "bas": "2027-01-14T18:00",
+    "bit": "2027-01-15T08:30"
+   }
+  ],
+  "2027-01-15": [
+   {
+    "ad": "SERAP ECZANESİ",
+    "ilce": "Güzelyalı",
+    "adres": "GÜZELYALI SİTELER MAH. KANARYA CAD. A-BLOK NO:18/A",
+    "tel": "0538 841 41 39",
+    "harita": "https://www.google.com/maps?q=40.354878,28.914616",
+    "bas": "2027-01-15T18:00",
+    "bit": "2027-01-16T08:30"
+   },
+   {
+    "ad": "MUDANYA ECZANESİ",
+    "ilce": "Mudanya",
+    "adres": "MÜTAREKE MAH. MUSTAFAKEMALPAŞA CAD. NO:67 16940",
+    "tel": "0224 544 13 07",
+    "harita": "https://www.google.com/maps?q=40.378557,28.881463",
+    "bas": "2027-01-15T18:00",
+    "bit": "2027-01-16T08:30"
+   }
+  ],
+  "2027-01-16": [
+   {
+    "ad": "ARZU ECZANESİ",
+    "ilce": "Güzelyalı",
+    "adres": "GÜZELYALI EĞİTİM MAH. LİSE CAD. NO:25/D",
+    "tel": "0224 554 71 81",
+    "harita": "https://www.google.com/maps?q=40.351569,28.928351",
+    "bas": "2027-01-16T08:30",
+    "bit": "2027-01-17T08:30"
+   },
+   {
+    "ad": "ARIMAN ECZANESİ",
+    "ilce": "Mudanya",
+    "adres": "ÖMERBEY MAH. DENİZ CAD. C-BLOK NO:38C/A",
+    "tel": "0224 544 17 93",
+    "harita": "https://www.google.com/maps?q=40.369687,28.890939",
+    "bas": "2027-01-16T08:30",
+    "bit": "2027-01-17T08:30"
+   }
+  ],
+  "2027-01-17": [
+   {
+    "ad": "DOĞA ECZANESİ",
+    "ilce": "Güzelyalı",
+    "adres": "GÜZELYALI YALI MAH. ATATÜRK CAD. NO:74/A",
+    "tel": "0224 224 84 78",
+    "harita": "https://www.google.com/maps?q=40.357595,28.917909",
+    "bas": "2027-01-17T08:30",
+    "bit": "2027-01-18T08:30"
+   },
+   {
+    "ad": "İNCİ ECZANESİ",
+    "ilce": "Mudanya",
+    "adres": "HALİTPAŞA MAH. ZİRAAT CAD. NO:12 (HALİTPAŞA SAĞLIK OCAĞI ÇAPRAZI)",
+    "tel": "0224 544 06 91",
+    "harita": "https://www.google.com/maps?q=40.3805,28.8735837",
+    "bas": "2027-01-17T08:30",
+    "bit": "2027-01-18T08:30"
+   }
+  ],
+  "2027-01-18": [
+   {
+    "ad": "BEGONYA ECZANESİ",
+    "ilce": "Güzelyalı",
+    "adres": "GÜZELYALI SİTELER MAH. ORHANGAZİ CAD. NO:19",
+    "tel": "0224 234 66 92",
+    "harita": "https://www.google.com/maps?q=40.352032,28.915942",
+    "bas": "2027-01-18T18:00",
+    "bit": "2027-01-19T08:30"
+   },
+   {
+    "ad": "MERKEZ ŞİFA ECZANESİ",
+    "ilce": "Mudanya",
+    "adres": "MÜTAREKE MAH. MUSTAFAKEMALPAŞA CAD. NO:46",
+    "tel": "0224 544 10 35",
+    "harita": "https://www.google.com/maps?q=40.378979,28.880801",
+    "bas": "2027-01-18T18:00",
+    "bit": "2027-01-19T08:30"
+   }
+  ],
+  "2027-01-19": [
+   {
+    "ad": "LİVANE ECZANESİ",
+    "ilce": "Güzelyalı",
+    "adres": "GÜZELYALI EĞİTİM MAH. LİSE CAD. NO:10/B",
+    "tel": "0224 554 16 06",
+    "harita": "https://www.google.com/maps?q=40.352936,28.927675",
+    "bas": "2027-01-19T18:00",
+    "bit": "2027-01-20T08:30"
+   },
+   {
+    "ad": "DOĞANÇAY ECZANESİ",
+    "ilce": "Mudanya",
+    "adres": "MÜTAREKE MAH. MUSTAFAKEMALPAŞA CAD. NO:36",
+    "tel": "0224 544 59 54",
+    "harita": "https://www.google.com/maps?q=40.378543,28.88184",
+    "bas": "2027-01-19T18:00",
+    "bit": "2027-01-20T08:30"
+   }
+  ],
+  "2027-01-20": [
+   {
+    "ad": "GÜZELYALI ECZANESİ",
+    "ilce": "Güzelyalı",
+    "adres": "GÜZELYALI EĞİTİM MAH. KAZIM KARABEKİR CAD. NO:8/B",
+    "tel": "0224 554 85 80",
+    "harita": "https://www.google.com/maps?q=40.354676,28.928739",
+    "bas": "2027-01-20T18:00",
+    "bit": "2027-01-21T08:30"
+   },
+   {
+    "ad": "HAYAT ECZANESİ",
+    "ilce": "Mudanya",
+    "adres": "MÜTAREKE MAH. DEĞİRMENLER SOK. NO:1/A",
+    "tel": "0535 029 92 09",
+    "harita": "https://www.google.com/maps?q=40.379135609275345,28.8802118558612",
+    "bas": "2027-01-20T18:00",
+    "bit": "2027-01-21T08:30"
+   }
+  ],
+  "2027-01-21": [
+   {
+    "ad": "MUTLU ECZANESİ",
+    "ilce": "Güzelyalı",
+    "adres": "GÜZELYALI EĞİTİM MAH. LİSE CAD. NO:25/B",
+    "tel": "0224 224 55 66",
+    "harita": "https://www.google.com/maps?q=40.351279,28.928459",
+    "bas": "2027-01-21T18:00",
+    "bit": "2027-01-22T08:30"
+   },
+   {
+    "ad": "BİLGİN ECZANESİ",
+    "ilce": "Mudanya",
+    "adres": "ÖMERBEY MAH. DENİZ CAD. NO:38DA",
+    "tel": "0224 544 84 74",
+    "harita": "https://www.google.com/maps?q=40.369484,28.891241",
+    "bas": "2027-01-21T18:00",
+    "bit": "2027-01-22T08:30"
+   }
+  ],
+  "2027-01-22": [
+   {
+    "ad": "MUDANYA DERMAN ECZANESİ",
+    "ilce": "Güzelyalı",
+    "adres": "GÜZELYALI SİTELER MAH. BURSA ASFALTI CAD. NO:162/2B",
+    "tel": "0224-5440627",
+    "harita": "https://www.google.com/maps?q=40.357593,28.912709",
+    "bas": "2027-01-22T18:00",
+    "bit": "2027-01-23T08:30"
+   },
+   {
+    "ad": "ÖZGE ECZANESİ",
+    "ilce": "Mudanya",
+    "adres": "ÖMERBEY MAH. HALİTPAŞA CAD. MUDANYA ÇARŞISI NO:80/BA",
+    "tel": "0224 543 00 33",
+    "harita": "https://www.google.com/maps?q=40.37483,28.887272",
+    "bas": "2027-01-22T18:00",
+    "bit": "2027-01-23T08:30"
+   }
+  ],
+  "2027-01-23": [
+   {
+    "ad": "ŞERİF DENİZ ECZANESİ",
+    "ilce": "Güzelyalı",
+    "adres": "ÇAĞRIŞAN MAH. SARI CAD. NO:11/E (YENİ MUDANYA DEVLET HASTANESİ KARŞISI)",
+    "tel": "0224 549 05 50",
+    "harita": "https://www.google.com/maps?q=40.321597,28.927879",
+    "bas": "2027-01-23T08:30",
+    "bit": "2027-01-24T08:30"
+   },
+   {
+    "ad": "BİLGİN ECZANESİ",
+    "ilce": "Mudanya",
+    "adres": "ÖMERBEY MAH. DENİZ CAD. NO:38DA",
+    "tel": "0224 544 84 74",
+    "harita": "https://www.google.com/maps?q=40.369484,28.891241",
+    "bas": "2027-01-23T08:30",
+    "bit": "2027-01-24T08:30"
+   }
+  ],
+  "2027-01-24": [
+   {
+    "ad": "SİBEL ECZANESİ",
+    "ilce": "Güzelyalı",
+    "adres": "GÜZELYALI EĞİTİM MAH. LİSE CAD. NO:26/A-B ATALAR-5 APT. A-BLOK",
+    "tel": "0224 554 54 53",
+    "harita": "https://www.google.com/maps?q=40.351729,28.928083",
+    "bas": "2027-01-24T08:30",
+    "bit": "2027-01-25T08:30"
+   },
+   {
+    "ad": "HAYAT ECZANESİ",
+    "ilce": "Mudanya",
+    "adres": "MÜTAREKE MAH. DEĞİRMENLER SOK. NO:1/A",
+    "tel": "0535 029 92 09",
+    "harita": "https://www.google.com/maps?q=40.379135609275345,28.8802118558612",
+    "bas": "2027-01-24T08:30",
+    "bit": "2027-01-25T08:30"
+   }
+  ]
+ },
+ "ay": {
+  "2027-01-25": [
+   {
+    "ad": "SERAP ECZANESİ",
+    "ilce": "Güzelyalı",
+    "adres": "GÜZELYALI SİTELER MAH. KANARYA CAD. A-BLOK NO:18/A",
+    "tel": "0538 841 41 39",
+    "harita": "https://www.google.com/maps?q=40.354878,28.914616",
+    "bas": "2027-01-25T18:00",
+    "bit": "2027-01-26T08:30"
+   },
+   {
+    "ad": "GÜMÜŞ ECZANESİ",
+    "ilce": "Mudanya",
+    "adres": "ÖMERBEY MAH. İPAR CAD. NO:55/B",
+    "tel": "0224 544 66 55",
+    "harita": "https://www.google.com/maps?q=40.374902,28.885785",
+    "bas": "2027-01-25T18:00",
+    "bit": "2027-01-26T08:30"
+   }
+  ],
+  "2027-01-26": [
+   {
+    "ad": "YALIM ECZANESİ",
+    "ilce": "Güzelyalı",
+    "adres": "GÜZELYALI YALI MAH. 41.SOK. NO:13/C",
+    "tel": "0224 554 66 77",
+    "harita": "https://www.google.com/maps?q=40.356188,28.921121",
+    "bas": "2027-01-26T18:00",
+    "bit": "2027-01-27T08:30"
+   },
+   {
+    "ad": "TUNA ECZANESİ",
+    "ilce": "Mudanya",
+    "adres": "YENİ MAH. ÜNLÜ CAD. NO:18/14",
+    "tel": "0224 544 95 90",
+    "harita": "https://www.google.com/maps?q=40.361872,28.905322",
+    "bas": "2027-01-26T18:00",
+    "bit": "2027-01-27T08:30"
+   }
+  ],
+  "2027-01-27": [
+   {
+    "ad": "AZİM ECZANESİ",
+    "ilce": "Güzelyalı",
+    "adres": "YENİ MAH. ESKİ MUDANYA YOLU CAD. 518.SOK. NO:5/A (FALEZ EVLERİ / A-101 MARKET)",
+    "tel": "0224 554 44 23",
+    "harita": "https://www.google.com/maps?q=40.355364,28.90928",
+    "bas": "2027-01-27T18:00",
+    "bit": "2027-01-28T08:30"
+   },
+   {
+    "ad": "DOĞU ECZANESİ",
+    "ilce": "Mudanya",
+    "adres": "HALİTPAŞA MAH. MUSTAFAKEMALPAŞA CAD. NO:143/A",
+    "tel": "0224 544 14 57",
+    "harita": "https://www.google.com/maps?q=40.3801,28.878",
+    "bas": "2027-01-27T18:00",
+    "bit": "2027-01-28T08:30"
+   }
+  ],
+  "2027-01-28": [
+   {
+    "ad": "BEGONYA ECZANESİ",
+    "ilce": "Güzelyalı",
+    "adres": "GÜZELYALI SİTELER MAH. ORHANGAZİ CAD. NO:19",
+    "tel": "0224 234 66 92",
+    "harita": "https://www.google.com/maps?q=40.352032,28.915942",
+    "bas": "2027-01-28T18:00",
+    "bit": "2027-01-29T08:30"
+   },
+   {
+    "ad": "İNCİ ECZANESİ",
+    "ilce": "Mudanya",
+    "adres": "HALİTPAŞA MAH. ZİRAAT CAD. NO:12 (HALİTPAŞA SAĞLIK OCAĞI ÇAPRAZI)",
+    "tel": "0224 544 06 91",
+    "harita": "https://www.google.com/maps?q=40.3805,28.8735837",
+    "bas": "2027-01-28T18:00",
+    "bit": "2027-01-29T08:30"
+   }
+  ],
+  "2027-01-29": [
+   {
+    "ad": "ŞERİF DENİZ ECZANESİ",
+    "ilce": "Güzelyalı",
+    "adres": "ÇAĞRIŞAN MAH. SARI CAD. NO:11/E (YENİ MUDANYA DEVLET HASTANESİ KARŞISI)",
+    "tel": "0224 549 05 50",
+    "harita": "https://www.google.com/maps?q=40.321597,28.927879",
+    "bas": "2027-01-29T18:00",
+    "bit": "2027-01-30T08:30"
+   },
+   {
+    "ad": "HALİTPAŞA ECZANESİ",
+    "ilce": "Mudanya",
+    "adres": "HALİTPAŞA MAH. ZİRAAT CAD. NO:5 (1 NOLU SAĞLIK OCAĞI YANI)",
+    "tel": "0224 544 14 46",
+    "harita": "https://www.google.com/maps?q=40.379875,28.873684",
+    "bas": "2027-01-29T18:00",
+    "bit": "2027-01-30T08:30"
+   }
+  ],
+  "2027-01-30": [
+   {
+    "ad": "GÜZELYALI ECZANESİ",
+    "ilce": "Güzelyalı",
+    "adres": "GÜZELYALI EĞİTİM MAH. KAZIM KARABEKİR CAD. NO:8/B",
+    "tel": "0224 554 85 80",
+    "harita": "https://www.google.com/maps?q=40.354676,28.928739",
+    "bas": "2027-01-30T08:30",
+    "bit": "2027-01-31T08:30"
+   },
+   {
+    "ad": "ÖZGE ECZANESİ",
+    "ilce": "Mudanya",
+    "adres": "ÖMERBEY MAH. HALİTPAŞA CAD. MUDANYA ÇARŞISI NO:80/BA",
+    "tel": "0224 543 00 33",
+    "harita": "https://www.google.com/maps?q=40.37483,28.887272",
+    "bas": "2027-01-30T08:30",
+    "bit": "2027-01-31T08:30"
+   }
+  ],
+  "2027-01-31": [
+   {
+    "ad": "LİVANE ECZANESİ",
+    "ilce": "Güzelyalı",
+    "adres": "GÜZELYALI EĞİTİM MAH. LİSE CAD. NO:10/B",
+    "tel": "0224 554 16 06",
+    "harita": "https://www.google.com/maps?q=40.352936,28.927675",
+    "bas": "2027-01-31T08:30",
+    "bit": "2027-02-01T08:30"
+   },
+   {
+    "ad": "MAVİ ADA ECZANESİ",
+    "ilce": "Mudanya",
+    "adres": "HALİTPAŞA MAH. MUSTAFAKEMALPAŞA CAD. AY APT. A-BLOK NO:155 (YENİ ADLİYE BİNASI KARŞISI)",
+    "tel": "0533 638 42 32",
+    "harita": "https://www.google.com/maps?q=40.380717,28.875892",
+    "bas": "2027-01-31T08:30",
+    "bit": "2027-02-01T08:30"
+   }
+  ],
+  "2027-02-01": [
+   {
+    "ad": "KUTLUAY ECZANESİ",
+    "ilce": "Güzelyalı",
+    "adres": "GÜZELYALI EĞİTİM MAH. LİSE CAD. BAYSAN APT. NO:25/A",
+    "tel": "0224 453 12 23",
+    "harita": "https://www.google.com/maps?q=40.351212,28.928489",
+    "bas": "2027-02-01T18:00",
+    "bit": "2027-02-02T08:30"
+   },
+   {
+    "ad": "AKSOY ECZANESİ",
+    "ilce": "Mudanya",
+    "adres": "HASANBEY MAH. HALİTPAŞA CAD. NO:26/D",
+    "tel": "0224 544 00 44",
+    "harita": "https://www.google.com/maps?q=40.376666,28.885071",
+    "bas": "2027-02-01T18:00",
+    "bit": "2027-02-02T08:30"
+   }
+  ],
+  "2027-02-02": [
+   {
+    "ad": "MUTLU ECZANESİ",
+    "ilce": "Güzelyalı",
+    "adres": "GÜZELYALI EĞİTİM MAH. LİSE CAD. NO:25/B",
+    "tel": "0224 224 55 66",
+    "harita": "https://www.google.com/maps?q=40.351279,28.928459",
+    "bas": "2027-02-02T18:00",
+    "bit": "2027-02-03T08:30"
+   },
+   {
+    "ad": "GÜNAYDIN ECZANESİ",
+    "ilce": "Mudanya",
+    "adres": "ÖMERBEY MAH. 2.PINAR SOK. NO:10/A",
+    "tel": "0501 004 24 34",
+    "harita": "https://www.google.com/maps?q=40.370336,28.890255",
+    "bas": "2027-02-02T18:00",
+    "bit": "2027-02-03T08:30"
+   }
+  ],
+  "2027-02-03": [
+   {
+    "ad": "SİBEL ECZANESİ",
+    "ilce": "Güzelyalı",
+    "adres": "GÜZELYALI EĞİTİM MAH. LİSE CAD. NO:26/A-B ATALAR-5 APT. A-BLOK",
+    "tel": "0224 554 54 53",
+    "harita": "https://www.google.com/maps?q=40.351729,28.928083",
+    "bas": "2027-02-03T18:00",
+    "bit": "2027-02-04T08:30"
+   },
+   {
+    "ad": "HAYAT ECZANESİ",
+    "ilce": "Mudanya",
+    "adres": "MÜTAREKE MAH. DEĞİRMENLER SOK. NO:1/A",
+    "tel": "0535 029 92 09",
+    "harita": "https://www.google.com/maps?q=40.379135609275345,28.8802118558612",
+    "bas": "2027-02-03T18:00",
+    "bit": "2027-02-04T08:30"
+   }
+  ],
+  "2027-02-04": [
+   {
+    "ad": "SERAP ECZANESİ",
+    "ilce": "Güzelyalı",
+    "adres": "GÜZELYALI SİTELER MAH. KANARYA CAD. A-BLOK NO:18/A",
+    "tel": "0538 841 41 39",
+    "harita": "https://www.google.com/maps?q=40.354878,28.914616",
+    "bas": "2027-02-04T18:00",
+    "bit": "2027-02-05T08:30"
+   },
+   {
+    "ad": "SERDAR ECZANESİ",
+    "ilce": "Mudanya",
+    "adres": "ÖMERBEY MAH. HALİTPAŞA CAD. NO:80/BD (MUDANYA ÇARŞISI)",
+    "tel": "0224 544 61 30",
+    "harita": "https://www.google.com/maps?q=40.374983,28.8871",
+    "bas": "2027-02-04T18:00",
+    "bit": "2027-02-05T08:30"
+   }
+  ],
+  "2027-02-05": [
+   {
+    "ad": "ARZU ECZANESİ",
+    "ilce": "Güzelyalı",
+    "adres": "GÜZELYALI EĞİTİM MAH. LİSE CAD. NO:25/D",
+    "tel": "0224 554 71 81",
+    "harita": "https://www.google.com/maps?q=40.351569,28.928351",
+    "bas": "2027-02-05T18:00",
+    "bit": "2027-02-06T08:30"
+   },
+   {
+    "ad": "AKSOY ECZANESİ",
+    "ilce": "Mudanya",
+    "adres": "HASANBEY MAH. HALİTPAŞA CAD. NO:26/D",
+    "tel": "0224 544 00 44",
+    "harita": "https://www.google.com/maps?q=40.376666,28.885071",
+    "bas": "2027-02-05T18:00",
+    "bit": "2027-02-06T08:30"
+   }
+  ],
+  "2027-02-06": [
+   {
+    "ad": "AZİM ECZANESİ",
+    "ilce": "Güzelyalı",
+    "adres": "YENİ MAH. ESKİ MUDANYA YOLU CAD. 518.SOK. NO:5/A (FALEZ EVLERİ / A-101 MARKET)",
+    "tel": "0224 554 44 23",
+    "harita": "https://www.google.com/maps?q=40.355364,28.90928",
+    "bas": "2027-02-06T08:30",
+    "bit": "2027-02-07T08:30"
+   },
+   {
+    "ad": "GÜMÜŞ ECZANESİ",
+    "ilce": "Mudanya",
+    "adres": "ÖMERBEY MAH. İPAR CAD. NO:55/B",
+    "tel": "0224 544 66 55",
+    "harita": "https://www.google.com/maps?q=40.374902,28.885785",
+    "bas": "2027-02-06T08:30",
+    "bit": "2027-02-07T08:30"
+   }
+  ],
+  "2027-02-07": [
+   {
+    "ad": "BEGONYA ECZANESİ",
+    "ilce": "Güzelyalı",
+    "adres": "GÜZELYALI SİTELER MAH. ORHANGAZİ CAD. NO:19",
+    "tel": "0224 234 66 92",
+    "harita": "https://www.google.com/maps?q=40.352032,28.915942",
+    "bas": "2027-02-07T08:30",
+    "bit": "2027-02-08T08:30"
+   },
+   {
+    "ad": "GÜNAYDIN ECZANESİ",
+    "ilce": "Mudanya",
+    "adres": "ÖMERBEY MAH. 2.PINAR SOK. NO:10/A",
+    "tel": "0501 004 24 34",
+    "harita": "https://www.google.com/maps?q=40.370336,28.890255",
+    "bas": "2027-02-07T08:30",
+    "bit": "2027-02-08T08:30"
+   }
+  ],
+  "2027-02-08": [
+   {
+    "ad": "LİVANE ECZANESİ",
+    "ilce": "Güzelyalı",
+    "adres": "GÜZELYALI EĞİTİM MAH. LİSE CAD. NO:10/B",
+    "tel": "0224 554 16 06",
+    "harita": "https://www.google.com/maps?q=40.352936,28.927675",
+    "bas": "2027-02-08T18:00",
+    "bit": "2027-02-09T08:30"
+   },
+   {
+    "ad": "İSKELE ECZANESİ",
+    "ilce": "Mudanya",
+    "adres": "ÖMERBEY MAH. İPAR CAD. NO:74/A",
+    "tel": "0224-5446300",
+    "harita": "https://www.google.com/maps?q=40.373985,28.887006",
+    "bas": "2027-02-08T18:00",
+    "bit": "2027-02-09T08:30"
+   }
+  ],
+  "2027-02-09": [
+   {
+    "ad": "ŞERİF DENİZ ECZANESİ",
+    "ilce": "Güzelyalı",
+    "adres": "ÇAĞRIŞAN MAH. SARI CAD. NO:11/E (YENİ MUDANYA DEVLET HASTANESİ KARŞISI)",
+    "tel": "0224 549 05 50",
+    "harita": "https://www.google.com/maps?q=40.321597,28.927879",
+    "bas": "2027-02-09T18:00",
+    "bit": "2027-02-10T08:30"
+   },
+   {
+    "ad": "MUDANYA ECZANESİ",
+    "ilce": "Mudanya",
+    "adres": "MÜTAREKE MAH. MUSTAFAKEMALPAŞA CAD. NO:67 16940",
+    "tel": "0224 544 13 07",
+    "harita": "https://www.google.com/maps?q=40.378557,28.881463",
+    "bas": "2027-02-09T18:00",
+    "bit": "2027-02-10T08:30"
+   }
+  ],
+  "2027-02-10": [
+   {
+    "ad": "YALIM ECZANESİ",
+    "ilce": "Güzelyalı",
+    "adres": "GÜZELYALI YALI MAH. 41.SOK. NO:13/C",
+    "tel": "0224 554 66 77",
+    "harita": "https://www.google.com/maps?q=40.356188,28.921121",
+    "bas": "2027-02-10T18:00",
+    "bit": "2027-02-11T08:30"
+   },
+   {
+    "ad": "MERKEZ ŞİFA ECZANESİ",
+    "ilce": "Mudanya",
+    "adres": "MÜTAREKE MAH. MUSTAFAKEMALPAŞA CAD. NO:46",
+    "tel": "0224 544 10 35",
+    "harita": "https://www.google.com/maps?q=40.378979,28.880801",
+    "bas": "2027-02-10T18:00",
+    "bit": "2027-02-11T08:30"
+   }
+  ],
+  "2027-02-11": [
+   {
+    "ad": "PAMUKÇU ECZANESİ",
+    "ilce": "Güzelyalı",
+    "adres": "GÜZELYALI EĞİTİM MAH. ANAFARTALAR CAD. NO:15/C",
+    "tel": "0224-5543603",
+    "harita": "https://www.google.com/maps?q=40.351445,28.928419",
+    "bas": "2027-02-11T18:00",
+    "bit": "2027-02-12T08:30"
+   },
+   {
+    "ad": "DOĞANÇAY ECZANESİ",
+    "ilce": "Mudanya",
+    "adres": "MÜTAREKE MAH. MUSTAFAKEMALPAŞA CAD. NO:36",
+    "tel": "0224 544 59 54",
+    "harita": "https://www.google.com/maps?q=40.378543,28.88184",
+    "bas": "2027-02-11T18:00",
+    "bit": "2027-02-12T08:30"
+   }
+  ],
+  "2027-02-12": [
+   {
+    "ad": "DOĞA ECZANESİ",
+    "ilce": "Güzelyalı",
+    "adres": "GÜZELYALI YALI MAH. ATATÜRK CAD. NO:74/A",
+    "tel": "0224 224 84 78",
+    "harita": "https://www.google.com/maps?q=40.357595,28.917909",
+    "bas": "2027-02-12T18:00",
+    "bit": "2027-02-13T08:30"
+   },
+   {
+    "ad": "ARIMAN ECZANESİ",
+    "ilce": "Mudanya",
+    "adres": "ÖMERBEY MAH. DENİZ CAD. C-BLOK NO:38C/A",
+    "tel": "0224 544 17 93",
+    "harita": "https://www.google.com/maps?q=40.369687,28.890939",
+    "bas": "2027-02-12T18:00",
+    "bit": "2027-02-13T08:30"
+   }
+  ],
+  "2027-02-13": [
+   {
+    "ad": "KUTLUAY ECZANESİ",
+    "ilce": "Güzelyalı",
+    "adres": "GÜZELYALI EĞİTİM MAH. LİSE CAD. BAYSAN APT. NO:25/A",
+    "tel": "0224 453 12 23",
+    "harita": "https://www.google.com/maps?q=40.351212,28.928489",
+    "bas": "2027-02-13T08:30",
+    "bit": "2027-02-14T08:30"
+   },
+   {
+    "ad": "TUNA ECZANESİ",
+    "ilce": "Mudanya",
+    "adres": "YENİ MAH. ÜNLÜ CAD. NO:18/14",
+    "tel": "0224 544 95 90",
+    "harita": "https://www.google.com/maps?q=40.361872,28.905322",
+    "bas": "2027-02-13T08:30",
+    "bit": "2027-02-14T08:30"
+   }
+  ],
+  "2027-02-14": [
+   {
+    "ad": "MUTLU ECZANESİ",
+    "ilce": "Güzelyalı",
+    "adres": "GÜZELYALI EĞİTİM MAH. LİSE CAD. NO:25/B",
+    "tel": "0224 224 55 66",
+    "harita": "https://www.google.com/maps?q=40.351279,28.928459",
+    "bas": "2027-02-14T08:30",
+    "bit": "2027-02-15T08:30"
+   },
+   {
+    "ad": "HAYAT ECZANESİ",
+    "ilce": "Mudanya",
+    "adres": "MÜTAREKE MAH. DEĞİRMENLER SOK. NO:1/A",
+    "tel": "0535 029 92 09",
+    "harita": "https://www.google.com/maps?q=40.379135609275345,28.8802118558612",
+    "bas": "2027-02-14T08:30",
+    "bit": "2027-02-15T08:30"
+   }
+  ],
+  "2027-02-15": [
+   {
+    "ad": "GÜZELYALI ECZANESİ",
+    "ilce": "Güzelyalı",
+    "adres": "GÜZELYALI EĞİTİM MAH. KAZIM KARABEKİR CAD. NO:8/B",
+    "tel": "0224 554 85 80",
+    "harita": "https://www.google.com/maps?q=40.354676,28.928739",
+    "bas": "2027-02-15T18:00",
+    "bit": "2027-02-16T08:30"
+   },
+   {
+    "ad": "BİLGİN ECZANESİ",
+    "ilce": "Mudanya",
+    "adres": "ÖMERBEY MAH. DENİZ CAD. NO:38DA",
+    "tel": "0224 544 84 74",
+    "harita": "https://www.google.com/maps?q=40.369484,28.891241",
+    "bas": "2027-02-15T18:00",
+    "bit": "2027-02-16T08:30"
+   }
+  ],
+  "2027-02-16": [
+   {
+    "ad": "SİBEL ECZANESİ",
+    "ilce": "Güzelyalı",
+    "adres": "GÜZELYALI EĞİTİM MAH. LİSE CAD. NO:26/A-B ATALAR-5 APT. A-BLOK",
+    "tel": "0224 554 54 53",
+    "harita": "https://www.google.com/maps?q=40.351729,28.928083",
+    "bas": "2027-02-16T18:00",
+    "bit": "2027-02-17T08:30"
+   },
+   {
+    "ad": "ÖZGE ECZANESİ",
+    "ilce": "Mudanya",
+    "adres": "ÖMERBEY MAH. HALİTPAŞA CAD. MUDANYA ÇARŞISI NO:80/BA",
+    "tel": "0224 543 00 33",
+    "harita": "https://www.google.com/maps?q=40.37483,28.887272",
+    "bas": "2027-02-16T18:00",
+    "bit": "2027-02-17T08:30"
+   }
+  ],
+  "2027-02-17": [
+   {
+    "ad": "MUDANYA DERMAN ECZANESİ",
+    "ilce": "Güzelyalı",
+    "adres": "GÜZELYALI SİTELER MAH. BURSA ASFALTI CAD. NO:162/2B",
+    "tel": "0224-5440627",
+    "harita": "https://www.google.com/maps?q=40.357593,28.912709",
+    "bas": "2027-02-17T18:00",
+    "bit": "2027-02-18T08:30"
+   },
+   {
+    "ad": "MAVİ ADA ECZANESİ",
+    "ilce": "Mudanya",
+    "adres": "HALİTPAŞA MAH. MUSTAFAKEMALPAŞA CAD. AY APT. A-BLOK NO:155 (YENİ ADLİYE BİNASI KARŞISI)",
+    "tel": "0533 638 42 32",
+    "harita": "https://www.google.com/maps?q=40.380717,28.875892",
+    "bas": "2027-02-17T18:00",
+    "bit": "2027-02-18T08:30"
+   }
+  ],
+  "2027-02-18": [
+   {
+    "ad": "YALIM ECZANESİ",
+    "ilce": "Güzelyalı",
+    "adres": "GÜZELYALI YALI MAH. 41.SOK. NO:13/C",
+    "tel": "0224 554 66 77",
+    "harita": "https://www.google.com/maps?q=40.356188,28.921121",
+    "bas": "2027-02-18T18:00",
+    "bit": "2027-02-19T08:30"
+   },
+   {
+    "ad": "TUNA ECZANESİ",
+    "ilce": "Mudanya",
+    "adres": "YENİ MAH. ÜNLÜ CAD. NO:18/14",
+    "tel": "0224 544 95 90",
+    "harita": "https://www.google.com/maps?q=40.361872,28.905322",
+    "bas": "2027-02-18T18:00",
+    "bit": "2027-02-19T08:30"
+   }
+  ],
+  "2027-02-19": [
+   {
+    "ad": "BEGONYA ECZANESİ",
+    "ilce": "Güzelyalı",
+    "adres": "GÜZELYALI SİTELER MAH. ORHANGAZİ CAD. NO:19",
+    "tel": "0224 234 66 92",
+    "harita": "https://www.google.com/maps?q=40.352032,28.915942",
+    "bas": "2027-02-19T18:00",
+    "bit": "2027-02-20T08:30"
+   },
+   {
+    "ad": "HAYAT ECZANESİ",
+    "ilce": "Mudanya",
+    "adres": "MÜTAREKE MAH. DEĞİRMENLER SOK. NO:1/A",
+    "tel": "0535 029 92 09",
+    "harita": "https://www.google.com/maps?q=40.379135609275345,28.8802118558612",
+    "bas": "2027-02-19T18:00",
+    "bit": "2027-02-20T08:30"
+   }
+  ],
+  "2027-02-20": [
+   {
+    "ad": "LİVANE ECZANESİ",
+    "ilce": "Güzelyalı",
+    "adres": "GÜZELYALI EĞİTİM MAH. LİSE CAD. NO:10/B",
+    "tel": "0224 554 16 06",
+    "harita": "https://www.google.com/maps?q=40.352936,28.927675",
+    "bas": "2027-02-20T08:30",
+    "bit": "2027-02-21T08:30"
+   },
+   {
+    "ad": "DOĞU ECZANESİ",
+    "ilce": "Mudanya",
+    "adres": "HALİTPAŞA MAH. MUSTAFAKEMALPAŞA CAD. NO:143/A",
+    "tel": "0224 544 14 57",
+    "harita": "https://www.google.com/maps?q=40.3801,28.878",
+    "bas": "2027-02-20T08:30",
+    "bit": "2027-02-21T08:30"
+   }
+  ],
+  "2027-02-21": [
+   {
+    "ad": "SERAP ECZANESİ",
+    "ilce": "Güzelyalı",
+    "adres": "GÜZELYALI SİTELER MAH. KANARYA CAD. A-BLOK NO:18/A",
+    "tel": "0538 841 41 39",
+    "harita": "https://www.google.com/maps?q=40.354878,28.914616",
+    "bas": "2027-02-21T08:30",
+    "bit": "2027-02-22T08:30"
+   },
+   {
+    "ad": "SERDAR ECZANESİ",
+    "ilce": "Mudanya",
+    "adres": "ÖMERBEY MAH. HALİTPAŞA CAD. NO:80/BD (MUDANYA ÇARŞISI)",
+    "tel": "0224 544 61 30",
+    "harita": "https://www.google.com/maps?q=40.374983,28.8871",
+    "bas": "2027-02-21T08:30",
+    "bit": "2027-02-22T08:30"
+   }
+  ],
+  "2027-02-22": [
+   {
+    "ad": "AZİM ECZANESİ",
+    "ilce": "Güzelyalı",
+    "adres": "YENİ MAH. ESKİ MUDANYA YOLU CAD. 518.SOK. NO:5/A (FALEZ EVLERİ / A-101 MARKET)",
+    "tel": "0224 554 44 23",
+    "harita": "https://www.google.com/maps?q=40.355364,28.90928",
+    "bas": "2027-02-22T18:00",
+    "bit": "2027-02-23T08:30"
+   },
+   {
+    "ad": "İNCİ ECZANESİ",
+    "ilce": "Mudanya",
+    "adres": "HALİTPAŞA MAH. ZİRAAT CAD. NO:12 (HALİTPAŞA SAĞLIK OCAĞI ÇAPRAZI)",
+    "tel": "0224 544 06 91",
+    "harita": "https://www.google.com/maps?q=40.3805,28.8735837",
+    "bas": "2027-02-22T18:00",
+    "bit": "2027-02-23T08:30"
+   }
+  ],
+  "2027-02-23": [
+   {
+    "ad": "MUDANYA DERMAN ECZANESİ",
+    "ilce": "Güzelyalı",
+    "adres": "GÜZELYALI SİTELER MAH. BURSA ASFALTI CAD. NO:162/2B",
+    "tel": "0224-5440627",
+    "harita": "https://www.google.com/maps?q=40.357593,28.912709",
+    "bas": "2027-02-23T18:00",
+    "bit": "2027-02-24T08:30"
+   },
+   {
+    "ad": "HALİTPAŞA ECZANESİ",
+    "ilce": "Mudanya",
+    "adres": "HALİTPAŞA MAH. ZİRAAT CAD. NO:5 (1 NOLU SAĞLIK OCAĞI YANI)",
+    "tel": "0224 544 14 46",
+    "harita": "https://www.google.com/maps?q=40.379875,28.873684",
+    "bas": "2027-02-23T18:00",
+    "bit": "2027-02-24T08:30"
+   }
+  ],
+  "2027-02-24": [
+   {
+    "ad": "DOĞA ECZANESİ",
+    "ilce": "Güzelyalı",
+    "adres": "GÜZELYALI YALI MAH. ATATÜRK CAD. NO:74/A",
+    "tel": "0224 224 84 78",
+    "harita": "https://www.google.com/maps?q=40.357595,28.917909",
+    "bas": "2027-02-24T18:00",
+    "bit": "2027-02-25T08:30"
+   },
+   {
+    "ad": "MAVİ ADA ECZANESİ",
+    "ilce": "Mudanya",
+    "adres": "HALİTPAŞA MAH. MUSTAFAKEMALPAŞA CAD. AY APT. A-BLOK NO:155 (YENİ ADLİYE BİNASI KARŞISI)",
+    "tel": "0533 638 42 32",
+    "harita": "https://www.google.com/maps?q=40.380717,28.875892",
+    "bas": "2027-02-24T18:00",
+    "bit": "2027-02-25T08:30"
+   }
+  ],
+  "2027-02-25": [
+   {
+    "ad": "ŞERİF DENİZ ECZANESİ",
+    "ilce": "Güzelyalı",
+    "adres": "ÇAĞRIŞAN MAH. SARI CAD. NO:11/E (YENİ MUDANYA DEVLET HASTANESİ KARŞISI)",
+    "tel": "0224 549 05 50",
+    "harita": "https://www.google.com/maps?q=40.321597,28.927879",
+    "bas": "2027-02-25T18:00",
+    "bit": "2027-02-26T08:30"
+   },
+   {
+    "ad": "GÜNAYDIN ECZANESİ",
+    "ilce": "Mudanya",
+    "adres": "ÖMERBEY MAH. 2.PINAR SOK. NO:10/A",
+    "tel": "0501 004 24 34",
+    "harita": "https://www.google.com/maps?q=40.370336,28.890255",
+    "bas": "2027-02-25T18:00",
+    "bit": "2027-02-26T08:30"
+   }
+  ],
+  "2027-02-26": [
+   {
+    "ad": "GÜZELYALI ECZANESİ",
+    "ilce": "Güzelyalı",
+    "adres": "GÜZELYALI EĞİTİM MAH. KAZIM KARABEKİR CAD. NO:8/B",
+    "tel": "0224 554 85 80",
+    "harita": "https://www.google.com/maps?q=40.354676,28.928739",
+    "bas": "2027-02-26T18:00",
+    "bit": "2027-02-27T08:30"
+   },
+   {
+    "ad": "HAYAT ECZANESİ",
+    "ilce": "Mudanya",
+    "adres": "MÜTAREKE MAH. DEĞİRMENLER SOK. NO:1/A",
+    "tel": "0535 029 92 09",
+    "harita": "https://www.google.com/maps?q=40.379135609275345,28.8802118558612",
+    "bas": "2027-02-26T18:00",
+    "bit": "2027-02-27T08:30"
+   }
+  ],
+  "2027-02-27": [
+   {
+    "ad": "ARZU ECZANESİ",
+    "ilce": "Güzelyalı",
+    "adres": "GÜZELYALI EĞİTİM MAH. LİSE CAD. NO:25/D",
+    "tel": "0224 554 71 81",
+    "harita": "https://www.google.com/maps?q=40.351569,28.928351",
+    "bas": "2027-02-27T08:30",
+    "bit": "2027-02-28T08:30"
+   },
+   {
+    "ad": "İNCİ ECZANESİ",
+    "ilce": "Mudanya",
+    "adres": "HALİTPAŞA MAH. ZİRAAT CAD. NO:12 (HALİTPAŞA SAĞLIK OCAĞI ÇAPRAZI)",
+    "tel": "0224 544 06 91",
+    "harita": "https://www.google.com/maps?q=40.3805,28.8735837",
+    "bas": "2027-02-27T08:30",
+    "bit": "2027-02-28T08:30"
+   }
+  ],
+  "2027-02-28": [
+   {
+    "ad": "PAMUKÇU ECZANESİ",
+    "ilce": "Güzelyalı",
+    "adres": "GÜZELYALI EĞİTİM MAH. ANAFARTALAR CAD. NO:15/C",
+    "tel": "0224-5543603",
+    "harita": "https://www.google.com/maps?q=40.351445,28.928419",
+    "bas": "2027-02-28T08:30",
+    "bit": "2027-03-01T08:30"
+   },
+   {
+    "ad": "AKSOY ECZANESİ",
+    "ilce": "Mudanya",
+    "adres": "HASANBEY MAH. HALİTPAŞA CAD. NO:26/D",
+    "tel": "0224 544 00 44",
+    "harita": "https://www.google.com/maps?q=40.376666,28.885071",
+    "bas": "2027-02-28T08:30",
+    "bit": "2027-03-01T08:30"
+   }
+  ]
+ }
+}
